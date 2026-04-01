@@ -20,53 +20,197 @@ padding-top: 80px;">
 
 <div id="header"></div>
 
-<div style="padding: 70px 550px 10px">
-    <form   method="post" action="querybook.html" class="form-inline"  id="searchform">
-        <div class="input-group">
-           <input type="text" placeholder="输入图书名" class="form-control" id="search" name="searchWord" class="form-control">
-            <span class="input-group-btn">
-                            <input type="submit" value="搜索" class="btn btn-default">
-            </span>
+<style>
+    .modern-container {
+        width: 90%;
+        margin: 0 auto;
+        padding-top: 80px;
+    }
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+    .page-title {
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        font-size: 28px;
+        font-weight: 600;
+        color: #333;
+        margin: 0;
+    }
+    .search-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .search-input {
+        position: relative;
+    }
+    .search-input input {
+        padding: 10px 40px 10px 15px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+        width: 280px;
+        transition: all 0.3s ease;
+    }
+    .search-input input:focus {
+        outline: none;
+        border-color: #25c6fc;
+        box-shadow: 0 0 0 3px rgba(37, 198, 252, 0.1);
+    }
+    .search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+        font-size: 16px;
+    }
+    .search-btn {
+        padding: 10px 20px;
+        background: #25c6fc;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .search-btn:hover {
+        background: #1aa0d6;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(37, 198, 252, 0.3);
+    }
+    .table-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+    .modern-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .modern-table thead {
+        background: #f8f9fa;
+    }
+    .modern-table th {
+        padding: 16px 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #e9ecef;
+        font-size: 16px;
+        letter-spacing: 0.5px;
+    }
+    .modern-table td {
+        padding: 18px 12px;
+        border-bottom: 1px solid #e9ecef;
+        font-size: 16px;
+        color: #555;
+    }
+    .modern-table tbody tr:hover {
+        background: rgba(37, 198, 252, 0.05);
+    }
+    .action-link {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+    .action-detail {
+        color: #25c6fc;
+        background: rgba(37, 198, 252, 0.1);
+    }
+    .action-detail:hover {
+        background: rgba(37, 198, 252, 0.15);
+        color: #1aa0d6;
+    }
+    .action-edit {
+        color: #856404;
+        background: rgba(255, 193, 7, 0.1);
+    }
+    .action-edit:hover {
+        background: rgba(255, 193, 7, 0.15);
+        color: #6d5103;
+    }
+    .action-delete {
+        color: #dc3545;
+        background: rgba(220, 53, 69, 0.1);
+    }
+    .action-delete:hover {
+        background: rgba(220, 53, 69, 0.15);
+        color: #c82333;
+    }
+    .pagination-container {
+        padding: 20px;
+        text-align: center;
+    }
+    .alert {
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .alert-success {
+        background: rgba(40, 167, 69, 0.1);
+        color: #155724;
+    }
+    .alert-danger {
+        background: rgba(220, 53, 69, 0.1);
+        color: #721c24;
+    }
+</style>
+
+<div class="modern-container">
+    <div class="page-header">
+        <h1 class="page-title">全部图书</h1>
+        <div class="search-box">
+            <form method="post" action="querybook.html" id="searchform" style="display: flex; align-items: center;">
+                <div class="search-input">
+                    <!-- <span class="search-icon">🔍</span> -->
+                    <input type="text" placeholder="请输入图书名" id="search" name="searchWord">
+                </div>
+                <button type="submit" class="search-btn">搜索</button>
+            </form>
         </div>
-    </form>
+    </div>
+
     <script>
         $("#searchform").submit(function () {
-            var val=$("#search").val();
-            if(val==''){
+            var val = $("#search").val();
+            if (val == '') {
                 alert("请输入关键字");
                 return false;
             }
         })
     </script>
-</div>
-<div style="position: relative;top: 10%">
-<c:if test="${!empty succ}">
-    <div class="alert alert-success alert-dismissable">
-        <button type="button" class="close" data-dismiss="alert"
-                aria-hidden="true">
-            &times;
-        </button>
-        ${succ}
-    </div>
-</c:if>
-<c:if test="${!empty error}">
-    <div class="alert alert-danger alert-dismissable">
-        <button type="button" class="close" data-dismiss="alert"
-                aria-hidden="true">
-            &times;
-        </button>
-        ${error}
-    </div>
-</c:if>
-</div>
-<div class="panel panel-default" style="width: 90%;margin-left: 5%">
-    <div class="panel-heading" style="background-color: #fff">
-        <h3 class="panel-title">
-            全部图书
-        </h3>
-    </div>
-    <div class="panel-body">
-        <table class="table table-hover">
+
+    <c:if test="${!empty succ}">
+        <div class="alert alert-success alert-dismissable" style="margin-bottom: 20px;">
+            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+            ${succ}
+        </div>
+    </c:if>
+    <c:if test="${!empty error}">
+        <div class="alert alert-danger alert-dismissable" style="margin-bottom: 20px;">
+            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+            ${error}
+        </div>
+    </c:if>
+
+    <div class="table-container">
+        <table class="modern-table">
             <thead>
             <tr>
                 <th>书名</th>
@@ -89,11 +233,15 @@ padding-top: 80px;">
                 <td><c:out value="${book.isbn}"></c:out></td>
                 <td><c:out value="${book.price}"></c:out></td>
                 <td><c:out value="${book.number}"></c:out></td>
-                <td><a href="admin_book_detail.html?bookId=<c:out value="${book.bookId}"></c:out>">
-                    <button type="button" class="btn btn-success btn-xs">详情</button>
-                </a></td>
-                <td><a href="updatebook.html?bookId=<c:out value="${book.bookId}"></c:out>"><button type="button" class="btn btn-info btn-xs">编辑</button></a></td>
-                <td><a href="deletebook.html?bookId=<c:out value="${book.bookId}"></c:out>"><button type="button" class="btn btn-danger btn-xs">删除</button></a></td>
+                <td>
+                    <a href="admin_book_detail.html?bookId=<c:out value="${book.bookId}"></c:out>" class="action-link action-detail">详情</a>
+                </td>
+                <td>
+                    <a href="updatebook.html?bookId=<c:out value="${book.bookId}"></c:out>" class="action-link action-edit">编辑</a>
+                </td>
+                <td>
+                    <a href="deletebook.html?bookId=<c:out value="${book.bookId}"></c:out>" class="action-link action-delete">删除</a>
+                </td>
             </tr>
             </c:forEach>
             </tbody>
