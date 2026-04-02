@@ -2,7 +2,10 @@ package com.library.controller;
 
 import com.library.bean.Admin;
 import com.library.bean.ReaderCard;
+import com.library.bean.ReaderInfo;
 import com.library.service.LoginService;
+import com.library.service.ReaderCardService;
+import com.library.service.ReaderInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,17 +16,32 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashMap;
 
 @Controller
 public class LoginController {
 
     private LoginService loginService;
+    private ReaderInfoService readerInfoService;
+    private ReaderCardService readerCardService;
 
 
     @Autowired
     public void setLoginService(LoginService loginService) {
         this.loginService = loginService;
+    }
+
+    @Autowired
+    public void setReaderInfoService(ReaderInfoService readerInfoService) {
+        this.readerInfoService = readerInfoService;
+    }
+
+    @Autowired
+    public void setReaderCardService(ReaderCardService readerCardService) {
+        this.readerCardService = readerCardService;
     }
 
 
@@ -69,6 +87,59 @@ public class LoginController {
             res.put("msg", "账号或密码错误！");
         }
         return res;
+    }
+
+    @RequestMapping(value = "/api/registerReader", method = RequestMethod.POST)
+    public @ResponseBody
+    Object registerReader(HttpServletRequest request) {
+        HashMap<String, String> res = new HashMap<>();
+        String name = request.getParameter("name");
+        String sex = request.getParameter("sex");
+        String birth = request.getParameter("birth");
+        String address = request.getParameter("address");
+        String phone = request.getParameter("phone");
+        String passwd = request.getParameter("passwd");
+
+        if (isEmpty(name) || isEmpty(sex) || isEmpty(birth) || isEmpty(address) || isEmpty(phone) || isEmpty(passwd)) {
+            res.put("stateCode", "0");
+            res.put("msg", "请完整填写注册信息！");
+            return res;
+        }
+
+        Date birthDate;
+        try {
+            SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+            birthDate = df.parse(birth);
+        } catch (ParseException e) {
+            res.put("stateCode", "0");
+            res.put("msg", "生日格式错误，请使用yyyy-MM-dd！");
+            return res;
+        }
+
+        ReaderInfo readerInfo = new ReaderInfo();
+        readerInfo.setName(name);
+        readerInfo.setSex(sex);
+        readerInfo.setBirth(birthDate);
+        readerInfo.setAddress(address);
+        readerInfo.setPhone(phone);
+
+        long readerId = readerInfoService.addReaderInfo(readerInfo);
+        if (readerId > 0) {
+            readerInfo.setReaderId(readerId);
+            if (readerCardService.addReaderCard(readerInfo, passwd)) {
+                res.put("stateCode", "1");
+                res.put("msg", "注册成功！你的账号为：" + readerId);
+                return res;
+            }
+        }
+
+        res.put("stateCode", "0");
+        res.put("msg", "注册失败，请稍后重试！");
+        return res;
+    }
+
+    private boolean isEmpty(String value) {
+        return value == null || value.trim().isEmpty();
     }
 
     @RequestMapping("/admin_main.html")
