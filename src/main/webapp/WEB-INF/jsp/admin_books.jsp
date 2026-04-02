@@ -117,7 +117,7 @@ padding-top: 80px;">
         font-size: 16px;
         color: #555;
     }
-    .modern-table tbody tr:hover {
+    .modern-table tbody tr:hover {x
         background: rgba(37, 198, 252, 0.05);
     }
     .action-link {
