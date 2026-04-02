@@ -68,6 +68,11 @@ public class ReaderController {
     @RequestMapping("/reader_info.html")
     public ModelAndView toReaderInfo(HttpServletRequest request) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
+        if (readerCard == null) {
+            ModelAndView modelAndView = new ModelAndView("redirect:/login.html");
+            modelAndView.addObject("error", "请先登录！");
+            return modelAndView;
+        }
         ReaderInfo readerInfo = readerInfoService.getReaderInfo(readerCard.getReaderId());
         ModelAndView modelAndView = new ModelAndView("reader_info");
         modelAndView.addObject("readerinfo", readerInfo);
@@ -116,6 +121,11 @@ public class ReaderController {
     @RequestMapping("reader_info_edit.html")
     public ModelAndView readerInfoEditReader(HttpServletRequest request) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
+        if (readerCard == null) {
+            ModelAndView modelAndView = new ModelAndView("redirect:/login.html");
+            modelAndView.addObject("error", "请先登录！");
+            return modelAndView;
+        }
         ReaderInfo readerInfo = readerInfoService.getReaderInfo(readerCard.getReaderId());
         ModelAndView modelAndView = new ModelAndView("reader_info_edit");
         modelAndView.addObject("readerinfo", readerInfo);
@@ -125,6 +135,10 @@ public class ReaderController {
     @RequestMapping("reader_edit_do_r.html")
     public String readerInfoEditDoReader(HttpServletRequest request, String name, String sex, String birth, String address, String phone, RedirectAttributes redirectAttributes) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
+        if (readerCard == null) {
+            redirectAttributes.addFlashAttribute("error", "请先登录！");
+            return "redirect:/login.html";
+        }
         ReaderInfo readerInfo = getReaderInfo(readerCard.getReaderId(), name, sex, birth, address, phone);
         if (readerInfoService.editReaderInfo(readerInfo) && readerInfoService.editReaderCard(readerInfo)) {
             ReaderCard readerCardNew = loginService.findReaderCardByReaderId(readerCard.getReaderId());
