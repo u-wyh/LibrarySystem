@@ -11,7 +11,7 @@
         })
     </script>
 </head>
-<body background="static/img/lizhi.jpg" style=" background-repeat:no-repeat ;
+<body background="static/img/background1.png" style=" background-repeat:no-repeat ;
 background-size:100% 100%;
 background-attachment: fixed;
 margin: 0;
@@ -108,7 +108,7 @@ padding-top: 80px;">
         display: block;
         font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
         font-size: 15px;
-        color: rgba(255, 255, 255, 0.7);
+        color: #333333;
         font-weight: 500;
         margin-bottom: 10px;
         letter-spacing: 0.5px;
@@ -117,10 +117,10 @@ padding-top: 80px;">
     .form-input {
         width: 100%;
         padding: 14px 16px;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: #f8f9fa;
+        border: 1px solid #e0e0e0;
         border-radius: 10px;
-        color: #ffffff;
+        color: #333333;
         font-size: 15px;
         font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
         transition: all 0.3s ease;
@@ -129,17 +129,17 @@ padding-top: 80px;">
     
     .form-input:focus {
         outline: none;
-        background: rgba(255, 255, 255, 0.12);
-        border-color: rgba(37, 198, 252, 0.5);
+        background: #ffffff;
+        border-color: #25c6fc;
         box-shadow: 0 0 0 3px rgba(37, 198, 252, 0.1);
     }
     
     .form-input::placeholder {
-        color: rgba(255, 255, 255, 0.4);
+        color: #999999;
     }
     
     .form-input:read-only {
-        background: rgba(255, 255, 255, 0.05);
+        background: #f0f0f0;
         cursor: not-allowed;
         opacity: 0.7;
     }

@@ -32,7 +32,7 @@
         });
     </script>
 </head>
-<body background="static/img/lizhi.jpg" style=" background-repeat:no-repeat ;
+<body background="static/img/background1.png" style=" background-repeat:no-repeat ;
 background-size:100% 100%;
 background-attachment: fixed;
 margin: 0;
@@ -153,7 +153,7 @@ padding-top: 80px;">
     .info-label {
         font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
         font-size: 15px;
-        color: rgba(255, 255, 255, 0.7);
+        color: #333333;
         font-weight: 500;
         letter-spacing: 0.5px;
     }
@@ -161,9 +161,8 @@ padding-top: 80px;">
     .info-value {
         font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
         font-size: 16px;
-        color: #ffffff;
+        color: #333333;
         font-weight: 500;
-        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
     }
     
     .card-footer {

@@ -52,7 +52,7 @@
         });
     </script>
 </head>
-<body background="static/img/lizhi.jpg" style=" background-repeat:no-repeat ;
+<body background="static/img/background1.png" style=" background-repeat:no-repeat ;
 background-size:100% 100%;
 background-attachment: fixed;
 margin: 0;
