@@ -10,6 +10,26 @@
         $(function () {
             $('#header').load('admin_header.html');
         })
+        
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            var date = new Date(dateString);
+            if (isNaN(date.getTime())) return dateString;
+            
+            var year = date.getFullYear();
+            var month = String(date.getMonth() + 1).padStart(2, '0');
+            var day = String(date.getDate()).padStart(2, '0');
+            
+            return year + '-' + month + '-' + day;
+        }
+        
+        $(document).ready(function() {
+            $('.date-field').each(function() {
+                var originalText = $(this).text();
+                var formatted = formatDate(originalText);
+                $(this).text(formatted);
+            });
+        });
     </script>
 </head>
 <body background="static/img/u5.jpeg" style=" background-repeat:no-repeat ;
@@ -208,8 +228,8 @@ padding-top: 80px;">
                     <td><c:out value="${alog.ser_num}"></c:out></td>
                     <td><c:out value="${alog.bookId}"></c:out></td>
                     <td><c:out value="${alog.readerId}"></c:out></td>
-                    <td><c:out value="${alog.lendDate}"></c:out></td>
-                    <td><c:out value="${alog.backDate}"></c:out></td>
+                    <td><span class="date-field"><c:out value="${alog.lendDate}"></c:out></span></td>
+                    <td><span class="date-field"><c:out value="${alog.backDate}"></c:out></span></td>
                     <td>
                         <c:if test="${!empty alog.backDate}">
                             <a href="deletelend.html?serNum=<c:out value='${alog.ser_num}'></c:out>" class="action-link action-delete">删除</a>
