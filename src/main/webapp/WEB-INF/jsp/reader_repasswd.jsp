@@ -17,71 +17,241 @@ background-size:100% 100%;
 background-attachment: fixed;
 margin: 0;
 padding-top: 80px;">
-<div id="header"></div>
-<c:if test="${!empty succ}">
-    <div class="alert alert-success alert-dismissable">
-        <button type="button" class="close" data-dismiss="alert"
-                aria-hidden="true">
-            &times;
-        </button>
-            ${succ}
-    </div>
-</c:if>
-<c:if test="${!empty error}">
-    <div class="alert alert-danger alert-dismissable">
-        <button type="button" class="close" data-dismiss="alert"
-                aria-hidden="true">
-            &times;
-        </button>
-            ${error}
-    </div>
-</c:if>
 
-<div class="col-xs-6 col-md-offset-3" style="position: relative;">
-    <div class="panel panel-primary ">
-        <div class="panel-heading">
-            <h3 class="panel-title">密码修改</h3>
+<div id="header"></div>
+
+<div style="max-width: 450px; margin: 60px auto; padding: 0 20px;">
+    <div class="glass-card">
+        <div class="card-header">
+            <h2 class="card-title">密码修改</h2>
         </div>
-        <div class="panel-body">
-            <form method="post" action="reader_repasswd_do" class="form-inline" id="repasswd">
-                <div class="input-group">
-                    <input type="password" id="oldPasswd" name="oldPasswd" placeholder="输入旧密码" class="form-control"
-                           class="form-control">
-                    <input type="password" id="newPasswd" name="newPasswd" placeholder="输入新密码" class="form-control"
-                           class="form-control">
-                    <input type="password" id="reNewPasswd" name="reNewPasswd" placeholder="再次输入新密码"
-                           class="form-control" class="form-control">
-                    <em id="tishi" style="color: red"></em>
-                    <br/>
-                    <span>
-                            <input type="submit" value="提交" class="btn btn-default">
-            </span>
+        <div class="card-body">
+            <form method="post" action="reader_repasswd_do" id="repasswdForm">
+                <div class="form-group">
+                    <input type="password" id="oldPasswd" name="oldPasswd" placeholder="输入旧密码" class="form-input">
                 </div>
+                <div class="form-group">
+                    <input type="password" id="newPasswd" name="newPasswd" placeholder="输入新密码" class="form-input">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="reNewPasswd" name="reNewPasswd" placeholder="再次输入新密码" class="form-input">
+                </div>
+                <div class="form-footer">
+                    <button type="submit" class="submit-btn">提交</button>
+                </div>
+                <div class="message-box" id="tishi"></div>
             </form>
         </div>
     </div>
 </div>
 
+<style>
+    .glass-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .card-header {
+        padding: 30px 30px 20px;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .card-title {
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        font-size: 28px;
+        font-weight: 600;
+        color: #ffffff;
+        margin: 0;
+        letter-spacing: 1px;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .card-body {
+        padding: 30px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-input {
+        width: 100%;
+        padding: 14px 16px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        color: #ffffff;
+        font-size: 15px;
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-sizing: border-box;
+    }
+    
+    .form-input:focus {
+        outline: none;
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(37, 198, 252, 0.5);
+        box-shadow: 0 0 0 3px rgba(37, 198, 252, 0.1);
+    }
+    
+    .form-input::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .form-footer {
+        padding-top: 10px;
+        text-align: center;
+    }
+    
+    .submit-btn {
+        width: 100%;
+        height: 45px;
+        padding: 0;
+        background: linear-gradient(135deg, rgba(37, 198, 252, 0.9) 0%, rgba(37, 198, 252, 0.7) 100%);
+        border: 1px solid rgba(37, 198, 252, 0.3);
+        border-radius: 10px;
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 600;
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 12px rgba(37, 198, 252, 0.2);
+        cursor: pointer;
+    }
+    
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        background: linear-gradient(135deg, rgba(37, 198, 252, 1) 0%, rgba(37, 198, 252, 0.8) 100%);
+        box-shadow: 0 6px 20px rgba(37, 198, 252, 0.3);
+    }
+    
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+    
+    .message-box {
+        margin-top: 20px;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        text-align: center;
+        font-weight: 500;
+        animation: fadeIn 0.3s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+    
+    .message-error {
+        background: rgba(220, 53, 69, 0.15);
+        color: #dc3545;
+        border: 1px solid rgba(220, 53, 69, 0.3);
+    }
+    
+    .message-success {
+        background: rgba(40, 167, 69, 0.15);
+        color: #28a745;
+        border: 1px solid rgba(40, 167, 69, 0.3);
+    }
+    
+    .alert {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        animation: fadeInDown 0.4s ease-out;
+    }
+    
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .alert-success {
+        background: rgba(40, 167, 69, 0.15);
+        color: #d4edda;
+        border-left: 4px solid #28a745;
+    }
+    
+    .alert-danger {
+        background: rgba(220, 53, 69, 0.15);
+        color: #f8d7da;
+        border-left: 4px solid #dc3545;
+    }
+    
+    .close {
+        color: #ffffff;
+        opacity: 0.8;
+        text-shadow: 0 1px 0 #000;
+    }
+    
+    .close:hover {
+        opacity: 1;
+    }
+</style>
+
 <script>
-    $(document).keyup(function () {
-        if ($("#newPasswd").val() != $("#reNewPasswd").val() && $("#newPasswd").val() != "" && $("#reNewPasswd").val() != "" && $("#newPasswd").val().length == $("#reNewPasswd").val().length) {
-            $("#tishi").text("提示:两次输入的新密码不同，请检查!");
+    $(document).keyup(function() {
+        var newPasswd = $("#newPasswd").val();
+        var reNewPasswd = $("#reNewPasswd").val();
+        var messageBox = $("#tishi");
+        
+        if (newPasswd !== "" && reNewPasswd !== "" && newPasswd !== reNewPasswd) {
+            messageBox.text("两次输入的新密码不同，请检查!");
+            messageBox.removeClass().addClass('message-box message-error');
         } else {
-            $("#tishi").text("");
+            messageBox.text("");
+            messageBox.removeClass();
         }
     })
 
-    $("#repasswd").submit(function () {
-        if ($("#oldPasswd").val() == '' || $("#newPasswd").val() == '' || $("#reNewPasswd").val() == '') {
-            $("#tishi").text("提示:请填写完整!");
+    $("#repasswdForm").submit(function() {
+        var oldPasswd = $("#oldPasswd").val().trim();
+        var newPasswd = $("#newPasswd").val().trim();
+        var reNewPasswd = $("#reNewPasswd").val().trim();
+        var messageBox = $("#tishi");
+        
+        if (oldPasswd === '' || newPasswd === '' || reNewPasswd === '') {
+            messageBox.text("请填写完整!");
+            messageBox.removeClass().addClass('message-box message-error');
             return false;
-        } else if ($("#newPasswd").val() != $("#reNewPasswd").val()) {
-            $("#tishi").text("提示:两次输入的新密码不同，请检查!");
+        } else if (newPasswd !== reNewPasswd) {
+            messageBox.text("两次输入的新密码不同，请检查!");
+            messageBox.removeClass().addClass('message-box message-error');
             return false;
         }
-    })
+        return true;
+    });
 </script>
-
 
 </body>
 </html>
