@@ -10,6 +10,26 @@
         $(function () {
             $('#header').load('admin_header.html');
         })
+        
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            var date = new Date(dateString);
+            if (isNaN(date.getTime())) return dateString;
+            
+            var year = date.getFullYear();
+            var month = String(date.getMonth() + 1).padStart(2, '0');
+            var day = String(date.getDate()).padStart(2, '0');
+            
+            return year + '-' + month + '-' + day;
+        }
+        
+        $(document).ready(function() {
+            $('.date-field').each(function() {
+                var originalText = $(this).text();
+                var formatted = formatDate(originalText);
+                $(this).text(formatted);
+            });
+        });
     </script>
 </head>
 <body background="static/img/u1.jpg" style=" background-repeat:no-repeat ;
@@ -210,7 +230,7 @@ padding-top: 80px;">
                     <td><c:out value="${reader.readerId}"></c:out></td>
                     <td><c:out value="${reader.name}"></c:out></td>
                     <td><c:out value="${reader.sex}"></c:out></td>
-                    <td><c:out value="${reader.birth}"></c:out></td>
+                    <td><span class="date-field"><c:out value="${reader.birth}"></c:out></span></td>
                     <td><c:out value="${reader.address}"></c:out></td>
                     <td><c:out value="${reader.phone}"></c:out></td>
                     <td>
