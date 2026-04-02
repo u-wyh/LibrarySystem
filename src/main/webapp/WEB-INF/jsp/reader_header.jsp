@@ -147,7 +147,7 @@
     </div>
     <div class="header-center">
         <ul class="header-menu">
-            <li><a href="reader_books.html" class="active">图书查询</a></li>
+            <li><a href="reader_books.html">图书查询</a></li>
             <li><a href="reader_info.html">个人信息</a></li>
             <li><a href="mylend.html">我的借还</a></li>
             <li><a href="reader_repasswd.html">密码修改</a></li>
@@ -158,3 +158,16 @@
         <a href="login.html" class="header-btn">退出</a>
     </div>
 </nav>
+<script>
+    $(function () {
+        var currentPath = window.location.pathname;
+        var currentFile = currentPath.substring(currentPath.lastIndexOf('/') + 1);
+        
+        $('.header-menu a').each(function () {
+            var href = $(this).attr('href');
+            if (currentFile === href || currentFile.indexOf(href) !== -1) {
+                $(this).addClass('active');
+            }
+        });
+    });
+</script>
