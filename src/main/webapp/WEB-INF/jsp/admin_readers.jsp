@@ -2,248 +2,85 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <html>
 <head>
-    <title>全部读者</title>
+    <title>读者管理</title>
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <script src="js/jquery-3.2.1.js"></script>
-    <script src="js/bootstrap.min.js" ></script>
+    <script src="js/bootstrap.min.js"></script>
     <script>
         $(function () {
             $('#header').load('admin_header.html');
-        })
-        
-        function formatDate(dateString) {
-            if (!dateString) return '-';
-            var date = new Date(dateString);
-            if (isNaN(date.getTime())) return dateString;
-            
-            var year = date.getFullYear();
-            var month = String(date.getMonth() + 1).padStart(2, '0');
-            var day = String(date.getDate()).padStart(2, '0');
-            
-            return year + '-' + month + '-' + day;
-        }
-        
-        $(document).ready(function() {
-            $('.date-field').each(function() {
-                var originalText = $(this).text();
-                var formatted = formatDate(originalText);
-                $(this).text(formatted);
-            });
         });
     </script>
 </head>
-<body background="static/img/u1.jpg" style=" background-repeat:no-repeat ;
-background-size:100% 100%;
-background-attachment: fixed;
-margin: 0;
-padding-top: 80px;">
+<body background="static/img/u1.jpg" style="background-repeat:no-repeat;background-size:100% 100%;background-attachment:fixed;margin:0;padding-top:80px;">
 
 <div id="header"></div>
 
-<style>
-    .modern-container {
-        width: 90%;
-        margin: 0 auto;
-        padding-top: 80px;
-    }
-    .page-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 30px;
-        padding: 20px;
-        background: rgba(255, 255, 255, 0.95);
-        border-radius: 12px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    }
-    .page-title {
-        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-        font-size: 28px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
-    }
-    .search-box {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .search-input {
-        position: relative;
-    }
-    .search-input input {
-        padding: 10px 40px 10px 15px;
-        border: 1px solid #e0e0e0;
-        border-radius: 8px;
-        font-size: 14px;
-        width: 280px;
-        transition: all 0.3s ease;
-    }
-    .search-input input:focus {
-        outline: none;
-        border-color: #25c6fc;
-        box-shadow: 0 0 0 3px rgba(37, 198, 252, 0.1);
-    }
-    .search-icon {
-        position: absolute;
-        left: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #999;
-        font-size: 16px;
-    }
-    .search-btn {
-        padding: 10px 20px;
-        background: #25c6fc;
-        border: none;
-        border-radius: 8px;
-        color: white;
-        font-size: 14px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-    .search-btn:hover {
-        background: #1aa0d6;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(37, 198, 252, 0.3);
-    }
-    .table-container {
-        background: rgba(255, 255, 255, 0.95);
-        border-radius: 12px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-        overflow: hidden;
-    }
-    .modern-table {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-    }
-    .modern-table thead {
-        background: #f8f9fa;
-    }
-    .modern-table th {
-        padding: 16px 12px;
-        text-align: left;
-        font-weight: 600;
-        color: #333;
-        border-bottom: 2px solid #e9ecef;
-        font-size: 16px;
-        letter-spacing: 0.5px;
-    }
-    .modern-table td {
-        padding: 18px 12px;
-        border-bottom: 1px solid #e9ecef;
-        font-size: 16px;
-        color: #555;
-    }
-    .modern-table tbody tr:hover {
-        background: rgba(37, 198, 252, 0.05);
-    }
-    .action-link {
-        padding: 6px 12px;
-        border-radius: 6px;
-        font-size: 14px;
-        font-weight: 500;
-        text-decoration: none;
-        transition: all 0.3s ease;
-        display: inline-block;
-    }
-    .action-detail {
-        color: #25c6fc;
-        background: rgba(37, 198, 252, 0.1);
-    }
-    .action-detail:hover {
-        background: rgba(37, 198, 252, 0.15);
-        color: #1aa0d6;
-    }
-    .action-edit {
-        color: #856404;
-        background: rgba(255, 193, 7, 0.1);
-    }
-    .action-edit:hover {
-        background: rgba(255, 193, 7, 0.15);
-        color: #6d5103;
-    }
-    .action-delete {
-        color: #dc3545;
-        background: rgba(220, 53, 69, 0.1);
-    }
-    .action-delete:hover {
-        background: rgba(220, 53, 69, 0.15);
-        color: #c82333;
-    }
-    .pagination-container {
-        padding: 20px;
-        text-align: center;
-    }
-    .alert {
-        border-radius: 8px;
-        border: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-    .alert-success {
-        background: rgba(40, 167, 69, 0.1);
-        color: #155724;
-    }
-    .alert-danger {
-        background: rgba(220, 53, 69, 0.1);
-        color: #721c24;
-    }
-</style>
-
-<div class="modern-container">
-    <div class="page-header">
-        <h1 class="page-title">全部读者</h1>
-    </div>
-
-    <c:if test="${!empty succ}">
-        <div class="alert alert-success alert-dismissable" style="margin-bottom: 20px;">
-            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-            ${succ}
+<div class="container" style="margin-top: 30px;">
+    <div class="panel panel-default" style="border-radius: 10px;">
+        <div class="panel-heading" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <strong>读者列表</strong>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <a href="reader_add.html" class="btn btn-primary">新增读者</a>
+                <form method="post" action="reader_import.html" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;">
+                    <input type="file" name="file" accept=".csv,.xls,.xlsx" required class="form-control" style="width:230px;">
+                    <button type="submit" class="btn btn-success">批量导入</button>
+                </form>
+            </div>
         </div>
-    </c:if>
-    <c:if test="${!empty error}">
-        <div class="alert alert-danger alert-dismissable" style="margin-bottom: 20px;">
-            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-            ${error}
-        </div>
-    </c:if>
+        <div class="panel-body">
+            <p class="text-muted" style="margin-top:0;">
+                导入列顺序：`name,sex,birth(yyyy-MM-dd),address,phone,password`
+            </p>
 
-    <div class="table-container">
-        <table class="modern-table">
-            <thead>
-            <tr>
-                <th>读者号</th>
-                <th>姓名</th>
-                <th>性别</th>
-                <th>生日</th>
-                <th>地址</th>
-                <th>电话</th>
-                <th>编辑</th>
-                <th>删除</th>
-            </tr>
-            </thead>
-            <tbody>
-            <c:forEach items="${readers}" var="reader">
-                <tr>
-                    <td><c:out value="${reader.readerId}"></c:out></td>
-                    <td><c:out value="${reader.name}"></c:out></td>
-                    <td><c:out value="${reader.sex}"></c:out></td>
-                    <td><span class="date-field"><c:out value="${reader.birth}"></c:out></span></td>
-                    <td><c:out value="${reader.address}"></c:out></td>
-                    <td><c:out value="${reader.phone}"></c:out></td>
-                    <td>
-                        <a href="reader_edit.html?readerId=<c:out value="${reader.readerId}"></c:out>" class="action-link action-edit">编辑</a>
-                    </td>
-                    <td>
-                        <a href="reader_delete.html?readerId=<c:out value="${reader.readerId}"></c:out>" class="action-link action-delete">删除</a>
-                    </td>
-                </tr>
-            </c:forEach>
-            </tbody>
-        </table>
+            <c:if test="${!empty succ}">
+                <div class="alert alert-success">${succ}</div>
+            </c:if>
+            <c:if test="${!empty error}">
+                <div class="alert alert-danger">${error}</div>
+            </c:if>
+            <c:if test="${!empty errorDetail}">
+                <div class="alert alert-warning">
+                    <strong>导入错误明细：</strong>
+                    <c:forEach items="${errorDetail}" var="err">
+                        <div>${err}</div>
+                    </c:forEach>
+                </div>
+            </c:if>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                    <tr>
+                        <th>读者号</th>
+                        <th>姓名</th>
+                        <th>性别</th>
+                        <th>生日</th>
+                        <th>地址</th>
+                        <th>电话</th>
+                        <th>编辑</th>
+                        <th>删除</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach items="${readers}" var="reader">
+                        <tr>
+                            <td><c:out value="${reader.readerId}"/></td>
+                            <td><c:out value="${reader.name}"/></td>
+                            <td><c:out value="${reader.sex}"/></td>
+                            <td><c:out value="${reader.birth}"/></td>
+                            <td><c:out value="${reader.address}"/></td>
+                            <td><c:out value="${reader.phone}"/></td>
+                            <td><a href="reader_edit.html?readerId=<c:out value='${reader.readerId}'/>" class="btn btn-xs btn-warning">编辑</a></td>
+                            <td><a href="reader_delete.html?readerId=<c:out value='${reader.readerId}'/>" class="btn btn-xs btn-danger">删除</a></td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
+
 </body>
 </html>

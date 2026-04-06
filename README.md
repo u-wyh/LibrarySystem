@@ -97,3 +97,20 @@ reader_info_edit.jsp：读者信息编辑页
 reader_lend_list.jsp：读者借阅记录页
 reader_repasswd.jsp：读者改密页
 ~~~
+## New Feature: Batch Import / Export
+
+Admin can now:
+
+1. Batch import books by `CSV / XLS / XLSX` in `admin_books.html`
+2. Batch import readers by `CSV / XLS / XLSX` in `allreaders.html`
+3. Export lend records as CSV in `lendlist.html`
+
+### Import File Columns
+
+- Books: `name,author,publish,isbn,introduction,language,price,pubDate,classId,number`
+- Readers: `name,sex,birth,address,phone,password`
+
+Sample templates:
+
+- `templates/book_import_template.csv`
+- `templates/reader_import_template.csv`
