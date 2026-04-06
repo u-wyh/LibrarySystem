@@ -3,6 +3,7 @@ package com.library.service;
 import com.library.bean.Book;
 import com.library.bean.Lend;
 import com.library.bean.ReaderInfo;
+import com.library.bean.RegisterQualification;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,9 @@ public class BatchDataService {
 
     @Autowired
     private LendService lendService;
+
+    @Autowired
+    private RegisterQualificationService registerQualificationService;
 
     public ImportReport importBooks(MultipartFile file) {
         ImportReport report = new ImportReport();
@@ -123,6 +127,84 @@ public class BatchDataService {
             writer.write(csv(formatDate(lend.getBackDate(), sdf)));
             writer.write(",");
             writer.write(csv(status));
+            writer.write("\n");
+        }
+        writer.flush();
+    }
+
+    public ImportReport importQualifications(MultipartFile file) {
+        ImportReport report = new ImportReport();
+        if (file == null || file.isEmpty()) {
+            report.addError("未选择文件");
+            return report;
+        }
+        try {
+            List<List<String>> rows = readRows(file);
+            int start = startsWithHeader(rows, "name", "姓名") ? 1 : 0;
+            for (int i = start; i < rows.size(); i++) {
+                report.setTotal(report.getTotal() + 1);
+                List<String> row = rows.get(i);
+                try {
+                    String name = getCell(row, 0);
+                    String phone = getCell(row, 1);
+                    String statusText = getCell(row, 2);
+                    if (isBlank(name) || isBlank(phone)) {
+                        throw new IllegalArgumentException("name/phone不能为空");
+                    }
+                    int status = parseInt(statusText, 0);
+                    if (status != 0 && status != 1) {
+                        status = 0;
+                    }
+                    RegisterQualification existing = registerQualificationService.findByNameAndPhone(name, phone);
+                    if (existing == null) {
+                        RegisterQualification q = new RegisterQualification();
+                        q.setName(name.trim());
+                        q.setPhone(phone.trim());
+                        q.setStatus(status);
+                        q.setCreateTime(new Date());
+                        if (registerQualificationService.addQualification(q)) {
+                            report.setSuccess(report.getSuccess() + 1);
+                        } else {
+                            report.addError("第" + (i + 1) + "行添加失败");
+                        }
+                    } else {
+                        boolean ok = status == 1
+                                ? registerQualificationService.markAsRegistered(existing.getId())
+                                : registerQualificationService.markAsUnused(existing.getId());
+                        if (ok) {
+                            report.setSuccess(report.getSuccess() + 1);
+                        } else {
+                            report.addError("第" + (i + 1) + "行更新失败");
+                        }
+                    }
+                } catch (Exception e) {
+                    report.addError("第" + (i + 1) + "行格式错误: " + e.getMessage());
+                }
+            }
+        } catch (Exception e) {
+            report.addError("文件解析失败: " + e.getMessage());
+        }
+        return report;
+    }
+
+    public void exportQualificationCsv(OutputStream outputStream) throws IOException {
+        List<RegisterQualification> list = registerQualificationService.getAllQualifications();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        Writer writer = new BufferedWriter(new OutputStreamWriter(outputStream, StandardCharsets.UTF_8));
+        writer.write('\ufeff');
+        writer.write("id,name,phone,status,create_time,status_text\n");
+        for (RegisterQualification item : list) {
+            writer.write(csv(item.getId()));
+            writer.write(",");
+            writer.write(csv(item.getName()));
+            writer.write(",");
+            writer.write(csv(item.getPhone()));
+            writer.write(",");
+            writer.write(csv(item.getStatus()));
+            writer.write(",");
+            writer.write(csv(formatDate(item.getCreateTime(), sdf)));
+            writer.write(",");
+            writer.write(csv(item.getStatus() == 0 ? "AVAILABLE" : "USED"));
             writer.write("\n");
         }
         writer.flush();

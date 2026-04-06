@@ -34,6 +34,10 @@ public class RegisterQualificationService {
         return registerQualificationDao.updateStatus(id, 1) > 0;
     }
 
+    public boolean markAsUnused(long id) {
+        return registerQualificationDao.updateStatus(id, 0) > 0;
+    }
+
     public RegisterQualification getQualification(long id) {
         return registerQualificationDao.getQualification(id);
     }

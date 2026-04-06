@@ -1,0 +1,118 @@
+package com.library.controller;
+
+import com.library.bean.RegisterQualification;
+import com.library.service.BatchDataService;
+import com.library.service.RegisterQualificationService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.util.Date;
+import java.util.List;
+
+@Controller
+public class RegisterQualificationController {
+
+    @Autowired
+    private RegisterQualificationService registerQualificationService;
+
+    @Autowired
+    private BatchDataService batchDataService;
+
+    @RequestMapping("/register_qualification.html")
+    public ModelAndView qualificationList() {
+        List<RegisterQualification> list = registerQualificationService.getAllQualifications();
+        int availableCount = 0;
+        int usedCount = 0;
+        for (RegisterQualification q : list) {
+            if (q.getStatus() == 0) {
+                availableCount++;
+            } else {
+                usedCount++;
+            }
+        }
+        ModelAndView mv = new ModelAndView("admin_register_qualification");
+        mv.addObject("list", list);
+        mv.addObject("availableCount", availableCount);
+        mv.addObject("usedCount", usedCount);
+        return mv;
+    }
+
+    @RequestMapping(value = "/register_qualification_add.html", method = RequestMethod.POST)
+    public String addQualification(String name, String phone, RedirectAttributes redirectAttributes) {
+        if (isBlank(name) || isBlank(phone)) {
+            redirectAttributes.addFlashAttribute("error", "姓名和手机号不能为空");
+            return "redirect:/register_qualification.html";
+        }
+        RegisterQualification existing = registerQualificationService.findByNameAndPhone(name.trim(), phone.trim());
+        if (existing != null) {
+            redirectAttributes.addFlashAttribute("error", "该白名单记录已存在");
+            return "redirect:/register_qualification.html";
+        }
+        RegisterQualification q = new RegisterQualification();
+        q.setName(name.trim());
+        q.setPhone(phone.trim());
+        q.setStatus(0);
+        q.setCreateTime(new Date());
+        if (registerQualificationService.addQualification(q)) {
+            redirectAttributes.addFlashAttribute("succ", "添加白名单成功");
+        } else {
+            redirectAttributes.addFlashAttribute("error", "添加白名单失败");
+        }
+        return "redirect:/register_qualification.html";
+    }
+
+    @RequestMapping("/register_qualification_delete.html")
+    public String deleteQualification(@RequestParam("id") long id, RedirectAttributes redirectAttributes) {
+        if (registerQualificationService.deleteQualification(id)) {
+            redirectAttributes.addFlashAttribute("succ", "删除成功");
+        } else {
+            redirectAttributes.addFlashAttribute("error", "删除失败");
+        }
+        return "redirect:/register_qualification.html";
+    }
+
+    @RequestMapping("/register_qualification_enable.html")
+    public String enableQualification(@RequestParam("id") long id, RedirectAttributes redirectAttributes) {
+        if (registerQualificationService.markAsUnused(id)) {
+            redirectAttributes.addFlashAttribute("succ", "已设置为可注册");
+        } else {
+            redirectAttributes.addFlashAttribute("error", "设置失败");
+        }
+        return "redirect:/register_qualification.html";
+    }
+
+    @RequestMapping(value = "/register_qualification_import.html", method = RequestMethod.POST)
+    public String importQualifications(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
+        BatchDataService.ImportReport report = batchDataService.importQualifications(file);
+        if (report.getSuccess() > 0) {
+            redirectAttributes.addFlashAttribute("succ", "白名单导入完成，总计" + report.getTotal() + "条，成功" + report.getSuccess() + "条，失败" + report.getFail() + "条");
+        } else {
+            redirectAttributes.addFlashAttribute("error", "白名单导入失败：" + (report.getErrors().isEmpty() ? "请检查文件格式" : report.getErrors().get(0)));
+        }
+        if (!report.getErrors().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorDetail", report.getErrors());
+        }
+        return "redirect:/register_qualification.html";
+    }
+
+    @RequestMapping("/register_qualification_export.html")
+    public void exportQualifications(HttpServletResponse response) throws IOException {
+        String fileName = URLEncoder.encode("register_qualification.csv", "UTF-8").replaceAll("\\+", "%20");
+        response.setContentType("text/csv;charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + fileName);
+        batchDataService.exportQualificationCsv(response.getOutputStream());
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+}
