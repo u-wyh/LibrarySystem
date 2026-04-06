@@ -1,6 +1,7 @@
 package com.library.controller;
 
 import com.library.bean.ReaderCard;
+import com.library.service.BatchDataService;
 import com.library.service.BookService;
 import com.library.service.LendService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,9 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.URLEncoder;
 
 @Controller
 public class LendController {
@@ -18,6 +22,9 @@ public class LendController {
 
     @Autowired
     private BookService bookService;
+
+    @Autowired
+    private BatchDataService batchDataService;
 
     @RequestMapping("/deletebook.html")
     public String deleteBook(HttpServletRequest request, RedirectAttributes redirectAttributes) {
@@ -35,6 +42,14 @@ public class LendController {
         ModelAndView modelAndView = new ModelAndView("admin_lend_list");
         modelAndView.addObject("list", lendService.lendList());
         return modelAndView;
+    }
+
+    @RequestMapping(value = {"/lend_export.html", "/lend_export"})
+    public void exportLend(HttpServletResponse response) throws IOException {
+        String fileName = URLEncoder.encode("lend_records.csv", "UTF-8").replaceAll("\\+", "%20");
+        response.setContentType("text/csv;charset=UTF-8");
+        response.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + fileName);
+        batchDataService.exportLendCsv(response.getOutputStream());
     }
 
     @RequestMapping("/mylend.html")

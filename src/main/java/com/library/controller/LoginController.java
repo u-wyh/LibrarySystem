@@ -3,9 +3,11 @@ package com.library.controller;
 import com.library.bean.Admin;
 import com.library.bean.ReaderCard;
 import com.library.bean.ReaderInfo;
+import com.library.bean.RegisterQualification;
 import com.library.service.LoginService;
 import com.library.service.ReaderCardService;
 import com.library.service.ReaderInfoService;
+import com.library.service.RegisterQualificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,6 +29,7 @@ public class LoginController {
     private LoginService loginService;
     private ReaderInfoService readerInfoService;
     private ReaderCardService readerCardService;
+    private RegisterQualificationService registerQualificationService;
 
 
     @Autowired
@@ -42,6 +45,11 @@ public class LoginController {
     @Autowired
     public void setReaderCardService(ReaderCardService readerCardService) {
         this.readerCardService = readerCardService;
+    }
+
+    @Autowired
+    public void setRegisterQualificationService(RegisterQualificationService registerQualificationService) {
+        this.registerQualificationService = registerQualificationService;
     }
 
 
@@ -106,6 +114,19 @@ public class LoginController {
             return res;
         }
 
+        // 检查注册资格
+        RegisterQualification qualification = registerQualificationService.findByNameAndPhone(name, phone);
+        if (qualification == null) {
+            res.put("stateCode", "0");
+            res.put("msg", "您没有注册资格，请联系管理员添加！");
+            return res;
+        }
+        if (qualification.getStatus() == 1) {
+            res.put("stateCode", "0");
+            res.put("msg", "该资格已被使用，请勿重复注册！");
+            return res;
+        }
+
         Date birthDate;
         try {
             SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
@@ -127,6 +148,8 @@ public class LoginController {
         if (readerId > 0) {
             readerInfo.setReaderId(readerId);
             if (readerCardService.addReaderCard(readerInfo, passwd)) {
+                // 标记资格为已注册
+                registerQualificationService.markAsRegistered(qualification.getId());
                 res.put("stateCode", "1");
                 res.put("msg", "注册成功！你的账号为：" + readerId);
                 return res;

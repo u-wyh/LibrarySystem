@@ -3,12 +3,15 @@ package com.library.controller;
 import com.library.bean.Book;
 import com.library.bean.Lend;
 import com.library.bean.ReaderCard;
+import com.library.service.BatchDataService;
 import com.library.service.BookService;
 import com.library.service.LendService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -24,6 +27,8 @@ public class BookController {
     private BookService bookService;
     @Autowired
     private LendService lendService;
+    @Autowired
+    private BatchDataService batchDataService;
 
     private Date getDate(String pubstr) {
         try {
@@ -70,6 +75,20 @@ public class BookController {
     @RequestMapping("/book_add.html")
     public ModelAndView addBook() {
         return new ModelAndView("admin_book_add");
+    }
+
+    @RequestMapping(value = "/book_import.html", method = RequestMethod.POST)
+    public String importBooks(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
+        BatchDataService.ImportReport report = batchDataService.importBooks(file);
+        if (report.getSuccess() > 0) {
+            redirectAttributes.addFlashAttribute("succ", "图书导入完成，总计" + report.getTotal() + "条，成功" + report.getSuccess() + "条，失败" + report.getFail() + "条");
+        } else {
+            redirectAttributes.addFlashAttribute("error", "图书导入失败：" + (report.getErrors().isEmpty() ? "请检查文件格式" : report.getErrors().get(0)));
+        }
+        if (!report.getErrors().isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorDetail", report.getErrors());
+        }
+        return "redirect:/admin_books.html";
     }
 
     @RequestMapping("/book_add_do.html")
