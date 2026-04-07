@@ -6,6 +6,85 @@
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <script src="js/jquery-3.2.1.js"></script>
     <script src="js/bootstrap.min.js"></script>
+    <style>
+        :root {
+            --toolbar-control-height: 40px;
+            --toolbar-gap: 8px;
+        }
+
+        .toolbar-heading,
+        .toolbar-actions,
+        .toolbar-form {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-heading {
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .toolbar-actions,
+        .toolbar-form {
+            gap: var(--toolbar-gap);
+        }
+
+        .toolbar-form {
+            margin: 0;
+        }
+
+        .toolbar-control,
+        .toolbar-file,
+        .toolbar-btn {
+            box-sizing: border-box;
+            width: auto;
+            min-height: var(--toolbar-control-height);
+            height: var(--toolbar-control-height);
+            font-size: 14px;
+            border-radius: 4px;
+            vertical-align: middle;
+        }
+
+        .toolbar-control,
+        .toolbar-file {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            color: #555;
+        }
+
+        .toolbar-control {
+            width: 220px;
+        }
+
+        .toolbar-file {
+            width: 230px;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .toolbar-btn {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            padding: 0 16px !important;
+            line-height: 1.42857143 !important;
+            white-space: nowrap;
+        }
+
+        .toolbar-file::file-selector-button,
+        .toolbar-file::-webkit-file-upload-button {
+            height: 100%;
+            margin-right: 12px;
+            padding: 0 14px;
+            border: 0;
+            border-right: 1px solid #ddd;
+            background-color: #f7f7f7;
+            color: #333;
+            cursor: pointer;
+        }
+    </style>
     <script>
         $(function () {
             $('#header').load('admin_header.html');
@@ -18,17 +97,17 @@
 
 <div class="container" style="margin-top: 30px;">
     <div class="panel panel-default" style="border-radius: 10px;">
-        <div class="panel-heading" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div class="panel-heading toolbar-heading">
             <strong>图书列表</strong>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <form method="post" action="querybook.html" id="searchform" style="display:flex;gap:8px;align-items:center;">
-                    <input type="text" class="form-control" style="width:220px;" placeholder="输入书名/作者关键词" id="search" name="searchWord">
-                    <button type="submit" class="btn btn-info">搜索</button>
+            <div class="toolbar-actions">
+                <form method="post" action="querybook.html" id="searchform" class="toolbar-form">
+                    <input type="text" class="toolbar-control" placeholder="输入书名/作者关键词" id="search" name="searchWord">
+                    <button type="submit" class="btn btn-info toolbar-btn">搜索</button>
                 </form>
-                <a href="book_add.html" class="btn btn-primary">新增图书</a>
-                <form method="post" action="book_import.html" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;">
-                    <input type="file" name="file" accept=".csv,.xls,.xlsx" required class="form-control" style="width:230px;">
-                    <button type="submit" class="btn btn-success">批量导入</button>
+                <a href="book_add.html" class="btn btn-primary toolbar-btn">新增图书</a>
+                <form method="post" action="book_import.html" enctype="multipart/form-data" class="toolbar-form">
+                    <input type="file" name="file" accept=".csv,.xls,.xlsx" required class="toolbar-file">
+                    <button type="submit" class="btn btn-success toolbar-btn">批量导入</button>
                 </form>
             </div>
         </div>
