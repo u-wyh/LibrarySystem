@@ -1,5 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
 <head>
     <title>借还日志</title>
@@ -11,7 +13,6 @@
             --card-bg: rgba(255, 255, 255, 0.94);
             --line: #e9edf4;
             --text-main: #1f2d3d;
-            --brand: #2d8cf0;
             --success: #23b26b;
             --danger: #e85b5b;
             --muted: #8c98a5;
@@ -177,8 +178,8 @@
                         <th>流水号</th>
                         <th>图书号</th>
                         <th>读者号</th>
-                        <th>借出日期</th>
-                        <th>归还日期</th>
+                        <th>借出时间</th>
+                        <th>归还时间</th>
                         <th>操作</th>
                     </tr>
                     </thead>
@@ -188,8 +189,27 @@
                             <td><c:out value="${alog.ser_num}"/></td>
                             <td><c:out value="${alog.bookId}"/></td>
                             <td><c:out value="${alog.readerId}"/></td>
-                            <td><c:out value="${alog.lendDate}"/></td>
-                            <td><c:out value="${alog.backDate}"/></td>
+
+                            <fmt:formatDate value="${alog.lendDate}" pattern="yyyy-MM-dd" var="lendDateOnly"/>
+                            <fmt:formatDate value="${alog.lendDate}" pattern="yyyy-MM-dd HH:mm:ss" var="lendDateTime"/>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${empty alog.lendDate}">-</c:when>
+                                    <c:when test="${fn:endsWith(lendDateTime, '00:00:00')}"><c:out value="${lendDateOnly}"/></c:when>
+                                    <c:otherwise><c:out value="${lendDateTime}"/></c:otherwise>
+                                </c:choose>
+                            </td>
+
+                            <fmt:formatDate value="${alog.backDate}" pattern="yyyy-MM-dd" var="backDateOnly"/>
+                            <fmt:formatDate value="${alog.backDate}" pattern="yyyy-MM-dd HH:mm:ss" var="backDateTime"/>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${empty alog.backDate}">-</c:when>
+                                    <c:when test="${fn:endsWith(backDateTime, '00:00:00')}"><c:out value="${backDateOnly}"/></c:when>
+                                    <c:otherwise><c:out value="${backDateTime}"/></c:otherwise>
+                                </c:choose>
+                            </td>
+
                             <td>
                                 <c:if test="${!empty alog.backDate}">
                                     <a href="deletelend.html?serNum=<c:out value='${alog.ser_num}'/>" class="btn-solid btn-danger2 btn-mini">删除</a>

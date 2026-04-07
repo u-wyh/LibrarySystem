@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
 <head>
     <title>读者管理</title>
@@ -226,7 +227,7 @@
                         <th>读者号</th>
                         <th>姓名</th>
                         <th>性别</th>
-                        <th>生日</th>
+                        <th>出生日期</th>
                         <th>地址</th>
                         <th>电话</th>
                         <th>操作</th>
@@ -238,7 +239,7 @@
                             <td><c:out value="${reader.readerId}"/></td>
                             <td><c:out value="${reader.name}"/></td>
                             <td><c:out value="${reader.sex}"/></td>
-                            <td><c:out value="${reader.birth}"/></td>
+                            <td><fmt:formatDate value="${reader.birth}" pattern="yyyy年MM月dd日"/></td>
                             <td><c:out value="${reader.address}"/></td>
                             <td><c:out value="${reader.phone}"/></td>
                             <td>
