@@ -8,81 +8,205 @@
     <script src="js/bootstrap.min.js"></script>
     <style>
         :root {
-            --toolbar-control-height: 40px;
-            --toolbar-gap: 8px;
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --line: #e9edf4;
+            --text-main: #1f2d3d;
+            --text-sub: #6b7785;
+            --brand: #2d8cf0;
+            --brand-strong: #1f6fbe;
+            --success: #23b26b;
+            --warning: #f0a020;
+            --danger: #e85b5b;
+            --shadow: 0 16px 40px rgba(18, 33, 60, 0.12);
         }
 
-        .toolbar-heading,
-        .toolbar-actions,
-        .toolbar-form {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .toolbar-heading {
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .toolbar-actions,
-        .toolbar-form {
-            gap: var(--toolbar-gap);
-        }
-
-        .toolbar-form {
+        body {
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
             margin: 0;
+            padding-top: 80px;
+            color: var(--text-main);
         }
 
-        .toolbar-control,
-        .toolbar-file,
-        .toolbar-btn {
-            box-sizing: border-box;
-            width: auto;
-            min-height: var(--toolbar-control-height);
-            height: var(--toolbar-control-height);
-            font-size: 14px;
-            border-radius: 4px;
-            vertical-align: middle;
+        .page-wrap {
+            width: 94%;
+            margin: 26px auto 0;
         }
 
-        .toolbar-control,
-        .toolbar-file {
-            padding: 8px 12px;
-            border: 1px solid #ccc;
-            background-color: #fff;
-            color: #555;
-        }
-
-        .toolbar-control {
-            width: 220px;
-        }
-
-        .toolbar-file {
-            width: 230px;
-            padding: 0;
+        .table-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.75);
             overflow: hidden;
         }
 
-        .toolbar-btn {
-            display: inline-flex !important;
+        .card-head {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tool-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .tool-input,
+        .tool-file {
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid #d6ddea;
+            padding: 0 12px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s ease;
+            background: #fff;
+        }
+
+        .tool-input {
+            width: 240px;
+        }
+
+        .tool-file {
+            width: 250px;
+            padding: 6px;
+        }
+
+        .tool-input:focus,
+        .tool-file:focus {
+            border-color: #8bbcf6;
+            box-shadow: 0 0 0 3px rgba(45, 140, 240, 0.15);
+        }
+
+        .btn-solid {
+            height: 38px;
+            border-radius: 10px;
+            border: none;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 0 14px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 0 16px !important;
-            line-height: 1.42857143 !important;
+            text-decoration: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn-solid:hover {
+            color: #fff;
+            text-decoration: none;
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+
+        .btn-mini {
+            height: 30px;
+            border-radius: 8px;
+            font-size: 12px;
+            padding: 0 10px;
+            font-weight: 600;
+        }
+
+        .btn-brand { background: var(--brand); box-shadow: 0 6px 16px rgba(45, 140, 240, 0.28); }
+        .btn-info2 { background: #4d94ff; box-shadow: 0 6px 16px rgba(77, 148, 255, 0.25); }
+        .btn-success2 { background: var(--success); box-shadow: 0 6px 16px rgba(35, 178, 107, 0.25); }
+        .btn-warning2 { background: var(--warning); box-shadow: 0 6px 16px rgba(240, 160, 32, 0.25); }
+        .btn-danger2 { background: var(--danger); box-shadow: 0 6px 16px rgba(232, 91, 91, 0.25); }
+
+        .card-body-pad {
+            padding: 16px 20px 20px;
+        }
+
+        .table-shell {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .table-modern {
+            margin: 0;
+        }
+
+        .table-modern thead tr {
+            background: linear-gradient(180deg, #f8fbff 0%, #f1f7ff 100%);
+        }
+
+        .table-modern th {
+            border-bottom: 1px solid var(--line) !important;
+            color: #425466;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            padding: 13px 12px !important;
             white-space: nowrap;
         }
 
-        .toolbar-file::file-selector-button,
-        .toolbar-file::-webkit-file-upload-button {
-            height: 100%;
-            margin-right: 12px;
-            padding: 0 14px;
-            border: 0;
-            border-right: 1px solid #ddd;
-            background-color: #f7f7f7;
-            color: #333;
-            cursor: pointer;
+        .table-modern td {
+            border-top: none !important;
+            border-bottom: 1px solid #f1f4f8 !important;
+            padding: 12px !important;
+            vertical-align: middle !important;
+            color: #2f3f4f;
+        }
+
+        .table-modern tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+
+        .table-modern tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            min-width: 34px;
+            text-align: center;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #ecf7ff;
+            color: #2d8cf0;
+        }
+
+        .stock-badge.low {
+            background: #fff3e6;
+            color: #d48806;
+        }
+
+        .ops {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
         }
     </style>
     <script>
@@ -91,31 +215,28 @@
         });
     </script>
 </head>
-<body background="static/img/book1.jpg" style="background-repeat:no-repeat;background-size:100% 100%;background-attachment:fixed;margin:0;padding-top:80px;">
+<body background="static/img/book1.jpg">
 
 <div id="header"></div>
 
-<div class="container" style="margin-top: 30px;">
-    <div class="panel panel-default" style="border-radius: 10px;">
-        <div class="panel-heading toolbar-heading">
-            <strong>图书列表</strong>
-            <div class="toolbar-actions">
-                <form method="post" action="querybook.html" id="searchform" class="toolbar-form">
-                    <input type="text" class="toolbar-control" placeholder="输入书名/作者关键词" id="search" name="searchWord">
-                    <button type="submit" class="btn btn-info toolbar-btn">搜索</button>
+<div class="page-wrap">
+    <div class="table-card">
+        <div class="card-head">
+            <h3 class="card-title">图书列表</h3>
+            <div class="tool-group">
+                <form method="post" action="querybook.html" id="searchform" class="tool-form">
+                    <input type="text" class="tool-input" placeholder="输入书名/作者关键词" id="search" name="searchWord">
+                    <button type="submit" class="btn-solid btn-info2">搜索</button>
                 </form>
-                <a href="book_add.html" class="btn btn-primary toolbar-btn">新增图书</a>
-                <form method="post" action="book_import.html" enctype="multipart/form-data" class="toolbar-form">
-                    <input type="file" name="file" accept=".csv,.xls,.xlsx" required class="toolbar-file">
-                    <button type="submit" class="btn btn-success toolbar-btn">批量导入</button>
+                <a href="book_add.html" class="btn-solid btn-brand">新增图书</a>
+                <form method="post" action="book_import.html" enctype="multipart/form-data" class="tool-form">
+                    <input type="file" name="file" accept=".csv,.xls,.xlsx" required class="tool-file">
+                    <button type="submit" class="btn-solid btn-success2">批量导入</button>
                 </form>
             </div>
         </div>
-        <div class="panel-body">
-            <p class="text-muted" style="margin-top:0;">
-                导入列顺序：`name,author,publish,isbn,introduction,language,price,pubDate(yyyy-MM-dd),classId,number`
-            </p>
 
+        <div class="card-body-pad">
             <c:if test="${!empty succ}">
                 <div class="alert alert-success">${succ}</div>
             </c:if>
@@ -131,8 +252,8 @@
                 </div>
             </c:if>
 
-            <div class="table-responsive">
-                <table class="table table-striped table-hover">
+            <div class="table-shell table-responsive">
+                <table class="table table-modern">
                     <thead>
                     <tr>
                         <th>书名</th>
@@ -141,9 +262,7 @@
                         <th>ISBN</th>
                         <th>价格</th>
                         <th>库存</th>
-                        <th>详情</th>
-                        <th>编辑</th>
-                        <th>删除</th>
+                        <th>操作</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -153,11 +272,17 @@
                             <td><c:out value="${book.author}"/></td>
                             <td><c:out value="${book.publish}"/></td>
                             <td><c:out value="${book.isbn}"/></td>
-                            <td><c:out value="${book.price}"/></td>
-                            <td><c:out value="${book.number}"/></td>
-                            <td><a href="admin_book_detail.html?bookId=<c:out value='${book.bookId}'/>" class="btn btn-xs btn-info">详情</a></td>
-                            <td><a href="updatebook.html?bookId=<c:out value='${book.bookId}'/>" class="btn btn-xs btn-warning">编辑</a></td>
-                            <td><a href="deletebook.html?bookId=<c:out value='${book.bookId}'/>" class="btn btn-xs btn-danger">删除</a></td>
+                            <td>￥<c:out value="${book.price}"/></td>
+                            <td>
+                                <span class="stock-badge ${book.number <= 3 ? 'low' : ''}"><c:out value="${book.number}"/></span>
+                            </td>
+                            <td>
+                                <div class="ops">
+                                    <a href="admin_book_detail.html?bookId=<c:out value='${book.bookId}'/>" class="btn-solid btn-info2 btn-mini">详情</a>
+                                    <a href="updatebook.html?bookId=<c:out value='${book.bookId}'/>" class="btn-solid btn-warning2 btn-mini">编辑</a>
+                                    <a href="deletebook.html?bookId=<c:out value='${book.bookId}'/>" class="btn-solid btn-danger2 btn-mini">删除</a>
+                                </div>
+                            </td>
                         </tr>
                     </c:forEach>
                     </tbody>
