@@ -1,274 +1,310 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <html>
 <head>
-    <title>全部图书信息</title>
+    <title>全部图书</title>
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <script src="js/jquery-3.2.1.js"></script>
     <script src="js/bootstrap.min.js"></script>
     <script>
         $(function () {
             $('#header').load('reader_header.html');
-        })
+        });
     </script>
+    <style>
+        body {
+            margin: 0;
+            padding-top: 80px;
+            background: #f4f8ff;
+            font-family: "Times New Roman", "SimSun", "宋体", serif;
+            color: #1f2d3d;
+        }
+
+        .page-wrap {
+            width: 94%;
+            margin: 26px auto 0;
+        }
+
+        .table-card {
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 16px;
+            box-shadow: 0 16px 40px rgba(18, 33, 60, 0.12);
+            border: 1px solid rgba(255, 255, 255, .75);
+            overflow: hidden;
+        }
+
+        .card-head {
+            padding: 18px 20px;
+            border-bottom: 1px solid #e9edf4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .tool-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 0;
+        }
+
+        .tool-input {
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid #d6ddea;
+            padding: 0 12px;
+            font-size: 14px;
+            outline: none;
+            transition: all .2s ease;
+            background: #fff;
+            width: 160px;
+        }
+
+        .tool-input:focus {
+            border-color: #8bbcf6;
+            box-shadow: 0 0 0 3px rgba(45, 140, 240, .15);
+        }
+
+        .btn-solid {
+            height: 38px;
+            border-radius: 10px;
+            border: none;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 0 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+            background: #4d94ff;
+            box-shadow: 0 6px 16px rgba(77, 148, 255, .25);
+        }
+
+        .btn-solid:hover {
+            color: #fff;
+            text-decoration: none;
+            transform: translateY(-1px);
+            opacity: .95;
+        }
+
+        .card-body-pad {
+            padding: 16px 20px 20px;
+        }
+
+        .table-shell {
+            border: 1px solid #e9edf4;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .table-modern {
+            margin: 0;
+            width: 100%;
+        }
+
+        .table-modern thead tr {
+            background: linear-gradient(180deg, #f8fbff 0%, #f1f7ff 100%);
+        }
+
+        .table-modern th {
+            border-bottom: 1px solid #e9edf4 !important;
+            color: #425466;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 13px 12px !important;
+            white-space: nowrap;
+        }
+
+        .table-modern td {
+            border-top: none !important;
+            border-bottom: 1px solid #f1f4f8 !important;
+            padding: 12px !important;
+            vertical-align: middle !important;
+            color: #2f3f4f;
+        }
+
+        .table-modern tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+
+        .table-modern tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .btn-mini {
+            height: 30px;
+            border-radius: 8px;
+            font-size: 12px;
+            padding: 0 10px;
+            font-weight: 600;
+            border: none;
+            color: #fff;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-detail { background: #4d94ff; }
+        .btn-lend { background: #23b26b; }
+        .btn-return { background: #e85b5b; }
+        .btn-disabled { background: #b8c2d1; cursor: not-allowed; }
+
+        .ops {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+    </style>
 </head>
-<body background="static/img/background1.png" style=" background-repeat:no-repeat ;
-background-size:100% 100%;
-background-attachment: fixed;
-margin: 0;
-padding-top: 80px;">
+<body>
 
 <div id="header"></div>
 
-<style>
-    .modern-container {
-        width: 90%;
-        margin: 0 auto;
-        padding-top: 80px;
-    }
-    .page-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 30px;
-        padding: 20px;
-        background: rgba(255, 255, 255, 0.95);
-        border-radius: 12px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    }
-    .page-title {
-        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-        font-size: 28px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
-    }
-    .search-box {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .search-input {
-        position: relative;
-    }
-    .search-input input {
-        padding: 10px 40px 10px 15px;
-        border: 1px solid #e0e0e0;
-        border-radius: 8px;
-        font-size: 14px;
-        width: 280px;
-        transition: all 0.3s ease;
-    }
-    .search-input input:focus {
-        outline: none;
-        border-color: #25c6fc;
-        box-shadow: 0 0 0 3px rgba(37, 198, 252, 0.1);
-    }
-    .search-icon {
-        position: absolute;
-        left: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #999;
-        font-size: 16px;
-    }
-    .search-btn {
-        padding: 10px 20px;
-        background: #25c6fc;
-        border: none;
-        border-radius: 8px;
-        color: white;
-        font-size: 14px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-    .search-btn:hover {
-        background: #1aa0d6;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(37, 198, 252, 0.3);
-    }
-    .table-container {
-        background: rgba(255, 255, 255, 0.95);
-        border-radius: 12px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-        overflow: hidden;
-    }
-    .modern-table {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-    }
-    .modern-table thead {
-        background: #f8f9fa;
-    }
-    .modern-table th {
-        padding: 16px 12px;
-        text-align: left;
-        font-weight: 600;
-        color: #333;
-        border-bottom: 2px solid #e9ecef;
-        font-size: 16px;
-        letter-spacing: 0.5px;
-    }
-    .modern-table td {
-        padding: 18px 12px;
-        border-bottom: 1px solid #e9ecef;
-        font-size: 16px;
-        color: #555;
-    }
-    .modern-table tbody tr:hover {
-        background: rgba(37, 198, 252, 0.05);
-    }
-    .action-link {
-        padding: 6px 12px;
-        border-radius: 6px;
-        font-size: 14px;
-        font-weight: 500;
-        text-decoration: none;
-        transition: all 0.3s ease;
-        display: inline-block;
-    }
-    .action-detail {
-        color: #25c6fc;
-        background: rgba(37, 198, 252, 0.1);
-    }
-    .action-detail:hover {
-        background: rgba(37, 198, 252, 0.15);
-        color: #1aa0d6;
-    }
-    .action-lend {
-        color: #155724;
-        background: rgba(40, 167, 69, 0.1);
-    }
-    .action-lend:hover {
-        background: rgba(40, 167, 69, 0.15);
-        color: #0b461a;
-    }
-    .action-return {
-        color: #dc3545;
-        background: rgba(220, 53, 69, 0.1);
-    }
-    .action-return:hover {
-        background: rgba(220, 53, 69, 0.15);
-        color: #c82333;
-    }
-    .action-disabled {
-        color: #999;
-        background: rgba(153, 153, 153, 0.1);
-        cursor: not-allowed;
-    }
-    .pagination-container {
-        padding: 20px;
-        text-align: center;
-    }
-    .alert {
-        border-radius: 8px;
-        border: none;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-    .alert-success {
-        background: rgba(40, 167, 69, 0.1);
-        color: #155724;
-    }
-    .alert-danger {
-        background: rgba(220, 53, 69, 0.1);
-        color: #721c24;
-    }
-</style>
-
-<div class="modern-container">
-    <div class="page-header">
-        <h1 class="page-title">全部图书</h1>
-        <div class="search-box">
-            <form method="post" action="reader_querybook_do.html" id="searchform" style="display: flex; align-items: center;">
-                <div class="search-input">
-                    <input type="text" placeholder="输入图书名" id="search" name="searchWord">
-                </div>
-                <button type="submit" class="search-btn">搜索</button>
+<div class="page-wrap">
+    <div class="table-card">
+        <div class="card-head">
+            <h3 class="card-title">全部图书</h3>
+            <form method="post" action="reader_querybook_do.html" id="searchform" class="tool-form">
+                <select class="tool-input" id="classId" name="classId">
+                    <option value="">全部种类</option>
+                    <option value="1" ${classId == 1 ? 'selected' : ''}>马克思主义</option>
+                    <option value="2" ${classId == 2 ? 'selected' : ''}>哲学</option>
+                    <option value="3" ${classId == 3 ? 'selected' : ''}>社会科学总论</option>
+                    <option value="4" ${classId == 4 ? 'selected' : ''}>政治法律</option>
+                    <option value="5" ${classId == 5 ? 'selected' : ''}>军事</option>
+                    <option value="6" ${classId == 6 ? 'selected' : ''}>经济</option>
+                    <option value="7" ${classId == 7 ? 'selected' : ''}>文化</option>
+                    <option value="8" ${classId == 8 ? 'selected' : ''}>语言</option>
+                    <option value="9" ${classId == 9 ? 'selected' : ''}>文学</option>
+                    <option value="10" ${classId == 10 ? 'selected' : ''}>艺术</option>
+                    <option value="11" ${classId == 11 ? 'selected' : ''}>历史地理</option>
+                    <option value="12" ${classId == 12 ? 'selected' : ''}>自然科学总论</option>
+                    <option value="13" ${classId == 13 ? 'selected' : ''}>数理科学和化学</option>
+                    <option value="14" ${classId == 14 ? 'selected' : ''}>天文学、地球科学</option>
+                    <option value="15" ${classId == 15 ? 'selected' : ''}>生物科学</option>
+                    <option value="16" ${classId == 16 ? 'selected' : ''}>医药、卫生</option>
+                    <option value="17" ${classId == 17 ? 'selected' : ''}>农业科学</option>
+                    <option value="18" ${classId == 18 ? 'selected' : ''}>工业技术</option>
+                    <option value="19" ${classId == 19 ? 'selected' : ''}>交通运输</option>
+                    <option value="20" ${classId == 20 ? 'selected' : ''}>航空、航天</option>
+                    <option value="21" ${classId == 21 ? 'selected' : ''}>环境科学</option>
+                    <option value="22" ${classId == 22 ? 'selected' : ''}>综合</option>
+                </select>
+                <input type="text" class="tool-input" placeholder="作者" id="author" name="author" value="${author}">
+                <input type="text" class="tool-input" placeholder="书名" id="bookName" name="bookName" value="${bookName}">
+                <button type="submit" class="btn-solid">搜索</button>
             </form>
         </div>
-    </div>
 
-    <script>
-        $("#searchform").submit(function () {
-            var val = $("#search").val();
-            if (val == '') {
-                alert("请输入关键字");
-                return false;
-            }
-        })
-    </script>
+        <div class="card-body-pad">
+            <c:if test="${!empty succ}">
+                <div class="alert alert-success">${succ}</div>
+            </c:if>
+            <c:if test="${!empty error}">
+                <div class="alert alert-danger">${error}</div>
+            </c:if>
 
-    <c:if test="${!empty succ}">
-        <div class="alert alert-success alert-dismissable" style="margin-bottom: 20px;">
-            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-            ${succ}
-        </div>
-    </c:if>
-    <c:if test="${!empty error}">
-        <div class="alert alert-danger alert-dismissable" style="margin-bottom: 20px;">
-            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-            ${error}
-        </div>
-    </c:if>
-
-    <div class="table-container">
-        <table class="modern-table">
-            <thead>
-            <tr>
-                <th>书名</th>
-                <th>作者</th>
-                <th>出版社</th>
-                <th>ISBN</th>
-                <th>价格</th>
-                <th>剩余数量</th>
-                <th>借还</th>
-                <th>详情</th>
-            </tr>
-            </thead>
-            <tbody>
-            <c:forEach items="${books}" var="book">
-                <tr>
-                    <td><c:out value="${book.name}"></c:out></td>
-                    <td><c:out value="${book.author}"></c:out></td>
-                    <td><c:out value="${book.publish}"></c:out></td>
-                    <td><c:out value="${book.isbn}"></c:out></td>
-                    <td><c:out value="${book.price}"></c:out></td>
-                    <td><c:out value="${book.number}"></c:out></td>
-
-                    <c:set var="flag" value="false"/>
-                    <c:forEach var="lend" items="${myLendList}">
-                        <c:if test="${lend eq book.bookId}">
-                            <c:set var="flag" value="true"/>
-                        </c:if>
+            <div class="table-shell table-responsive">
+                <table class="table table-modern">
+                    <thead>
+                    <tr>
+                        <th>书名</th>
+                        <th>作者</th>
+                        <th>出版社</th>
+                        <th>种类</th>
+                        <th>ISBN</th>
+                        <th>价格</th>
+                        <th>剩余数量</th>
+                        <th>借还</th>
+                        <th>详情</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach items="${books}" var="book">
+                        <tr>
+                            <td><c:out value="${book.name}"/></td>
+                            <td><c:out value="${book.author}"/></td>
+                            <td><c:out value="${book.publish}"/></td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${book.classId == 1}">马克思主义</c:when>
+                                    <c:when test="${book.classId == 2}">哲学</c:when>
+                                    <c:when test="${book.classId == 3}">社会科学总论</c:when>
+                                    <c:when test="${book.classId == 4}">政治法律</c:when>
+                                    <c:when test="${book.classId == 5}">军事</c:when>
+                                    <c:when test="${book.classId == 6}">经济</c:when>
+                                    <c:when test="${book.classId == 7}">文化</c:when>
+                                    <c:when test="${book.classId == 8}">语言</c:when>
+                                    <c:when test="${book.classId == 9}">文学</c:when>
+                                    <c:when test="${book.classId == 10}">艺术</c:when>
+                                    <c:when test="${book.classId == 11}">历史地理</c:when>
+                                    <c:when test="${book.classId == 12}">自然科学总论</c:when>
+                                    <c:when test="${book.classId == 13}">数理科学和化学</c:when>
+                                    <c:when test="${book.classId == 14}">天文学、地球科学</c:when>
+                                    <c:when test="${book.classId == 15}">生物科学</c:when>
+                                    <c:when test="${book.classId == 16}">医药、卫生</c:when>
+                                    <c:when test="${book.classId == 17}">农业科学</c:when>
+                                    <c:when test="${book.classId == 18}">工业技术</c:when>
+                                    <c:when test="${book.classId == 19}">交通运输</c:when>
+                                    <c:when test="${book.classId == 20}">航空、航天</c:when>
+                                    <c:when test="${book.classId == 21}">环境科学</c:when>
+                                    <c:when test="${book.classId == 22}">综合</c:when>
+                                    <c:otherwise>-</c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td><c:out value="${book.isbn}"/></td>
+                            <td>￥<c:out value="${book.price}"/></td>
+                            <td><c:out value="${book.number}"/></td>
+                            <c:set var="flag" value="false"/>
+                            <c:forEach var="lend" items="${myLendList}">
+                                <c:if test="${lend eq book.bookId}">
+                                    <c:set var="flag" value="true"/>
+                                </c:if>
+                            </c:forEach>
+                            <td>
+                                <div class="ops">
+                                    <c:if test="${flag}">
+                                        <a href="returnbook.html?bookId=<c:out value='${book.bookId}'/>" class="btn-mini btn-return">归还</a>
+                                    </c:if>
+                                    <c:if test="${not flag}">
+                                        <c:if test="${book.number > 0}">
+                                            <a href="lendbook.html?bookId=<c:out value='${book.bookId}'/>" class="btn-mini btn-lend">借阅</a>
+                                        </c:if>
+                                        <c:if test="${book.number == 0}">
+                                            <span class="btn-mini btn-disabled">已空</span>
+                                        </c:if>
+                                    </c:if>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="reader_book_detail.html?bookId=<c:out value='${book.bookId}'/>" class="btn-mini btn-detail">详情</a>
+                            </td>
+                        </tr>
                     </c:forEach>
-                    <c:if test="${flag}">
-                        <td>
-                            <a href="returnbook.html?bookId=<c:out value="${book.bookId}"></c:out>" class="action-link action-return">归还</a>
-                        </td>
-                    </c:if>
-                    <c:if test="${not flag}">
-                        <c:if test="${book.number>0}">
-                            <td>
-                                <a href="lendbook.html?bookId=<c:out value="${book.bookId}"></c:out>" class="action-link action-lend">借阅</a>
-                            </td>
-                        </c:if>
-                        <c:if test="${book.number==0}">
-                            <td>
-                                <span class="action-link action-disabled">已空</span>
-                            </td>
-                        </c:if>
-                    </c:if>
-                    <td>
-                        <a href="reader_book_detail.html?bookId=<c:out value="${book.bookId}"></c:out>" class="action-link action-detail">详情</a>
-                    </td>
-                </tr>
-            </c:forEach>
-            </tbody>
-        </table>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
+
 </body>
 </html>
