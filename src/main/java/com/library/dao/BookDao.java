@@ -6,7 +6,9 @@ import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public class BookDao {
@@ -26,6 +28,15 @@ public class BookDao {
         return (ArrayList<Book>) result;
     }
 
+    public ArrayList<Book> queryBooksByConditions(final Integer classId, final String author, final String name) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("classId", classId);
+        params.put("author", wrapLike(author));
+        params.put("name", wrapLike(name));
+        List<Book> result = sqlSessionTemplate.selectList(NAMESPACE + "queryBooksByConditions", params);
+        return (ArrayList<Book>) result;
+    }
+
     public ArrayList<Book> getAllBooks() {
         List<Book> result = sqlSessionTemplate.selectList(NAMESPACE + "getAllBooks");
         return (ArrayList<Book>) result;
@@ -33,6 +44,14 @@ public class BookDao {
 
     public int addBook(final Book book) {
         return sqlSessionTemplate.insert(NAMESPACE + "addBook", book);
+    }
+
+    public int matchBooksByConditions(final Integer classId, final String author, final String name) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("classId", classId);
+        params.put("author", wrapLike(author));
+        params.put("name", wrapLike(name));
+        return sqlSessionTemplate.selectOne(NAMESPACE + "matchBooksByConditions", params);
     }
 
     public Book getBook(final long bookId) {
@@ -45,5 +64,16 @@ public class BookDao {
 
     public int deleteBook(final long bookId) {
         return sqlSessionTemplate.delete(NAMESPACE + "deleteBook", bookId);
+    }
+
+    private String wrapLike(String text) {
+        if (text == null) {
+            return null;
+        }
+        String trimmed = text.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        return "%" + trimmed + "%";
     }
 }

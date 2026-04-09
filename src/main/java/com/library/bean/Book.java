@@ -16,6 +16,7 @@ public class Book implements Serializable {
     private BigDecimal price;
     private Date pub_date;
     private int class_id;
+    private String className;
     private int number;
 
     public long getBookId() {
@@ -96,6 +97,14 @@ public class Book implements Serializable {
 
     public void setClassId(int class_id) {
         this.class_id = class_id;
+    }
+
+    public String getClassName() {
+        return className;
+    }
+
+    public void setClassName(String className) {
+        this.className = className;
     }
 
     public int getNumber() {

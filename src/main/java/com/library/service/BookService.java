@@ -16,12 +16,20 @@ public class BookService {
         return bookDao.queryBook(searchWord);
     }
 
+    public ArrayList<Book> queryBooksByConditions(Integer classId, String author, String name) {
+        return bookDao.queryBooksByConditions(classId, author, name);
+    }
+
     public ArrayList<Book> getAllBooks() {
         return bookDao.getAllBooks();
     }
 
     public boolean matchBook(String searchWord) {
         return bookDao.matchBook(searchWord) > 0;
+    }
+
+    public boolean matchBooksByConditions(Integer classId, String author, String name) {
+        return bookDao.matchBooksByConditions(classId, author, name) > 0;
     }
 
     public boolean addBook(Book book) {

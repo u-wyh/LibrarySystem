@@ -41,27 +41,49 @@ public class BookController {
     }
 
     @RequestMapping("/querybook.html")
-    public ModelAndView queryBookDo(String searchWord) {
-        if (bookService.matchBook(searchWord)) {
-            ArrayList<Book> books = bookService.queryBook(searchWord);
-            ModelAndView modelAndView = new ModelAndView("admin_books");
-            modelAndView.addObject("books", books);
-            return modelAndView;
-        } else {
-            return new ModelAndView("admin_books", "error", "没有匹配的图书");
+    public ModelAndView queryBookDo(@RequestParam(value = "classId", required = false) Integer classId,
+                                    @RequestParam(value = "author", required = false) String author,
+                                    @RequestParam(value = "bookName", required = false) String bookName) {
+        ModelAndView modelAndView = new ModelAndView("admin_books");
+        if (classId != null && classId <= 0) {
+            classId = null;
         }
+        modelAndView.addObject("classId", classId);
+        modelAndView.addObject("author", author);
+        modelAndView.addObject("bookName", bookName);
+
+        if (bookService.matchBooksByConditions(classId, author, bookName)) {
+            ArrayList<Book> books = bookService.queryBooksByConditions(classId, author, bookName);
+            modelAndView.addObject("books", books);
+        } else {
+            modelAndView.addObject("books", new ArrayList<Book>());
+            modelAndView.addObject("error", "没有匹配的图书");
+        }
+        return modelAndView;
     }
 
     @RequestMapping("/reader_querybook_do.html")
-    public ModelAndView readerQueryBookDo(String searchWord) {
-        if (bookService.matchBook(searchWord)) {
-            ArrayList<Book> books = bookService.queryBook(searchWord);
-            ModelAndView modelAndView = new ModelAndView("reader_books");
-            modelAndView.addObject("books", books);
-            return modelAndView;
-        } else {
-            return new ModelAndView("reader_books", "error", "没有匹配的图书");
+    public ModelAndView readerQueryBookDo(@RequestParam(value = "classId", required = false) Integer classId,
+                                          @RequestParam(value = "author", required = false) String author,
+                                          @RequestParam(value = "bookName", required = false) String bookName,
+                                          HttpServletRequest request) {
+        ModelAndView modelAndView = new ModelAndView("reader_books");
+        if (classId != null && classId <= 0) {
+            classId = null;
         }
+        modelAndView.addObject("classId", classId);
+        modelAndView.addObject("author", author);
+        modelAndView.addObject("bookName", bookName);
+
+        if (bookService.matchBooksByConditions(classId, author, bookName)) {
+            ArrayList<Book> books = bookService.queryBooksByConditions(classId, author, bookName);
+            modelAndView.addObject("books", books);
+        } else {
+            modelAndView.addObject("books", new ArrayList<Book>());
+            modelAndView.addObject("error", "没有匹配的图书");
+        }
+        appendMyLendList(modelAndView, request);
+        return modelAndView;
     }
 
     @RequestMapping("/admin_books.html")
@@ -81,9 +103,15 @@ public class BookController {
     public String importBooks(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
         BatchDataService.ImportReport report = batchDataService.importBooks(file);
         if (report.getSuccess() > 0) {
-            redirectAttributes.addFlashAttribute("succ", "图书导入完成，总计" + report.getTotal() + "条，成功" + report.getSuccess() + "条，失败" + report.getFail() + "条");
+            redirectAttributes.addFlashAttribute(
+                    "succ",
+                    "图书导入完成，总计" + report.getTotal() + "条，成功" + report.getSuccess() + "条，失败" + report.getFail() + "条"
+            );
         } else {
-            redirectAttributes.addFlashAttribute("error", "图书导入失败：" + (report.getErrors().isEmpty() ? "请检查文件格式" : report.getErrors().get(0)));
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "图书导入失败，" + (report.getErrors().isEmpty() ? "请检查文件格式" : report.getErrors().get(0))
+            );
         }
         if (!report.getErrors().isEmpty()) {
             redirectAttributes.addFlashAttribute("errorDetail", report.getErrors());
@@ -95,9 +123,9 @@ public class BookController {
     public String addBookDo(@RequestParam(value = "pubstr") String pubstr, Book book, RedirectAttributes redirectAttributes) {
         book.setPubdate(getDate(pubstr));
         if (bookService.addBook(book)) {
-            redirectAttributes.addFlashAttribute("succ", "图书添加成功！");
+            redirectAttributes.addFlashAttribute("succ", "图书添加成功");
         } else {
-            redirectAttributes.addFlashAttribute("succ", "图书添加失败！");
+            redirectAttributes.addFlashAttribute("succ", "图书添加失败");
         }
         return "redirect:/admin_books.html";
     }
@@ -115,9 +143,9 @@ public class BookController {
     public String bookEditDo(@RequestParam(value = "pubstr") String pubstr, Book book, RedirectAttributes redirectAttributes) {
         book.setPubdate(getDate(pubstr));
         if (bookService.editBook(book)) {
-            redirectAttributes.addFlashAttribute("succ", "图书修改成功！");
+            redirectAttributes.addFlashAttribute("succ", "图书修改成功");
         } else {
-            redirectAttributes.addFlashAttribute("error", "图书修改失败！");
+            redirectAttributes.addFlashAttribute("error", "图书修改失败");
         }
         return "redirect:/admin_books.html";
     }
@@ -153,18 +181,23 @@ public class BookController {
     @RequestMapping("/reader_books.html")
     public ModelAndView readerBooks(HttpServletRequest request) {
         ArrayList<Book> books = bookService.getAllBooks();
-        ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
-        ArrayList<Lend> myAllLendList = lendService.myLendList(readerCard.getReaderId());
-        ArrayList<Long> myLendList = new ArrayList<>();
-        for (Lend lend : myAllLendList) {
-            // 是否已归还
-            if (lend.getBackDate() == null) {
-                myLendList.add(lend.getBookId());
-            }
-        }
         ModelAndView modelAndView = new ModelAndView("reader_books");
         modelAndView.addObject("books", books);
-        modelAndView.addObject("myLendList", myLendList);
+        appendMyLendList(modelAndView, request);
         return modelAndView;
+    }
+
+    private void appendMyLendList(ModelAndView modelAndView, HttpServletRequest request) {
+        ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
+        ArrayList<Long> myLendList = new ArrayList<>();
+        if (readerCard != null) {
+            ArrayList<Lend> myAllLendList = lendService.myLendList(readerCard.getReaderId());
+            for (Lend lend : myAllLendList) {
+                if (lend.getBackDate() == null) {
+                    myLendList.add(lend.getBookId());
+                }
+            }
+        }
+        modelAndView.addObject("myLendList", myLendList);
     }
 }

@@ -1,0 +1,128 @@
+四月 09, 2026 6:33:07 下午 org.springframework.web.context.ContextLoader initWebApplicationContext
+信息: Root WebApplicationContext: initialization started
+四月 09, 2026 6:33:07 下午 org.springframework.web.context.support.XmlWebApplicationContext prepareRefresh
+信息: Refreshing Root WebApplicationContext: startup date [Thu Apr 09 18:33:07 CST 2026]; root of context hierarchy
+四月 09, 2026 6:33:07 下午 org.springframework.beans.factory.xml.XmlBeanDefinitionReader loadBeanDefinitions
+信息: Loading XML bean definitions from class path resource [book-context.xml]
+四月 09, 2026 6:33:07 下午 org.springframework.context.support.PropertySourcesPlaceholderConfigurer loadProperties
+信息: Loading properties file from URL [file:/C:/Users/wyh15/Desktop/System%20C++/LibrarySystem/src/main/webapp/WEB-INF/classes/db.properties]
+四月 09, 2026 6:33:07 下午 org.springframework.context.support.PropertySourcesPlaceholderConfigurer loadProperties
+信息: Loading properties file from URL [file:/C:/Users/wyh15/Desktop/System%20C++/LibrarySystem/target/classes/db.properties]
+四月 09, 2026 6:33:07 下午 org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor <init>
+信息: JSR-330 'javax.inject.Inject' annotation found and supported for autowiring
+四月 09, 2026 6:33:07 下午 org.springframework.web.context.ContextLoader initWebApplicationContext
+信息: Root WebApplicationContext: initialization completed in 577 ms
+四月 09, 2026 6:33:07 下午 org.springframework.web.servlet.DispatcherServlet initServletBean
+信息: FrameworkServlet 'book': initialization started
+四月 09, 2026 6:33:07 下午 org.springframework.web.context.support.XmlWebApplicationContext prepareRefresh
+信息: Refreshing WebApplicationContext for namespace 'book-servlet': startup date [Thu Apr 09 18:33:07 CST 2026]; parent: Root WebApplicationContext
+四月 09, 2026 6:33:07 下午 org.springframework.beans.factory.xml.XmlBeanDefinitionReader loadBeanDefinitions
+信息: Loading XML bean definitions from ServletContext resource [/WEB-INF/book-servlet.xml]
+四月 09, 2026 6:33:07 下午 org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor <init>
+信息: JSR-330 'javax.inject.Inject' annotation found and supported for autowiring
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/book_add.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.BookController.addBook()
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/book_import.html],methods=[POST]}" onto public java.lang.String com.library.controller.BookController.importBooks(org.springframework.web.multipart.MultipartFile,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_querybook_do.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.BookController.readerQueryBookDo(java.lang.String)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/admin_books.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.BookController.adminBooks()
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/querybook.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.BookController.queryBookDo(java.lang.String,java.lang.String,java.lang.String)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_books.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.BookController.readerBooks(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/admin_book_detail.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.BookController.adminBookDetail(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/book_add_do.html]}" onto public java.lang.String com.library.controller.BookController.addBookDo(java.lang.String,com.library.bean.Book,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_book_detail.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.BookController.readerBookDetail(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_header.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.BookController.reader_header()
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/book_edit_do.html]}" onto public java.lang.String com.library.controller.BookController.bookEditDo(java.lang.String,com.library.bean.Book,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/admin_header.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.BookController.admin_header()
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/updatebook.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.BookController.bookEdit(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/deletelend.html]}" onto public java.lang.String com.library.controller.LendController.deleteLend(javax.servlet.http.HttpServletRequest,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/deletebook.html]}" onto public java.lang.String com.library.controller.LendController.deleteBook(javax.servlet.http.HttpServletRequest,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/lendlist.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.LendController.lendList(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/returnbook.html]}" onto public java.lang.String com.library.controller.LendController.bookReturn(javax.servlet.http.HttpServletRequest,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/lend_export.html || /lend_export]}" onto public void com.library.controller.LendController.exportLend(javax.servlet.http.HttpServletResponse) throws java.io.IOException
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/lendbook.html]}" onto public java.lang.String com.library.controller.LendController.bookLend(javax.servlet.http.HttpServletRequest,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/mylend.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.LendController.myLend(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/logout.html]}" onto public java.lang.String com.library.controller.LoginController.logout(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/admin_repasswd_do]}" onto public java.lang.String com.library.controller.LoginController.reAdminPasswdDo(javax.servlet.http.HttpServletRequest,java.lang.String,java.lang.String,java.lang.String,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/api/loginCheck],methods=[POST]}" onto public java.lang.Object com.library.controller.LoginController.loginCheck(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/ || /login.html]}" onto public java.lang.String com.library.controller.LoginController.toLogin(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/api/registerReader],methods=[POST]}" onto public java.lang.Object com.library.controller.LoginController.registerReader(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_repasswd.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.LoginController.reReaderPasswd()
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_repasswd_do]}" onto public java.lang.String com.library.controller.LoginController.reReaderPasswdDo(javax.servlet.http.HttpServletRequest,java.lang.String,java.lang.String,java.lang.String,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/*]}" onto public java.lang.String com.library.controller.LoginController.notFind()
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_main.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.LoginController.toReaderMain(javax.servlet.http.HttpServletResponse)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/admin_repasswd.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.LoginController.reAdminPasswd()
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/admin_main.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.LoginController.toAdminMain(javax.servlet.http.HttpServletResponse)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_info.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.ReaderController.toReaderInfo(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_edit_do_r.html]}" onto public java.lang.String com.library.controller.ReaderController.readerInfoEditDoReader(javax.servlet.http.HttpServletRequest,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_info_edit.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.ReaderController.readerInfoEditReader(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_edit.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.ReaderController.readerInfoEdit(javax.servlet.http.HttpServletRequest)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_add_do.html]}" onto public java.lang.String com.library.controller.ReaderController.readerInfoAddDo(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_delete.html]}" onto public java.lang.String com.library.controller.ReaderController.readerDelete(javax.servlet.http.HttpServletRequest,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/allreaders.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.ReaderController.allBooks()
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_add.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.ReaderController.readerInfoAdd()
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_edit_do.html]}" onto public java.lang.String com.library.controller.ReaderController.readerInfoEditDo(javax.servlet.http.HttpServletRequest,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/reader_import.html],methods=[POST]}" onto public java.lang.String com.library.controller.ReaderController.readerImport(org.springframework.web.multipart.MultipartFile,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/register_qualification_add.html],methods=[POST]}" onto public java.lang.String com.library.controller.RegisterQualificationController.addQualification(java.lang.String,java.lang.String,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/register_qualification_import.html],methods=[POST]}" onto public java.lang.String com.library.controller.RegisterQualificationController.importQualifications(org.springframework.web.multipart.MultipartFile,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/register_qualification_delete.html]}" onto public java.lang.String com.library.controller.RegisterQualificationController.deleteQualification(long,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/register_qualification_export.html]}" onto public void com.library.controller.RegisterQualificationController.exportQualifications(javax.servlet.http.HttpServletResponse) throws java.io.IOException
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/register_qualification_enable.html]}" onto public java.lang.String com.library.controller.RegisterQualificationController.enableQualification(long,org.springframework.web.servlet.mvc.support.RedirectAttributes)
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping register
+信息: Mapped "{[/register_qualification.html]}" onto public org.springframework.web.servlet.ModelAndView com.library.controller.RegisterQualificationController.qualificationList()
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.handler.SimpleUrlHandlerMapping registerHandler
+信息: Mapped URL path [/js/**] onto handler of type [class org.springframework.web.servlet.resource.ResourceHttpRequestHandler]
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.handler.SimpleUrlHandlerMapping registerHandler
+信息: Mapped URL path [/img/**] onto handler of type [class org.springframework.web.servlet.resource.ResourceHttpRequestHandler]
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.handler.SimpleUrlHandlerMapping registerHandler
+信息: Mapped URL path [/css/**] onto handler of type [class org.springframework.web.servlet.resource.ResourceHttpRequestHandler]
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.handler.SimpleUrlHandlerMapping registerHandler
+信息: Mapped URL path [/**] onto handler of type [class org.springframework.web.servlet.resource.DefaultServletHttpRequestHandler]
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter initControllerAdviceCache
+信息: Looking for @ControllerAdvice: WebApplicationContext for namespace 'book-servlet': startup date [Thu Apr 09 18:33:07 CST 2026]; parent: Root WebApplicationContext
+四月 09, 2026 6:33:08 下午 org.springframework.web.servlet.DispatcherServlet initServletBean
+信息: FrameworkServlet 'book': initialization completed in 687 ms
