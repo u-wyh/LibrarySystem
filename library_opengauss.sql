@@ -1,37 +1,33 @@
-﻿-- =========================================
--- LibrarySystem 初始化脚本（单一 SQL 文件，UTF-8）
--- 适用：MySQL 8.x
+-- =========================================
+-- LibrarySystem openGauss 初始化脚本（UTF-8）
+-- 执行前请先创建数据库并连接到目标库
 -- =========================================
 
-CREATE DATABASE IF NOT EXISTS library DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE library;
+SET client_encoding = 'UTF8';
 
-SET NAMES utf8mb4;
-SET FOREIGN_KEY_CHECKS = 0;
-
-DROP TABLE IF EXISTS lend_list;
-DROP TABLE IF EXISTS reader_card;
-DROP TABLE IF EXISTS reader_info;
-DROP TABLE IF EXISTS book_info;
-DROP TABLE IF EXISTS class_info;
-DROP TABLE IF EXISTS register_qualification;
-DROP TABLE IF EXISTS admin;
+DROP TABLE IF EXISTS lend_list CASCADE;
+DROP TABLE IF EXISTS reader_card CASCADE;
+DROP TABLE IF EXISTS reader_info CASCADE;
+DROP TABLE IF EXISTS book_info CASCADE;
+DROP TABLE IF EXISTS class_info CASCADE;
+DROP TABLE IF EXISTS register_qualification CASCADE;
+DROP TABLE IF EXISTS admin CASCADE;
 
 CREATE TABLE admin (
     admin_id  BIGINT PRIMARY KEY,
     password  VARCHAR(64) NOT NULL,
     username  VARCHAR(32)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+);
 
-INSERT INTO admin(admin_id, password, username) VALUES
+INSERT INTO admin (admin_id, password, username) VALUES
 (123456, '123456', 'admin');
 
 CREATE TABLE class_info (
-    class_id   INT PRIMARY KEY,
+    class_id   INTEGER PRIMARY KEY,
     class_name VARCHAR(32) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+);
 
-INSERT INTO class_info(class_id, class_name) VALUES
+INSERT INTO class_info (class_id, class_name) VALUES
 (1, '马克思主义'),
 (2, '哲学'),
 (3, '社会科学总论'),
@@ -56,20 +52,20 @@ INSERT INTO class_info(class_id, class_name) VALUES
 (22, '综合');
 
 CREATE TABLE book_info (
-    book_id       BIGINT PRIMARY KEY AUTO_INCREMENT,
+    book_id       BIGSERIAL PRIMARY KEY,
     name          VARCHAR(100) NOT NULL,
     author        VARCHAR(100) NOT NULL,
     publish       VARCHAR(100) NOT NULL,
-    ISBN          VARCHAR(32) NOT NULL,
+    isbn          VARCHAR(32) NOT NULL,
     introduction  TEXT,
     language      VARCHAR(16) NOT NULL,
-    price         DECIMAL(10,2) NOT NULL DEFAULT 0,
+    price         NUMERIC(10, 2) NOT NULL DEFAULT 0,
     pub_date      DATE NOT NULL,
-    class_id      INT,
-    number        INT DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    class_id      INTEGER,
+    number        INTEGER DEFAULT 0
+);
 
-INSERT INTO book_info(name, author, publish, ISBN, introduction, language, price, pub_date, class_id, number) VALUES
+INSERT INTO book_info (name, author, publish, isbn, introduction, language, price, pub_date, class_id, number) VALUES
 ('共产党宣言导读', '王海', '人民出版社', '9787010000001', '马克思主义经典文献导读', '中文', 45.00, '2019-05-01', 1, 8),
 ('实践论与矛盾论', '李明', '人民出版社', '9787010000002', '马克思主义哲学基础读本', '中文', 39.00, '2018-03-12', 1, 6),
 ('西方哲学简史', '赵岩', '商务印书馆', '9787010000003', '从古希腊到现代哲学', '中文', 58.00, '2017-09-10', 2, 7),
@@ -167,16 +163,18 @@ INSERT INTO book_info(name, author, publish, ISBN, introduction, language, price
 ('Python Crash Course', 'Eric Matthes', 'No Starch Press', '9787020000050', 'A Hands-On, Project-Based Introduction to Programming', 'English', 98.00, '2019-05-03', 18, 8);
 
 CREATE TABLE reader_info (
-    reader_id    BIGINT PRIMARY KEY AUTO_INCREMENT,
+    reader_id    BIGSERIAL PRIMARY KEY,
     name         VARCHAR(32) NOT NULL,
     sex          VARCHAR(8) NOT NULL,
     reader_type  VARCHAR(10) NOT NULL DEFAULT '学生',
     birth        DATE NOT NULL,
     address      VARCHAR(128) NOT NULL,
     reader_no    VARCHAR(16) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=10000;
+);
 
-INSERT INTO reader_info(name, sex, reader_type, birth, address, reader_no) VALUES
+ALTER SEQUENCE reader_info_reader_id_seq RESTART WITH 10000;
+
+INSERT INTO reader_info (name, sex, reader_type, birth, address, reader_no) VALUES
 ('张华', '男', '学生', '2002-06-10', '天津市', '00010000'),
 ('王小伟', '男', '学生', '2001-02-01', '北京市', '00010001'),
 ('王莉莉', '女', '学生', '2002-04-15', '浙江省杭州市', '00010002'),
@@ -188,9 +186,9 @@ CREATE TABLE reader_card (
     reader_id BIGINT PRIMARY KEY,
     username  VARCHAR(32) NOT NULL,
     password  VARCHAR(64) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+);
 
-INSERT INTO reader_card(reader_id, username, password) VALUES
+INSERT INTO reader_card (reader_id, username, password) VALUES
 (10000, '张华', '123456'),
 (10001, '王小伟', '123456'),
 (10002, '王莉莉', '123456'),
@@ -199,29 +197,27 @@ INSERT INTO reader_card(reader_id, username, password) VALUES
 (10005, '李二凤', '123456');
 
 CREATE TABLE lend_list (
-    ser_num    BIGINT PRIMARY KEY AUTO_INCREMENT,
+    ser_num    BIGSERIAL PRIMARY KEY,
     book_id    BIGINT NOT NULL,
     reader_id  BIGINT NOT NULL,
-    lend_date  DATETIME DEFAULT NULL,
-    back_date  DATETIME DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    lend_date  TIMESTAMP,
+    back_date  TIMESTAMP
+);
 
-INSERT INTO lend_list(book_id, reader_id, lend_date, back_date) VALUES
+INSERT INTO lend_list (book_id, reader_id, lend_date, back_date) VALUES
 (1, 10000, '2026-04-01 09:00:00', NULL),
 (2, 10001, '2026-03-20 14:00:00', '2026-04-05 10:00:00'),
 (4, 10004, '2026-04-02 11:30:00', NULL);
 
 CREATE TABLE register_qualification (
-    id           BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id           BIGSERIAL PRIMARY KEY,
     name         VARCHAR(32) NOT NULL,
     reader_no    VARCHAR(16) NOT NULL,
     reader_type  VARCHAR(10) NOT NULL DEFAULT '学生',
-    status       INT DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    status       INTEGER DEFAULT 0
+);
 
-INSERT INTO register_qualification(name, reader_no, reader_type, status) VALUES
+INSERT INTO register_qualification (name, reader_no, reader_type, status) VALUES
 ('赵强', '00020001', '学生', 0),
 ('钱老师', '10030001', '老师', 0),
 ('孙同学', '00020002', '学生', 1);
-
-SET FOREIGN_KEY_CHECKS = 1;

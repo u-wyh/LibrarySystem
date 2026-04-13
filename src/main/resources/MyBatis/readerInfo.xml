@@ -19,7 +19,10 @@
         update reader_card set username = #{name}
         where reader_id = #{reader_id}
     </update>
-    <insert id="addReaderInfo" parameterType="com.library.bean.ReaderInfo" useGeneratedKeys="true" keyProperty="reader_id">
+    <insert id="addReaderInfo" parameterType="com.library.bean.ReaderInfo">
+        <selectKey keyProperty="reader_id" resultType="long" order="AFTER">
+            select currval(pg_get_serial_sequence('reader_info', 'reader_id'))
+        </selectKey>
         insert into reader_info(name, sex, birth, address, reader_no, reader_type) values
         (#{name},#{sex},#{birth},#{address},#{readerNo},#{readerType})
     </insert>
