@@ -7,10 +7,13 @@
     </select>
 
     <select id="findByNameAndReaderNo" resultType="com.library.bean.RegisterQualification">
-        select * from register_qualification where name = #{name} and reader_no = #{readerNo} limit 1
+        select * from register_qualification where name = #{name} and reader_no = #{readerNo} fetch first 1 row only
     </select>
 
-    <insert id="addQualification" useGeneratedKeys="true" keyProperty="id">
+    <insert id="addQualification">
+        <selectKey keyProperty="id" resultType="long" order="AFTER">
+            select currval(pg_get_serial_sequence('register_qualification', 'id'))
+        </selectKey>
         insert into register_qualification (name, reader_no, reader_type, status)
         values (#{name}, #{readerNo}, #{readerType}, #{status})
     </insert>

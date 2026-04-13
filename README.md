@@ -1,26 +1,87 @@
 # LibrarySystem
-A self-made system about the library managment
 
-前后端用 `mvn jetty:run` 在cmd中运行即可 数据库使用library.sql创建好后 激活即可。
+本项目是一个基于 `Spring MVC + MyBatis + JSP + openGauss` 的图书管理系统。
 
-# 数据库环境（openGauss）
+## 环境要求
 
-以下以 Ubuntu 22.04 x86_64 为例，使用官方 PPA 安装 openGauss lite 版（6.0.0 及以上的社区版本）。
+- Ubuntu 22.04
+- Java 11
+- Maven 3.6+
+- openGauss 6.x
+- Tomcat 9
 
-只下载安装包（不安装）：
+## openGauss 初始化
+
+安装 openGauss：
 
 ```bash
 sudo add-apt-repository ppa:opengauss/opengauss
 sudo apt update
-apt-get download opengauss
+sudo apt install -y opengauss
 ```
 
-直接安装：
+一键初始化数据库：
 
 ```bash
-sudo add-apt-repository ppa:opengauss/opengauss
-sudo apt update
-sudo apt install opengauss
+./scripts/init_opengauss.sh
+```
+
+默认会创建并初始化以下对象：
+
+- 数据库：`library_system`
+- 应用用户：`library_app`
+- 初始化脚本：[library_opengauss.sql](./library_opengauss.sql)
+
+## 构建与部署
+
+安装 Tomcat：
+
+```bash
+sudo apt install -y tomcat9
+```
+
+一键构建并部署到 Tomcat 根路径：
+
+```bash
+./scripts/deploy_tomcat9.sh
+```
+
+部署完成后访问：
+
+```text
+http://127.0.0.1:8080/login.html
+```
+
+公网部署时可直接访问：
+
+```text
+http://188.166.186.248:8080/login.html
+```
+
+## 运维命令
+
+重启 Tomcat：
+
+```bash
+sudo systemctl restart tomcat9
+```
+
+查看 Tomcat 日志：
+
+```bash
+sudo journalctl -u tomcat9 -n 200 --no-pager
+```
+
+查看 openGauss 状态：
+
+```bash
+sudo systemctl status opengauss
+```
+
+查看端口监听：
+
+```bash
+ss -ltnp | rg ':8080|:7654'
 ```
 
 # 项目文件结构

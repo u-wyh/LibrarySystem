@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+DB_NAME="${1:-library_system}"
+DB_USER="${2:-library_app}"
+DB_PASSWORD="${3:-LibraryApp_2026}"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+SQL_FILE="${PROJECT_ROOT}/library_opengauss.sql"
+GSQL_BIN="/usr/opengauss/bin/gsql"
+GAUSS_ENV="LD_LIBRARY_PATH=/usr/opengauss/lib:\$LD_LIBRARY_PATH"
+TMP_SQL="/tmp/library_opengauss.sql"
+
+if [[ ! -f "${SQL_FILE}" ]]; then
+  echo "openGauss init script not found: ${SQL_FILE}" >&2
+  exit 1
+fi
+
+cp "${SQL_FILE}" "${TMP_SQL}"
+chmod 644 "${TMP_SQL}"
+
+ROLE_SQL="$(mktemp)"
+GRANT_SQL="$(mktemp)"
+trap 'rm -f "${ROLE_SQL}" "${GRANT_SQL}" "${TMP_SQL}"' EXIT
+chmod 644 "${ROLE_SQL}" "${GRANT_SQL}"
+
+cat > "${ROLE_SQL}" <<SQL
+DO \$\$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${DB_USER}') THEN
+        EXECUTE format('CREATE USER %I WITH PASSWORD %L', '${DB_USER}', '${DB_PASSWORD}');
+    END IF;
+END
+\$\$;
+SQL
+
+cat > "${GRANT_SQL}" <<SQL
+GRANT CONNECT ON DATABASE ${DB_NAME} TO ${DB_USER};
+GRANT USAGE ON SCHEMA public TO ${DB_USER};
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${DB_USER};
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${DB_USER};
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ${DB_USER};
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ${DB_USER};
+SQL
+
+su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d postgres -U opengauss -f '${ROLE_SQL}'"
+
+if ! su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d postgres -U opengauss -Atqc \"SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'\"" | grep -qx '1'; then
+  su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d postgres -U opengauss -c \"CREATE DATABASE ${DB_NAME};\""
+fi
+
+su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f '${TMP_SQL}'"
+su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f '${GRANT_SQL}'"
+
+echo "openGauss database initialized: ${DB_NAME}"
