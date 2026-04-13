@@ -1,4 +1,1 @@
-name,phone,status
-张三,13900139001,0
-李四,13900139002,0
-王五,13900139003,1
+﻿name,reader_no,reader_type,status

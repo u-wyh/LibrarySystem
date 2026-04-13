@@ -17,8 +17,8 @@ public class RegisterQualificationService {
         return registerQualificationDao.getAllQualifications();
     }
 
-    public boolean checkQualification(String name, String phone) {
-        RegisterQualification qualification = registerQualificationDao.findByNameAndPhone(name, phone);
+    public boolean checkQualification(String name, String readerNo) {
+        RegisterQualification qualification = registerQualificationDao.findByNameAndReaderNo(name, readerNo);
         return qualification != null && qualification.getStatus() == 0;
     }
 
@@ -42,7 +42,7 @@ public class RegisterQualificationService {
         return registerQualificationDao.getQualification(id);
     }
 
-    public RegisterQualification findByNameAndPhone(String name, String phone) {
-        return registerQualificationDao.findByNameAndPhone(name, phone);
+    public RegisterQualification findByNameAndReaderNo(String name, String readerNo) {
+        return registerQualificationDao.findByNameAndReaderNo(name, readerNo);
     }
 }

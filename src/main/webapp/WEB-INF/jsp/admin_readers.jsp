@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
-<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
 <head>
@@ -31,7 +31,7 @@
         .table-card { background: var(--card-bg); border-radius: 16px; box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,.75); overflow: hidden; }
         .card-head { padding: 18px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
         .card-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: .2px; }
-        .tool-group,.tool-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; }
+        .tool-group, .tool-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; }
         .tool-file { height: 38px; width: 250px; border-radius: 10px; border: 1px solid #d6ddea; padding: 6px; font-size: 14px; outline: none; transition: all .2s ease; background: #fff; }
         .tool-file:focus { border-color: #8bbcf6; box-shadow: 0 0 0 3px rgba(45,140,240,.15); }
         .btn-solid { height: 38px; border-radius: 10px; border: none; color: #fff; font-size: 14px; font-weight: 600; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease; }
@@ -45,7 +45,7 @@
         .table-shell { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
         .table-modern { margin: 0; }
         .table-modern thead tr { background: linear-gradient(180deg, #f8fbff 0%, #f1f7ff 100%); }
-        .table-modern th { border-bottom: 1px solid var(--line)!important; color: #425466; font-size: 13px; font-weight: 700; letter-spacing: .3px; padding: 13px 12px!important; white-space: nowrap; }
+        .table-modern th { border-bottom: 1px solid var(--line)!important; color: #425466; font-size: 15px; font-weight: 700; letter-spacing: .3px; padding: 13px 12px!important; white-space: nowrap; }
         .table-modern td { border-top: none!important; border-bottom: 1px solid #f1f4f8!important; padding: 12px!important; vertical-align: middle!important; color: #2f3f4f; }
         .table-modern tbody tr:last-child td { border-bottom: none!important; }
         .table-modern tbody tr:hover { background: #f8fbff; }
@@ -87,7 +87,14 @@
                 <table class="table table-modern">
                     <thead>
                     <tr>
-                        <th>读者号</th><th>姓名</th><th>性别</th><th>出生日期</th><th>地址</th><th>电话</th><th>操作</th>
+                        <th>读者号</th>
+                        <th>姓名</th>
+                        <th>性别</th>
+                        <th>类型</th>
+                        <th>出生日期</th>
+                        <th>地址</th>
+                        <th>学号/工号</th>
+                        <th>操作</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -96,9 +103,10 @@
                             <td><c:out value="${reader.readerId}"/></td>
                             <td><c:out value="${reader.name}"/></td>
                             <td><c:out value="${reader.sex}"/></td>
+                            <td><c:out value="${reader.readerType}"/></td>
                             <td><fmt:formatDate value="${reader.birth}" pattern="yyyy-MM-dd"/></td>
                             <td><c:out value="${reader.address}"/></td>
-                            <td><c:out value="${reader.phone}"/></td>
+                            <td><c:out value="${reader.readerNo}"/></td>
                             <td>
                                 <div class="ops">
                                     <a href="reader_edit.html?readerId=<c:out value='${reader.readerId}'/>" class="btn-solid btn-warning2 btn-mini">编辑</a>

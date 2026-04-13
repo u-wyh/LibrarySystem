@@ -121,7 +121,7 @@
         .table-modern th {
             border-bottom: 1px solid #e9edf4 !important;
             color: #425466;
-            font-size: 13px;
+            font-size: 15px;
             font-weight: 700;
             padding: 13px 12px !important;
             white-space: nowrap;

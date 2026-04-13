@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
-<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <html>
 <head>
     <title>注册白名单管理</title>
@@ -45,13 +45,13 @@
         .card-body-pad { padding: 16px 20px 20px; }
         .tool-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 14px; }
         .tool-form-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .tool-input,.tool-file { height: 38px; border-radius: 10px; border: 1px solid #d6ddea; padding: 0 12px; font-size: 14px; outline: none; transition: all .2s ease; background: #fff; width: 180px; }
+        .tool-input, .tool-file, .tool-select { height: 38px; border-radius: 10px; border: 1px solid #d6ddea; padding: 0 12px; font-size: 14px; outline: none; transition: all .2s ease; background: #fff; width: 180px; }
         .tool-file { width: 240px; padding: 6px; }
-        .tool-input:focus,.tool-file:focus { border-color: #8bbcf6; box-shadow: 0 0 0 3px rgba(45,140,240,.15); }
+        .tool-input:focus, .tool-file:focus, .tool-select:focus { border-color: #8bbcf6; box-shadow: 0 0 0 3px rgba(45,140,240,.15); }
         .table-shell { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
         .table-modern { margin: 0; }
         .table-modern thead tr { background: linear-gradient(180deg, #f8fbff 0%, #f1f7ff 100%); }
-        .table-modern th { border-bottom: 1px solid var(--line)!important; color: #425466; font-size: 13px; font-weight: 700; letter-spacing: .3px; padding: 13px 12px!important; white-space: nowrap; }
+        .table-modern th { border-bottom: 1px solid var(--line)!important; color: #425466; font-size: 15px; font-weight: 700; letter-spacing: .3px; padding: 13px 12px!important; white-space: nowrap; }
         .table-modern td { border-top: none!important; border-bottom: 1px solid #f1f4f8!important; padding: 12px!important; vertical-align: middle!important; color: #2f3f4f; }
         .table-modern tbody tr:last-child td { border-bottom: none!important; }
         .table-modern tbody tr:hover { background: #f8fbff; }
@@ -60,7 +60,6 @@
         .status-used { background: #f4f6f8; color: var(--muted); }
         .ops { display: flex; gap: 6px; flex-wrap: wrap; }
         .alert { border-radius: 10px; border: none; }
-        @media (max-width: 992px) { .tool-row { grid-template-columns: 1fr; } }
     </style>
     <script>
         $(function () { $('#header').load('admin_header.html'); });
@@ -85,7 +84,11 @@
             <div class="tool-row">
                 <form action="register_qualification_add.html" method="post" class="tool-form-inline">
                     <input type="text" class="tool-input" id="name" name="name" placeholder="姓名" required>
-                    <input type="text" class="tool-input" id="phone" name="phone" placeholder="手机号" required>
+                    <input type="text" class="tool-input" id="readerNo" name="readerNo" placeholder="学号/工号" required>
+                    <select name="readerType" class="tool-select" required>
+                        <option value="学生">学生</option>
+                        <option value="老师">老师</option>
+                    </select>
                     <button type="submit" class="btn-solid btn-brand">添加白名单</button>
                 </form>
 
@@ -108,7 +111,12 @@
                 <table class="table table-modern">
                     <thead>
                     <tr>
-                        <th>ID</th><th>姓名</th><th>手机号</th><th>状态</th><th>创建时间</th><th>操作</th>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>学号/工号</th>
+                        <th>读者类型</th>
+                        <th>状态</th>
+                        <th>操作</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -116,12 +124,12 @@
                         <tr>
                             <td><c:out value="${item.id}"/></td>
                             <td><c:out value="${item.name}"/></td>
-                            <td><c:out value="${item.phone}"/></td>
+                            <td><c:out value="${item.readerNo}"/></td>
+                            <td><c:out value="${item.readerType}"/></td>
                             <td>
                                 <c:if test="${item.status == 0}"><span class="status-pill status-available">可注册</span></c:if>
                                 <c:if test="${item.status == 1}"><span class="status-pill status-used">已使用</span></c:if>
                             </td>
-                            <td><c:out value="${item.createTime}"/></td>
                             <td>
                                 <div class="ops">
                                     <a href="register_qualification_delete.html?id=<c:out value='${item.id}'/>" class="btn-solid btn-danger2 btn-mini">删除</a>

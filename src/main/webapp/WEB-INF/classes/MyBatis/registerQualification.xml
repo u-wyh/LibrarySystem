@@ -3,16 +3,16 @@
 <mapper namespace="com.library.dao.RegisterQualificationDao">
 
     <select id="getAllQualifications" resultType="com.library.bean.RegisterQualification">
-        select * from register_qualification order by create_time desc
+        select * from register_qualification order by id desc
     </select>
 
-    <select id="findByNameAndPhone" resultType="com.library.bean.RegisterQualification">
-        select * from register_qualification where name = #{name} and phone = #{phone} limit 1
+    <select id="findByNameAndReaderNo" resultType="com.library.bean.RegisterQualification">
+        select * from register_qualification where name = #{name} and reader_no = #{readerNo} limit 1
     </select>
 
     <insert id="addQualification" useGeneratedKeys="true" keyProperty="id">
-        insert into register_qualification (name, phone, status, create_time)
-        values (#{name}, #{phone}, #{status}, #{createTime})
+        insert into register_qualification (name, reader_no, reader_type, status)
+        values (#{name}, #{readerNo}, #{readerType}, #{status})
     </insert>
 
     <delete id="deleteQualification" parameterType="long">

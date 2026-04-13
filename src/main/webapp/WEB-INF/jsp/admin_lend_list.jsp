@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
-<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
@@ -40,7 +40,7 @@
         .table-shell { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
         .table-modern { margin: 0; }
         .table-modern thead tr { background: linear-gradient(180deg, #f8fbff 0%, #f1f7ff 100%); }
-        .table-modern th { border-bottom: 1px solid var(--line)!important; color: #425466; font-size: 13px; font-weight: 700; letter-spacing: .3px; padding: 13px 12px!important; white-space: nowrap; }
+        .table-modern th { border-bottom: 1px solid var(--line)!important; color: #425466; font-size: 15px; font-weight: 700; letter-spacing: .3px; padding: 13px 12px!important; white-space: nowrap; }
         .table-modern td { border-top: none!important; border-bottom: 1px solid #f1f4f8!important; padding: 12px!important; vertical-align: middle!important; color: #2f3f4f; }
         .table-modern tbody tr:last-child td { border-bottom: none!important; }
         .table-modern tbody tr:hover { background: #f8fbff; }
@@ -70,7 +70,14 @@
                 <table class="table table-modern">
                     <thead>
                     <tr>
-                        <th>流水号</th><th>图书号</th><th>读者号</th><th>借出时间</th><th>归还时间</th><th>操作</th>
+                        <th>流水号</th>
+                        <th>图书号</th>
+                        <th>图书名</th>
+                        <th>读者号</th>
+                        <th>读者名</th>
+                        <th>借出时间</th>
+                        <th>归还时间</th>
+                        <th>操作</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -78,7 +85,9 @@
                         <tr>
                             <td><c:out value="${alog.ser_num}"/></td>
                             <td><c:out value="${alog.bookId}"/></td>
+                            <td><c:out value="${alog.bookName}"/></td>
                             <td><c:out value="${alog.readerId}"/></td>
+                            <td><c:out value="${alog.readerName}"/></td>
 
                             <fmt:formatDate value="${alog.lendDate}" pattern="yyyy-MM-dd" var="lendDateOnly"/>
                             <fmt:formatDate value="${alog.lendDate}" pattern="yyyy-MM-dd HH:mm:ss" var="lendDateTime"/>

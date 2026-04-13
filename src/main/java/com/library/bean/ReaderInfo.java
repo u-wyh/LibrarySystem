@@ -10,7 +10,8 @@ public class ReaderInfo implements Serializable {
     private String sex;
     private Date birth;
     private String address;
-    private String phone;
+    private String reader_no;
+    private String reader_type;
 
     public long getReaderId() {
         return reader_id;
@@ -52,12 +53,20 @@ public class ReaderInfo implements Serializable {
         this.address = address;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getReaderNo() {
+        return reader_no;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setReaderNo(String readerNo) {
+        this.reader_no = readerNo;
+    }
+
+    public String getReaderType() {
+        return reader_type;
+    }
+
+    public void setReaderType(String readerType) {
+        this.reader_type = readerType;
     }
 
 }

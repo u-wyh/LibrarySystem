@@ -81,7 +81,7 @@ public class BatchDataService {
                 List<String> row = rows.get(i);
                 try {
                     ReaderInfo readerInfo = toReaderInfo(row);
-                    String password = getCell(row, 5);
+                    String password = row.size() >= 7 ? getCell(row, 6) : getCell(row, 5);
                     if (password == null || password.trim().isEmpty()) {
                         password = "123456";
                     }
@@ -146,22 +146,23 @@ public class BatchDataService {
                 List<String> row = rows.get(i);
                 try {
                     String name = getCell(row, 0);
-                    String phone = getCell(row, 1);
-                    String statusText = getCell(row, 2);
-                    if (isBlank(name) || isBlank(phone)) {
-                        throw new IllegalArgumentException("name/phone不能为空");
+                    String readerNo = getCell(row, 1);
+                    String readerType = row.size() >= 4 ? getCell(row, 2) : "学生";
+                    String statusText = row.size() >= 4 ? getCell(row, 3) : getCell(row, 2);
+                    if (isBlank(name) || isBlank(readerNo)) {
+                        throw new IllegalArgumentException("name/readerNo不能为空");
                     }
                     int status = parseInt(statusText, 0);
                     if (status != 0 && status != 1) {
                         status = 0;
                     }
-                    RegisterQualification existing = registerQualificationService.findByNameAndPhone(name, phone);
+                    RegisterQualification existing = registerQualificationService.findByNameAndReaderNo(name, readerNo);
                     if (existing == null) {
                         RegisterQualification q = new RegisterQualification();
                         q.setName(name.trim());
-                        q.setPhone(phone.trim());
+                        q.setReaderNo(readerNo.trim());
+                        q.setReaderType(isBlank(readerType) ? "学生" : readerType.trim());
                         q.setStatus(status);
-                        q.setCreateTime(new Date());
                         if (registerQualificationService.addQualification(q)) {
                             report.setSuccess(report.getSuccess() + 1);
                         } else {
@@ -192,17 +193,17 @@ public class BatchDataService {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         Writer writer = new BufferedWriter(new OutputStreamWriter(outputStream, StandardCharsets.UTF_8));
         writer.write('\ufeff');
-        writer.write("id,name,phone,status,create_time,status_text\n");
+        writer.write("id,name,reader_no,reader_type,status,status_text\n");
         for (RegisterQualification item : list) {
             writer.write(csv(item.getId()));
             writer.write(",");
             writer.write(csv(item.getName()));
             writer.write(",");
-            writer.write(csv(item.getPhone()));
+            writer.write(csv(item.getReaderNo()));
+            writer.write(",");
+            writer.write(csv(item.getReaderType()));
             writer.write(",");
             writer.write(csv(item.getStatus()));
-            writer.write(",");
-            writer.write(csv(formatDate(item.getCreateTime(), sdf)));
             writer.write(",");
             writer.write(csv(item.getStatus() == 0 ? "AVAILABLE" : "USED"));
             writer.write("\n");
@@ -258,16 +259,18 @@ public class BatchDataService {
         String sex = getCell(row, 1);
         String birth = getCell(row, 2);
         String address = getCell(row, 3);
-        String phone = getCell(row, 4);
-        if (isBlank(name) || isBlank(sex) || isBlank(phone)) {
-            throw new IllegalArgumentException("name/sex/phone不能为空");
+        String readerNo = getCell(row, 4);
+        String readerType = row.size() >= 7 ? getCell(row, 5) : "学生";
+        if (isBlank(name) || isBlank(sex) || isBlank(readerNo)) {
+            throw new IllegalArgumentException("name/sex/readerNo不能为空");
         }
         ReaderInfo readerInfo = new ReaderInfo();
         readerInfo.setName(name);
         readerInfo.setSex(sex);
         readerInfo.setBirth(parseDate(birth, new Date()));
         readerInfo.setAddress(emptyToDefault(address, "未知地址"));
-        readerInfo.setPhone(phone);
+        readerInfo.setReaderNo(readerNo);
+        readerInfo.setReaderType(emptyToDefault(readerType, "学生"));
         return readerInfo;
     }
 
