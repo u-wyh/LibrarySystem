@@ -108,7 +108,7 @@ Admin can now:
 ### Import File Columns
 
 - Books: `name,author,publish,isbn,introduction,language,price,pubDate,classId,number`
-- Readers: `name,sex,birth,address,phone,password`
+- Readers: `name,sex,birth,address,reader_no,reader_type,password`
 
 Sample templates:
 

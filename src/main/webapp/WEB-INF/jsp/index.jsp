@@ -95,8 +95,8 @@ background-attachment: fixed;">
                                 <input type="text" class="form-control" id="regAddress" placeholder="请输入地址">
                             </div>
                             <div class="form-group">
-                                <label for="regPhone">电话</label>
-                                <input type="text" class="form-control" id="regPhone" placeholder="请输入电话">
+                                <label for="regReaderNo">学号/工号</label>
+                                <input type="text" class="form-control" id="regReaderNo" placeholder="请输入学号/工号（8位）">
                             </div>
                             <div class="form-group">
                                 <label for="regPasswd">密码</label>
@@ -200,11 +200,15 @@ background-attachment: fixed;">
                     var sex = $("#regSex").val();
                     var birth = $("#regBirth").val();
                     var address = $("#regAddress").val();
-                    var phone = $("#regPhone").val();
+                    var readerNo = $("#regReaderNo").val();
                     var passwd = $("#regPasswd").val();
 
-                    if (name === '' || birth === '' || address === '' || phone === '' || passwd === '') {
+                    if (name === '' || birth === '' || address === '' || readerNo === '' || passwd === '') {
                         $("#registerInfo").text("提示:请完整填写注册信息");
+                        return;
+                    }
+                    if (!/^[01]\d{7}$/.test(readerNo)) {
+                        $("#registerInfo").text("提示:学号/工号必须是8位数字，学生0开头，老师1开头");
                         return;
                     }
 
@@ -216,7 +220,7 @@ background-attachment: fixed;">
                             sex: sex,
                             birth: birth,
                             address: address,
-                            phone: phone,
+                            readerNo: readerNo,
                             passwd: passwd
                         },
                         dataType: "json",

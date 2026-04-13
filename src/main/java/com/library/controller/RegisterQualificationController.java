@@ -15,7 +15,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
-import java.util.Date;
 import java.util.List;
 
 @Controller
@@ -47,21 +46,21 @@ public class RegisterQualificationController {
     }
 
     @RequestMapping(value = "/register_qualification_add.html", method = RequestMethod.POST)
-    public String addQualification(String name, String phone, RedirectAttributes redirectAttributes) {
-        if (isBlank(name) || isBlank(phone)) {
-            redirectAttributes.addFlashAttribute("error", "姓名和手机号不能为空");
+    public String addQualification(String name, String readerNo, String readerType, RedirectAttributes redirectAttributes) {
+        if (isBlank(name) || isBlank(readerNo) || isBlank(readerType)) {
+            redirectAttributes.addFlashAttribute("error", "姓名、学号/工号、读者类型不能为空");
             return "redirect:/register_qualification.html";
         }
-        RegisterQualification existing = registerQualificationService.findByNameAndPhone(name.trim(), phone.trim());
+        RegisterQualification existing = registerQualificationService.findByNameAndReaderNo(name.trim(), readerNo.trim());
         if (existing != null) {
             redirectAttributes.addFlashAttribute("error", "该白名单记录已存在");
             return "redirect:/register_qualification.html";
         }
         RegisterQualification q = new RegisterQualification();
         q.setName(name.trim());
-        q.setPhone(phone.trim());
+        q.setReaderNo(readerNo.trim());
+        q.setReaderType(readerType.trim());
         q.setStatus(0);
-        q.setCreateTime(new Date());
         if (registerQualificationService.addQualification(q)) {
             redirectAttributes.addFlashAttribute("succ", "添加白名单成功");
         } else {
@@ -83,7 +82,7 @@ public class RegisterQualificationController {
     @RequestMapping("/register_qualification_enable.html")
     public String enableQualification(@RequestParam("id") long id, RedirectAttributes redirectAttributes) {
         if (registerQualificationService.markAsUnused(id)) {
-            redirectAttributes.addFlashAttribute("succ", "已设置为可注册");
+            redirectAttributes.addFlashAttribute("succ", "已设为可注册");
         } else {
             redirectAttributes.addFlashAttribute("error", "设置失败");
         }

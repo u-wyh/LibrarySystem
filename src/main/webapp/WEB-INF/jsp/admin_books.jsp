@@ -47,7 +47,7 @@
         .table-shell { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
         .table-modern { margin: 0; }
         .table-modern thead tr { background: linear-gradient(180deg, #f8fbff 0%, #f1f7ff 100%); }
-        .table-modern th { border-bottom: 1px solid var(--line) !important; color: #425466; font-size: 13px; font-weight: 700; letter-spacing: .3px; padding: 13px 12px !important; white-space: nowrap; }
+        .table-modern th { border-bottom: 1px solid var(--line) !important; color: #425466; font-size: 15px; font-weight: 700; letter-spacing: .3px; padding: 13px 12px !important; white-space: nowrap; }
         .table-modern td { border-top: none !important; border-bottom: 1px solid #f1f4f8 !important; padding: 12px !important; vertical-align: middle !important; color: #2f3f4f; }
         .table-modern tbody tr:last-child td { border-bottom: none !important; }
         .table-modern tbody tr:hover { background: #f8fbff; }

@@ -7,7 +7,8 @@ public class RegisterQualification implements Serializable {
 
     private long id;
     private String name;
-    private String phone;
+    private String reader_no;
+    private String reader_type;
     private int status;
     private Date createTime;
 
@@ -27,12 +28,20 @@ public class RegisterQualification implements Serializable {
         this.name = name;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getReaderNo() {
+        return reader_no;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setReaderNo(String readerNo) {
+        this.reader_no = readerNo;
+    }
+
+    public String getReaderType() {
+        return reader_type;
+    }
+
+    public void setReaderType(String readerType) {
+        this.reader_type = readerType;
     }
 
     public int getStatus() {

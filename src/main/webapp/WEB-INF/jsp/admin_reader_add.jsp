@@ -1,74 +1,96 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <html>
 <head>
-    <title>濞ｈ濮炵拠鏄忊偓?/title>
+    <title>新增读者</title>
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <script src="js/jquery-3.2.1.js"></script>
-    <script src="js/bootstrap.min.js" ></script>
+    <script src="js/bootstrap.min.js"></script>
     <script>
         $(function () {
             $('#header').load('admin_header.html');
-        })
+        });
     </script>
+    <style>
+        body {
+            background: #f4f8ff;
+            margin: 0;
+            padding-top: 80px;
+            font-family: "Times New Roman", "SimSun", "宋体", serif;
+        }
+        .panel-wrap { padding-top: 60px; }
+    </style>
 </head>
-<body background="static/img/school.jpg" style=" background-repeat:no-repeat ;
-background-size:100% 100%;
-background-attachment: fixed;
-margin: 0;
-padding-top: 80px;">
+<body>
 
 <div id="header"></div>
-<div class="col-xs-6 col-md-offset-3" style="padding-top: 100px;position: relative">
+
+<div class="col-xs-12 col-md-6 col-md-offset-3 panel-wrap">
     <div class="panel panel-primary">
         <div class="panel-heading">
-            <h3 class="panel-title">濞ｈ濮炵拠鏄忊偓?/h3>
+            <h3 class="panel-title">新增读者</h3>
         </div>
         <div class="panel-body">
-            <form action="reader_add_do.html" method="post" id="readeredit" >
-                <div class="input-group" style="padding-top: 20px;">
-                    <span  class="input-group-addon">鐎靛棛鐖?/span>
-                    <input  type="password" class="form-control" name="password" id="password" ">
+            <form action="reader_add_do.html" method="post" id="readeredit">
+                <div class="input-group" style="padding-top: 12px;">
+                    <span class="input-group-addon">初始密码</span>
+                    <input type="password" class="form-control" name="password" id="password">
                 </div>
-                <div class="input-group" style="padding-top: 20px;">
-                    <span class="input-group-addon">婵挸鎮?/span>
-                    <input type="text" class="form-control" name="name" id="name"  >
+                <div class="input-group" style="padding-top: 12px;">
+                    <span class="input-group-addon">姓名</span>
+                    <input type="text" class="form-control" name="name" id="name">
                 </div>
-                <div class="input-group" style="padding-top: 20px;">
-                    <span  class="input-group-addon">閹冨焼</span>
-                    <input type="text" class="form-control" name="sex" id="sex" >
+                <div class="input-group" style="padding-top: 12px;">
+                    <span class="input-group-addon">性别</span>
+                    <input type="text" class="form-control" name="sex" id="sex" placeholder="男/女">
                 </div>
-                <div class="input-group" style="padding-top: 20px;">
-                    <span class="input-group-addon">鍑虹敓鏃ユ湡</span>
-                    <input type="date" class="form-control" name="birth" id="birth"  >
+                <div class="input-group" style="padding-top: 12px;">
+                    <span class="input-group-addon">类型</span>
+                    <select class="form-control" name="readerType" id="readerType">
+                        <option value="学生">学生</option>
+                        <option value="老师">老师</option>
+                    </select>
                 </div>
-                <div class="input-group" style="padding-top: 20px;">
-                    <span  class="input-group-addon">閸︽澘娼?/span>
-                    <input type="text" class="form-control" name="address" id="address"  >
+                <div class="input-group" style="padding-top: 12px;">
+                    <span class="input-group-addon">出生日期</span>
+                    <input type="date" class="form-control" name="birth" id="birth">
                 </div>
-                <div class="input-group" style="padding-top: 20px;">
-                    <span class="input-group-addon">閻絻鐦?/span>
-                    <input type="text" class="form-control" name="phone" id="phone"  >
+                <div class="input-group" style="padding-top: 12px;">
+                    <span class="input-group-addon">地址</span>
+                    <input type="text" class="form-control" name="address" id="address">
                 </div>
-                <input style="align-items: center" type="submit" value="濞ｈ濮? class="btn btn-success btn-sm"
-                       class="text-left">
-                <script>
-                    function mySubmit(flag){
-                        return flag;
-                    }
-                    $("#readeredit").submit(function () {
-                        if($("#password").val()==''||$("#name").val()==''||$("#sex").val()==''||$("#birth").val()==''||$("#address").val()==''||$("#phone").val()==''){
-                            alert("鐠囧嘲锝為崗銉ョ暚閺佺顕伴懓鍛繆閹垽绱?);
-                            return mySubmit(false);
-                        }
-                    })
-                </script>
+                <div class="input-group" style="padding-top: 12px;">
+                    <span class="input-group-addon">学号/工号</span>
+                    <input type="text" class="form-control" name="readerNo" id="readerNo" placeholder="学生0开头8位，老师1开头8位">
+                </div>
+                <div style="padding-top: 16px;">
+                    <input type="submit" value="新增" class="btn btn-success btn-sm">
+                </div>
             </form>
         </div>
     </div>
-
 </div>
+
+<script>
+    $("#readeredit").submit(function () {
+        var readerType = $("#readerType").val();
+        var readerNo = $("#readerNo").val().trim();
+        if ($("#password").val().trim() === '' ||
+            $("#name").val().trim() === '' ||
+            $("#sex").val().trim() === '' ||
+            $("#birth").val().trim() === '' ||
+            $("#address").val().trim() === '' ||
+            readerNo === '') {
+            alert("请填写完整信息");
+            return false;
+        }
+        var rule = readerType === "老师" ? /^1\d{7}$/ : /^0\d{7}$/;
+        if (!rule.test(readerNo)) {
+            alert("学号/工号格式不正确：8位数字，学生0开头，老师1开头");
+            return false;
+        }
+        return true;
+    });
+</script>
 
 </body>
 </html>
-
-

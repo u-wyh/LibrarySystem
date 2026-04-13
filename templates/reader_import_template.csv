@@ -1,3 +1,1 @@
-name,sex,birth,address,phone,password
-张三,男,2001-05-12,广东省广州市,13900000001,123456
-李四,女,2000-12-01,上海市浦东新区,13900000002,abc123
+﻿name,sex,birth,address,reader_no,reader_type,password

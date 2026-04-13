@@ -12,21 +12,15 @@
     </delete>
     <update id="editReaderInfo" parameterType="com.library.bean.ReaderInfo">
         update reader_info set name = #{name} , sex = #{sex},
-        birth = #{birth} ,address = #{address} ,phone = #{phone}
+        birth = #{birth} ,address = #{address} ,reader_no = #{readerNo}, reader_type = #{readerType}
         where reader_id = #{reader_id}
     </update>
     <update id="editReaderCard" parameterType="com.library.bean.ReaderInfo">
         update reader_card set username = #{name}
         where reader_id = #{reader_id}
     </update>
-    <insert id="addReaderInfo" parameterType="com.library.bean.ReaderInfo">
-        insert into reader_info values
-        (null, #{name},#{sex},#{birth},#{address},#{phone})
+    <insert id="addReaderInfo" parameterType="com.library.bean.ReaderInfo" useGeneratedKeys="true" keyProperty="reader_id">
+        insert into reader_info(name, sex, birth, address, reader_no, reader_type) values
+        (#{name},#{sex},#{birth},#{address},#{readerNo},#{readerType})
     </insert>
-    <select id="getReaderId" resultType="long" parameterType="com.library.bean.ReaderInfo">
-        select reader_id from reader_info where
-        name = #{name} and sex = #{sex} and
-        birth = #{birth} and address = #{address}
-        and phone = #{phone}
-    </select>
 </mapper>

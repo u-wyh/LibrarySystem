@@ -1,5 +1,5 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
@@ -15,120 +15,32 @@
             --text-main: #1f2d3d;
             --success: #23b26b;
             --danger: #e85b5b;
-            --muted: #8c98a5;
             --shadow: 0 16px 40px rgba(18, 33, 60, 0.12);
         }
 
         body {
-            background-repeat: no-repeat;
-            background-size: cover;
-            background-attachment: fixed;
+            background: #f4f8ff;
             margin: 0;
             padding-top: 80px;
             color: var(--text-main);
+            font-family: "Times New Roman", "SimSun", "宋体", serif;
         }
 
-        .page-wrap {
-            width: 94%;
-            margin: 26px auto 0;
-        }
-
-        .table-card {
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: var(--shadow);
-            border: 1px solid rgba(255, 255, 255, 0.75);
-            overflow: hidden;
-        }
-
-        .card-head {
-            padding: 18px 20px;
-            border-bottom: 1px solid var(--line);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .card-title {
-            margin: 0;
-            font-size: 21px;
-            font-weight: 700;
-            letter-spacing: 0.2px;
-        }
-
-        .card-body-pad {
-            padding: 16px 20px 20px;
-        }
-
-        .table-shell {
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            overflow: hidden;
-            background: #fff;
-        }
-
-        .table-modern {
-            margin: 0;
-            width: 100%;
-        }
-
-        .table-modern thead tr {
-            background: linear-gradient(180deg, #f8fbff 0%, #f1f7ff 100%);
-        }
-
-        .table-modern th {
-            border-bottom: 1px solid var(--line) !important;
-            color: #425466;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-            padding: 13px 12px !important;
-            white-space: nowrap;
-        }
-
-        .table-modern td {
-            border-top: none !important;
-            border-bottom: 1px solid #f1f4f8 !important;
-            padding: 12px !important;
-            vertical-align: middle !important;
-            color: #2f3f4f;
-        }
-
-        .table-modern tbody tr:last-child td {
-            border-bottom: none !important;
-        }
-
-        .table-modern tbody tr:hover {
-            background: #f8fbff;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-        }
-
-        .status-unreturned {
-            background: rgba(220, 53, 69, 0.15);
-            color: #dc3545;
-            border: 1px solid rgba(220, 53, 69, 0.3);
-        }
-
-        .status-returned {
-            background: rgba(40, 167, 69, 0.15);
-            color: #28a745;
-            border: 1px solid rgba(40, 167, 69, 0.3);
-        }
-
-        .alert {
-            border-radius: 10px;
-            border: none;
-        }
+        .page-wrap { width: 94%; margin: 26px auto 0; }
+        .table-card { background: var(--card-bg); border-radius: 16px; box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,.75); overflow: hidden; }
+        .card-head { padding: 18px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .card-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: .2px; }
+        .card-body-pad { padding: 16px 20px 20px; }
+        .table-shell { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+        .table-modern { margin: 0; width: 100%; }
+        .table-modern thead tr { background: linear-gradient(180deg, #f8fbff 0%, #f1f7ff 100%); }
+        .table-modern th { border-bottom: 1px solid var(--line) !important; color: #425466; font-size: 15px; font-weight: 700; letter-spacing: .3px; padding: 13px 12px !important; white-space: nowrap; }
+        .table-modern td { border-top: none !important; border-bottom: 1px solid #f1f4f8 !important; padding: 12px !important; vertical-align: middle !important; color: #2f3f4f; }
+        .table-modern tbody tr:last-child td { border-bottom: none !important; }
+        .table-modern tbody tr:hover { background: #f8fbff; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; letter-spacing: .3px; }
+        .status-unreturned { background: rgba(220, 53, 69, .15); color: #dc3545; border: 1px solid rgba(220, 53, 69, .3); }
+        .status-returned { background: rgba(40, 167, 69, .15); color: #28a745; border: 1px solid rgba(40, 167, 69, .3); }
     </style>
     <script>
         $(function () {
@@ -136,7 +48,7 @@
         });
     </script>
 </head>
-<body background="static/img/background1.png">
+<body>
 
 <div id="header"></div>
 
@@ -159,6 +71,7 @@
                     <thead>
                     <tr>
                         <th>图书号</th>
+                        <th>图书名</th>
                         <th>借出时间</th>
                         <th>归还时间</th>
                         <th>状态</th>
@@ -168,6 +81,7 @@
                     <c:forEach items="${list}" var="alog">
                         <tr>
                             <td><c:out value="${alog.bookId}"/></td>
+                            <td><c:out value="${alog.bookName}"/></td>
 
                             <fmt:formatDate value="${alog.lendDate}" pattern="yyyy-MM-dd" var="lendDateOnly"/>
                             <fmt:formatDate value="${alog.lendDate}" pattern="yyyy-MM-dd HH:mm:ss" var="lendDateTime"/>

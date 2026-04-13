@@ -105,17 +105,17 @@ public class LoginController {
         String sex = request.getParameter("sex");
         String birth = request.getParameter("birth");
         String address = request.getParameter("address");
-        String phone = request.getParameter("phone");
+        String readerNo = request.getParameter("readerNo");
         String passwd = request.getParameter("passwd");
 
-        if (isEmpty(name) || isEmpty(sex) || isEmpty(birth) || isEmpty(address) || isEmpty(phone) || isEmpty(passwd)) {
+        if (isEmpty(name) || isEmpty(sex) || isEmpty(birth) || isEmpty(address) || isEmpty(readerNo) || isEmpty(passwd)) {
             res.put("stateCode", "0");
             res.put("msg", "请完整填写注册信息！");
             return res;
         }
 
         // 检查注册资格
-        RegisterQualification qualification = registerQualificationService.findByNameAndPhone(name, phone);
+        RegisterQualification qualification = registerQualificationService.findByNameAndReaderNo(name, readerNo);
         if (qualification == null) {
             res.put("stateCode", "0");
             res.put("msg", "您没有注册资格，请联系管理员添加！");
@@ -142,7 +142,9 @@ public class LoginController {
         readerInfo.setSex(sex);
         readerInfo.setBirth(birthDate);
         readerInfo.setAddress(address);
-        readerInfo.setPhone(phone);
+        readerInfo.setReaderNo(readerNo);
+        String readerType = qualification.getReaderType();
+        readerInfo.setReaderType((readerType == null || readerType.trim().isEmpty()) ? "学生" : readerType.trim());
 
         long readerId = readerInfoService.addReaderInfo(readerInfo);
         if (readerId > 0) {

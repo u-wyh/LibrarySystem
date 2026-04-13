@@ -10,6 +10,8 @@ public class Lend implements Serializable {
     private long reader_id;
     private Date lend_date;
     private Date back_date;
+    private String book_name;
+    private String reader_name;
 
     public long getReaderId() {
         return reader_id;
@@ -49,5 +51,21 @@ public class Lend implements Serializable {
 
     public long getSer_num() {
         return ser_num;
+    }
+
+    public String getBookName() {
+        return book_name;
+    }
+
+    public void setBookName(String bookName) {
+        this.book_name = bookName;
+    }
+
+    public String getReaderName() {
+        return reader_name;
+    }
+
+    public void setReaderName(String readerName) {
+        this.reader_name = readerName;
     }
 }

@@ -19,11 +19,11 @@ public class RegisterQualificationDao {
         return sqlSessionTemplate.selectList(NAMESPACE + "getAllQualifications");
     }
 
-    public RegisterQualification findByNameAndPhone(String name, String phone) {
-        return sqlSessionTemplate.selectOne(NAMESPACE + "findByNameAndPhone", 
+    public RegisterQualification findByNameAndReaderNo(String name, String readerNo) {
+        return sqlSessionTemplate.selectOne(NAMESPACE + "findByNameAndReaderNo",
             new java.util.HashMap<String, String>() {{
                 put("name", name);
-                put("phone", phone);
+                put("readerNo", readerNo);
             }});
     }
 

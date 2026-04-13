@@ -35,7 +35,7 @@ public class ReaderController {
     @Autowired
     private BatchDataService batchDataService;
 
-    private ReaderInfo getReaderInfo(long readerId, String name, String sex, String birth, String address, String phone) {
+    private ReaderInfo getReaderInfo(long readerId, String name, String sex, String birth, String address, String readerNo, String readerType) {
         ReaderInfo readerInfo = new ReaderInfo();
         Date date = new Date();
         try {
@@ -47,10 +47,26 @@ public class ReaderController {
         readerInfo.setAddress(address);
         readerInfo.setName(name);
         readerInfo.setReaderId(readerId);
-        readerInfo.setPhone(phone);
+        readerInfo.setReaderNo(readerNo);
         readerInfo.setSex(sex);
         readerInfo.setBirth(date);
+        if (readerType == null || readerType.trim().isEmpty()) {
+            readerInfo.setReaderType("学生");
+        } else {
+            readerInfo.setReaderType(readerType.trim());
+        }
         return readerInfo;
+    }
+
+    private boolean isValidReaderNo(String readerNo, String readerType) {
+        if (readerNo == null) {
+            return false;
+        }
+        String normalizedType = (readerType == null || readerType.trim().isEmpty()) ? "学生" : readerType.trim();
+        if ("老师".equals(normalizedType)) {
+            return readerNo.matches("^1\\d{7}$");
+        }
+        return readerNo.matches("^0\\d{7}$");
     }
 
     @RequestMapping("allreaders.html")
@@ -65,9 +81,9 @@ public class ReaderController {
     public String readerDelete(HttpServletRequest request, RedirectAttributes redirectAttributes) {
         long readerId = Long.parseLong(request.getParameter("readerId"));
         if (readerInfoService.deleteReaderInfo(readerId) && readerCardService.deleteReaderCard(readerId)) {
-            redirectAttributes.addFlashAttribute("succ", "删除成功！");
+            redirectAttributes.addFlashAttribute("succ", "删除成功");
         } else {
-            redirectAttributes.addFlashAttribute("error", "删除失败！");
+            redirectAttributes.addFlashAttribute("error", "删除失败");
         }
         return "redirect:/allreaders.html";
     }
@@ -77,7 +93,7 @@ public class ReaderController {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
         if (readerCard == null) {
             ModelAndView modelAndView = new ModelAndView("redirect:/login.html");
-            modelAndView.addObject("error", "请先登录！");
+            modelAndView.addObject("error", "请先登录");
             return modelAndView;
         }
         ReaderInfo readerInfo = readerInfoService.getReaderInfo(readerCard.getReaderId());
@@ -96,13 +112,17 @@ public class ReaderController {
     }
 
     @RequestMapping("reader_edit_do.html")
-    public String readerInfoEditDo(HttpServletRequest request, String name, String sex, String birth, String address, String phone, RedirectAttributes redirectAttributes) {
+    public String readerInfoEditDo(HttpServletRequest request, String name, String sex, String birth, String address, String readerNo, String readerType, RedirectAttributes redirectAttributes) {
         long readerId = Long.parseLong(request.getParameter("readerId"));
-        ReaderInfo readerInfo = getReaderInfo(readerId, name, sex, birth, address, phone);
+        if (!isValidReaderNo(readerNo, readerType)) {
+            redirectAttributes.addFlashAttribute("error", "学号/工号格式不正确：8位数字，学生0开头，老师1开头");
+            return "redirect:/reader_edit.html?readerId=" + readerId;
+        }
+        ReaderInfo readerInfo = getReaderInfo(readerId, name, sex, birth, address, readerNo, readerType);
         if (readerInfoService.editReaderInfo(readerInfo) && readerInfoService.editReaderCard(readerInfo)) {
-            redirectAttributes.addFlashAttribute("succ", "读者信息修改成功！");
+            redirectAttributes.addFlashAttribute("succ", "读者信息修改成功");
         } else {
-            redirectAttributes.addFlashAttribute("error", "读者信息修改失败！");
+            redirectAttributes.addFlashAttribute("error", "读者信息修改失败");
         }
         return "redirect:/allreaders.html";
     }
@@ -127,14 +147,18 @@ public class ReaderController {
     }
 
     @RequestMapping("reader_add_do.html")
-    public String readerInfoAddDo(String name, String sex, String birth, String address, String phone, String password, RedirectAttributes redirectAttributes) {
-        ReaderInfo readerInfo = getReaderInfo(0, name, sex, birth, address, phone);
+    public String readerInfoAddDo(String name, String sex, String birth, String address, String readerNo, String readerType, String password, RedirectAttributes redirectAttributes) {
+        if (!isValidReaderNo(readerNo, readerType)) {
+            redirectAttributes.addFlashAttribute("error", "学号/工号格式不正确：8位数字，学生0开头，老师1开头");
+            return "redirect:/reader_add.html";
+        }
+        ReaderInfo readerInfo = getReaderInfo(0, name, sex, birth, address, readerNo, readerType);
         long readerId = readerInfoService.addReaderInfo(readerInfo);
         readerInfo.setReaderId(readerId);
         if (readerId > 0 && readerCardService.addReaderCard(readerInfo, password)) {
-            redirectAttributes.addFlashAttribute("succ", "添加读者信息成功！");
+            redirectAttributes.addFlashAttribute("succ", "添加读者成功");
         } else {
-            redirectAttributes.addFlashAttribute("succ", "添加读者信息失败！");
+            redirectAttributes.addFlashAttribute("error", "添加读者失败");
         }
         return "redirect:/allreaders.html";
     }
@@ -144,7 +168,7 @@ public class ReaderController {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
         if (readerCard == null) {
             ModelAndView modelAndView = new ModelAndView("redirect:/login.html");
-            modelAndView.addObject("error", "请先登录！");
+            modelAndView.addObject("error", "请先登录");
             return modelAndView;
         }
         ReaderInfo readerInfo = readerInfoService.getReaderInfo(readerCard.getReaderId());
@@ -154,19 +178,25 @@ public class ReaderController {
     }
 
     @RequestMapping("reader_edit_do_r.html")
-    public String readerInfoEditDoReader(HttpServletRequest request, String name, String sex, String birth, String address, String phone, RedirectAttributes redirectAttributes) {
+    public String readerInfoEditDoReader(HttpServletRequest request, String name, String sex, String birth, String address, String readerNo, RedirectAttributes redirectAttributes) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
         if (readerCard == null) {
-            redirectAttributes.addFlashAttribute("error", "请先登录！");
+            redirectAttributes.addFlashAttribute("error", "请先登录");
             return "redirect:/login.html";
         }
-        ReaderInfo readerInfo = getReaderInfo(readerCard.getReaderId(), name, sex, birth, address, phone);
+        ReaderInfo current = readerInfoService.getReaderInfo(readerCard.getReaderId());
+        String readerType = current == null ? "学生" : current.getReaderType();
+        if (!isValidReaderNo(readerNo, readerType)) {
+            redirectAttributes.addFlashAttribute("error", "学号/工号格式不正确：8位数字，学生0开头，老师1开头");
+            return "redirect:/reader_info_edit.html";
+        }
+        ReaderInfo readerInfo = getReaderInfo(readerCard.getReaderId(), name, sex, birth, address, readerNo, readerType);
         if (readerInfoService.editReaderInfo(readerInfo) && readerInfoService.editReaderCard(readerInfo)) {
             ReaderCard readerCardNew = loginService.findReaderCardByReaderId(readerCard.getReaderId());
             request.getSession().setAttribute("readercard", readerCardNew);
-            redirectAttributes.addFlashAttribute("succ", "信息修改成功！");
+            redirectAttributes.addFlashAttribute("succ", "信息修改成功");
         } else {
-            redirectAttributes.addFlashAttribute("error", "信息修改失败！");
+            redirectAttributes.addFlashAttribute("error", "信息修改失败");
         }
         return "redirect:/reader_info.html";
     }

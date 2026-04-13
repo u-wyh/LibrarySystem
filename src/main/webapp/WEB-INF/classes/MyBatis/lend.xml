@@ -16,10 +16,17 @@
         update book_info set number = number - 1 where book_id = #{book_id}
     </update>
     <select id="lendList" resultType="com.library.bean.Lend">
-        select * from lend_list
+        select l.*, b.name as book_name, r.name as reader_name
+        from lend_list l
+                 left join book_info b on l.book_id = b.book_id
+                 left join reader_info r on l.reader_id = r.reader_id
     </select>
     <select id="myLendList" resultType="com.library.bean.Lend" parameterType="long">
-        select * from lend_list where reader_id = #{reader_id}
+        select l.*, b.name as book_name, r.name as reader_name
+        from lend_list l
+                 left join book_info b on l.book_id = b.book_id
+                 left join reader_info r on l.reader_id = r.reader_id
+        where l.reader_id = #{reader_id}
     </select>
     <delete id="deleteLend" parameterType="long">
         delete from lend_list where ser_num = #{ser_num}
