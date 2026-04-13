@@ -3,6 +3,26 @@ A self-made system about the library managment
 
 前后端用 `mvn jetty:run` 在cmd中运行即可 数据库使用library.sql创建好后 激活即可。
 
+# 数据库环境（openGauss）
+
+以下以 Ubuntu 22.04 x86_64 为例，使用官方 PPA 安装 openGauss lite 版（6.0.0 及以上的社区版本）。
+
+只下载安装包（不安装）：
+
+```bash
+sudo add-apt-repository ppa:opengauss/opengauss
+sudo apt update
+apt-get download opengauss
+```
+
+直接安装：
+
+```bash
+sudo add-apt-repository ppa:opengauss/opengauss
+sudo apt update
+sudo apt install opengauss
+```
+
 # 项目文件结构
 ~~~
 Java 代码层（后端）
