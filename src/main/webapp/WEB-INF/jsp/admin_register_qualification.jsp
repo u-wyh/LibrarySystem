@@ -62,7 +62,18 @@
         .alert { border-radius: 10px; border: none; }
     </style>
     <script>
-        $(function () { $('#header').load('admin_header.html'); });
+        $(function () {
+            $('#header').load('admin_header.html');
+            $('#qualificationAddForm').on('submit', function (e) {
+                var no = $('#readerNo').val().trim();
+                var type = $('select[name="readerType"]').val();
+                var rule = type === '老师' ? /^1\d{7}$/ : /^0\d{7}$/;
+                if (!rule.test(no)) {
+                    e.preventDefault();
+                    alert('学号/工号格式不正确：8位数字，学生0开头，老师1开头');
+                }
+            });
+        });
     </script>
 </head>
 <body>
@@ -82,9 +93,9 @@
 
         <div class="card-body-pad">
             <div class="tool-row">
-                <form action="register_qualification_add.html" method="post" class="tool-form-inline">
+                <form action="register_qualification_add.html" method="post" class="tool-form-inline" id="qualificationAddForm">
                     <input type="text" class="tool-input" id="name" name="name" placeholder="姓名" required>
-                    <input type="text" class="tool-input" id="readerNo" name="readerNo" placeholder="学号/工号" required>
+                    <input type="text" class="tool-input" id="readerNo" name="readerNo" placeholder="学号/工号" maxlength="8" required>
                     <select name="readerType" class="tool-select" required>
                         <option value="学生">学生</option>
                         <option value="老师">老师</option>

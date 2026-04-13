@@ -43,19 +43,19 @@ public class SchemaNormalizeService {
         if (hasPhone) {
             statement.executeUpdate(
                     "UPDATE reader_info SET reader_no = phone " +
-                    "WHERE (reader_no IS NULL OR TRIM(reader_no) = '') AND phone IS NOT NULL AND TRIM(phone) <> ''"
+                            "WHERE (reader_no IS NULL OR TRIM(reader_no) = '') AND phone IS NOT NULL AND TRIM(phone) <> ''"
             );
         }
 
         statement.executeUpdate("UPDATE reader_info SET reader_type = '学生' WHERE reader_type IS NULL OR TRIM(reader_type) = ''");
         statement.executeUpdate(
                 "UPDATE reader_info " +
-                "SET reader_no = CONCAT(CASE WHEN reader_type = '老师' THEN '1' ELSE '0' END, LPAD(MOD(reader_id, 10000000), 7, '0')) " +
-                "WHERE reader_no IS NULL " +
-                "OR TRIM(reader_no) = '' " +
-                "OR reader_no NOT REGEXP '^[01][0-9]{7}$' " +
-                "OR (reader_type = '老师' AND reader_no NOT REGEXP '^1[0-9]{7}$') " +
-                "OR (reader_type <> '老师' AND reader_no NOT REGEXP '^0[0-9]{7}$')"
+                        "SET reader_no = CONCAT(CASE WHEN reader_type = '老师' OR reader_type LIKE '%师%' THEN '1' ELSE '0' END, LPAD(MOD(reader_id, 10000000), 7, '0')) " +
+                        "WHERE reader_no IS NULL " +
+                        "OR TRIM(reader_no) = '' " +
+                        "OR reader_no NOT REGEXP '^[01][0-9]{7}$' " +
+                        "OR ((reader_type = '老师' OR reader_type LIKE '%师%') AND reader_no NOT REGEXP '^1[0-9]{7}$') " +
+                        "OR (NOT (reader_type = '老师' OR reader_type LIKE '%师%') AND reader_no NOT REGEXP '^0[0-9]{7}$')"
         );
 
         statement.executeUpdate("ALTER TABLE reader_info MODIFY COLUMN reader_no VARCHAR(16) NOT NULL");
@@ -81,12 +81,21 @@ public class SchemaNormalizeService {
         if (hasPhone) {
             statement.executeUpdate(
                     "UPDATE register_qualification SET reader_no = phone " +
-                    "WHERE (reader_no IS NULL OR TRIM(reader_no) = '') AND phone IS NOT NULL AND TRIM(phone) <> ''"
+                            "WHERE (reader_no IS NULL OR TRIM(reader_no) = '') AND phone IS NOT NULL AND TRIM(phone) <> ''"
             );
         }
 
         statement.executeUpdate("UPDATE register_qualification SET reader_type = '学生' WHERE reader_type IS NULL OR TRIM(reader_type) = ''");
-        statement.executeUpdate("UPDATE register_qualification SET reader_no = '00000000' WHERE reader_no IS NULL OR TRIM(reader_no) = ''");
+        statement.executeUpdate(
+                "UPDATE register_qualification " +
+                        "SET reader_no = CONCAT(CASE WHEN reader_type = '老师' OR reader_type LIKE '%师%' THEN '1' ELSE '0' END, LPAD(MOD(id, 10000000), 7, '0')) " +
+                        "WHERE reader_no IS NULL " +
+                        "OR TRIM(reader_no) = '' " +
+                        "OR reader_no NOT REGEXP '^[01][0-9]{7}$' " +
+                        "OR ((reader_type = '老师' OR reader_type LIKE '%师%') AND reader_no NOT REGEXP '^1[0-9]{7}$') " +
+                        "OR (NOT (reader_type = '老师' OR reader_type LIKE '%师%') AND reader_no NOT REGEXP '^0[0-9]{7}$')"
+        );
+
         statement.executeUpdate("ALTER TABLE register_qualification MODIFY COLUMN reader_no VARCHAR(16) NOT NULL");
 
         if (hasPhone) {
@@ -104,4 +113,3 @@ public class SchemaNormalizeService {
         }
     }
 }
-
