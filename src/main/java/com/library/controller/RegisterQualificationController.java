@@ -51,16 +51,26 @@ public class RegisterQualificationController {
             redirectAttributes.addFlashAttribute("error", "姓名、学号/工号、读者类型不能为空");
             return "redirect:/register_qualification.html";
         }
-        RegisterQualification existing = registerQualificationService.findByNameAndReaderNo(name.trim(), readerNo.trim());
+
+        String type = normalizeReaderType(readerType);
+        String no = readerNo.trim();
+        if (!isValidReaderNo(no, type)) {
+            redirectAttributes.addFlashAttribute("error", "学号/工号格式不正确：8位数字，学生0开头，老师1开头");
+            return "redirect:/register_qualification.html";
+        }
+
+        RegisterQualification existing = registerQualificationService.findByNameAndReaderNo(name.trim(), no);
         if (existing != null) {
             redirectAttributes.addFlashAttribute("error", "该白名单记录已存在");
             return "redirect:/register_qualification.html";
         }
+
         RegisterQualification q = new RegisterQualification();
         q.setName(name.trim());
-        q.setReaderNo(readerNo.trim());
-        q.setReaderType(readerType.trim());
+        q.setReaderNo(no);
+        q.setReaderType(type);
         q.setStatus(0);
+
         if (registerQualificationService.addQualification(q)) {
             redirectAttributes.addFlashAttribute("succ", "添加白名单成功");
         } else {
@@ -113,5 +123,26 @@ public class RegisterQualificationController {
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    private String normalizeReaderType(String readerType) {
+        if (readerType == null) {
+            return "学生";
+        }
+        String t = readerType.trim();
+        if ("老师".equals(t) || "鑰佸笀".equals(t)) {
+            return "老师";
+        }
+        return "学生";
+    }
+
+    private boolean isValidReaderNo(String readerNo, String readerType) {
+        if (readerNo == null) {
+            return false;
+        }
+        if ("老师".equals(readerType)) {
+            return readerNo.matches("^1\\d{7}$");
+        }
+        return readerNo.matches("^0\\d{7}$");
     }
 }

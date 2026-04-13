@@ -147,10 +147,13 @@ public class BatchDataService {
                 try {
                     String name = getCell(row, 0);
                     String readerNo = getCell(row, 1);
-                    String readerType = row.size() >= 4 ? getCell(row, 2) : "学生";
+                    String readerType = normalizeReaderType(row.size() >= 4 ? getCell(row, 2) : "学生");
                     String statusText = row.size() >= 4 ? getCell(row, 3) : getCell(row, 2);
                     if (isBlank(name) || isBlank(readerNo)) {
                         throw new IllegalArgumentException("name/readerNo不能为空");
+                    }
+                    if (!isValidReaderNo(readerNo.trim(), readerType)) {
+                        throw new IllegalArgumentException("学号/工号格式错误：学生0开头8位，老师1开头8位");
                     }
                     int status = parseInt(statusText, 0);
                     if (status != 0 && status != 1) {
@@ -161,7 +164,7 @@ public class BatchDataService {
                         RegisterQualification q = new RegisterQualification();
                         q.setName(name.trim());
                         q.setReaderNo(readerNo.trim());
-                        q.setReaderType(isBlank(readerType) ? "学生" : readerType.trim());
+                        q.setReaderType(readerType);
                         q.setStatus(status);
                         if (registerQualificationService.addQualification(q)) {
                             report.setSuccess(report.getSuccess() + 1);
@@ -272,6 +275,28 @@ public class BatchDataService {
         readerInfo.setReaderNo(readerNo);
         readerInfo.setReaderType(emptyToDefault(readerType, "学生"));
         return readerInfo;
+    }
+
+    private String normalizeReaderType(String readerType) {
+        if (isBlank(readerType)) {
+            return "学生";
+        }
+        String t = readerType.trim();
+        if ("老师".equals(t) || "鑰佸笀".equals(t)) {
+            return "老师";
+        }
+        return "学生";
+    }
+
+    private boolean isValidReaderNo(String readerNo, String readerType) {
+        if (isBlank(readerNo)) {
+            return false;
+        }
+        String no = readerNo.trim();
+        if ("老师".equals(readerType)) {
+            return no.matches("^1\\d{7}$");
+        }
+        return no.matches("^0\\d{7}$");
     }
 
     private Date parseDate(String text, Date defaultValue) throws ParseException {
