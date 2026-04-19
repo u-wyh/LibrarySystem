@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%-- 作用：读者修改密码页，用于更新读者登录密码。 --%>
 <html>
 <head>
     <title>${readercard.name}的主页</title>

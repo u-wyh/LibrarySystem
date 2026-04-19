@@ -1,5 +1,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%-- 作用：管理员图书详情页，用于查看单本图书完整信息并进行核对。 --%>
 <html>
 <head>
     <title>《 ${detail.name}》</title>

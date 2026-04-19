@@ -1,3 +1,6 @@
+/**
+ * 作用：图书模块控制器，处理图书查询、新增、编辑、删除、详情查看和批量导入请求。
+ */
 package com.library.controller;
 
 import com.library.bean.Book;
@@ -30,6 +33,9 @@ public class BookController {
     @Autowired
     private BatchDataService batchDataService;
 
+    /**
+     * 将前端传入的出版日期字符串解析为Date对象。
+     */
     private Date getDate(String pubstr) {
         try {
             SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
@@ -41,6 +47,9 @@ public class BookController {
     }
 
     @RequestMapping("/querybook.html")
+    /**
+     * 按分类、作者和书名查询图书，并返回管理员图书列表页面。
+     */
     public ModelAndView queryBookDo(@RequestParam(value = "classId", required = false) Integer classId,
                                     @RequestParam(value = "author", required = false) String author,
                                     @RequestParam(value = "bookName", required = false) String bookName) {
@@ -63,6 +72,9 @@ public class BookController {
     }
 
     @RequestMapping("/reader_querybook_do.html")
+    /**
+     * 按分类、作者和书名查询图书，并返回读者端图书列表页面。
+     */
     public ModelAndView readerQueryBookDo(@RequestParam(value = "classId", required = false) Integer classId,
                                           @RequestParam(value = "author", required = false) String author,
                                           @RequestParam(value = "bookName", required = false) String bookName,
@@ -87,6 +99,9 @@ public class BookController {
     }
 
     @RequestMapping("/admin_books.html")
+    /**
+     * 加载管理员端全部图书列表页面。
+     */
     public ModelAndView adminBooks() {
         ArrayList<Book> books = bookService.getAllBooks();
         ModelAndView modelAndView = new ModelAndView("admin_books");
@@ -95,11 +110,17 @@ public class BookController {
     }
 
     @RequestMapping("/book_add.html")
+    /**
+     * 打开管理员端新增图书页面。
+     */
     public ModelAndView addBook() {
         return new ModelAndView("admin_book_add");
     }
 
     @RequestMapping(value = "/book_import.html", method = RequestMethod.POST)
+    /**
+     * 接收上传文件并批量导入图书数据。
+     */
     public String importBooks(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
         BatchDataService.ImportReport report = batchDataService.importBooks(file);
         if (report.getSuccess() > 0) {
@@ -120,6 +141,9 @@ public class BookController {
     }
 
     @RequestMapping("/book_add_do.html")
+    /**
+     * 提交新增图书表单并保存图书记录。
+     */
     public String addBookDo(@RequestParam(value = "pubstr") String pubstr, Book book, RedirectAttributes redirectAttributes) {
         book.setPubdate(getDate(pubstr));
         if (bookService.addBook(book)) {
@@ -131,6 +155,9 @@ public class BookController {
     }
 
     @RequestMapping("/updatebook.html")
+    /**
+     * 根据图书编号加载图书信息并打开编辑页面。
+     */
     public ModelAndView bookEdit(HttpServletRequest request) {
         long bookId = Long.parseLong(request.getParameter("bookId"));
         Book book = bookService.getBook(bookId);
@@ -140,6 +167,9 @@ public class BookController {
     }
 
     @RequestMapping("/book_edit_do.html")
+    /**
+     * 提交图书编辑内容并更新图书信息。
+     */
     public String bookEditDo(@RequestParam(value = "pubstr") String pubstr, Book book, RedirectAttributes redirectAttributes) {
         book.setPubdate(getDate(pubstr));
         if (bookService.editBook(book)) {
@@ -151,6 +181,9 @@ public class BookController {
     }
 
     @RequestMapping("/admin_book_detail.html")
+    /**
+     * 根据图书编号加载管理员端图书详情页面。
+     */
     public ModelAndView adminBookDetail(HttpServletRequest request) {
         long bookId = Long.parseLong(request.getParameter("bookId"));
         Book book = bookService.getBook(bookId);
@@ -160,6 +193,9 @@ public class BookController {
     }
 
     @RequestMapping("/reader_book_detail.html")
+    /**
+     * 根据图书编号加载读者端图书详情页面。
+     */
     public ModelAndView readerBookDetail(HttpServletRequest request) {
         long bookId = Long.parseLong(request.getParameter("bookId"));
         Book book = bookService.getBook(bookId);
@@ -169,16 +205,25 @@ public class BookController {
     }
 
     @RequestMapping("/admin_header.html")
+    /**
+     * 返回管理员端头部导航页面。
+     */
     public ModelAndView admin_header() {
         return new ModelAndView("admin_header");
     }
 
     @RequestMapping("/reader_header.html")
+    /**
+     * 返回读者端头部导航页面。
+     */
     public ModelAndView reader_header() {
         return new ModelAndView("reader_header");
     }
 
     @RequestMapping("/reader_books.html")
+    /**
+     * 加载读者端图书列表并标记当前已借未还图书。
+     */
     public ModelAndView readerBooks(HttpServletRequest request) {
         ArrayList<Book> books = bookService.getAllBooks();
         ModelAndView modelAndView = new ModelAndView("reader_books");
@@ -187,6 +232,9 @@ public class BookController {
         return modelAndView;
     }
 
+    /**
+     * 统计当前读者未归还图书并写入页面模型。
+     */
     private void appendMyLendList(ModelAndView modelAndView, HttpServletRequest request) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
         ArrayList<Long> myLendList = new ArrayList<>();

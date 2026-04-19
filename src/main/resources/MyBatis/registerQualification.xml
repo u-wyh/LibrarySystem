@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：RegisterQualificationDao 的 MyBatis 映射文件，编写资格名单与校验 SQL。 -->
 <mapper namespace="com.library.dao.RegisterQualificationDao">
 
     <select id="getAllQualifications" resultType="com.library.bean.RegisterQualification">

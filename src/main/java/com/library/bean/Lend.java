@@ -1,3 +1,6 @@
+/**
+ * 作用：借阅实体类，记录借书人、图书、借出时间和归还状态，支撑借还业务。
+ */
 package com.library.bean;
 
 import java.io.Serializable;
@@ -13,58 +16,100 @@ public class Lend implements Serializable {
     private String book_name;
     private String reader_name;
 
+    /**
+     * 获取读者编号。
+     */
     public long getReaderId() {
         return reader_id;
     }
 
+    /**
+     * 设置读者编号。
+     */
     public void setReaderId(long reader_id) {
         this.reader_id = reader_id;
     }
 
+    /**
+     * 获取图书编号。
+     */
     public long getBookId() {
         return book_id;
     }
 
+    /**
+     * 设置图书编号。
+     */
     public void setBookId(long book_id) {
         this.book_id = book_id;
     }
 
+    /**
+     * 设置Sernum。
+     */
     public void setSer_num(long ser_num) {
         this.ser_num = ser_num;
     }
 
+    /**
+     * 获取Back日期。
+     */
     public Date getBackDate() {
         return back_date;
     }
 
+    /**
+     * 设置Back日期。
+     */
     public void setBackDate(Date back_date) {
         this.back_date = back_date;
     }
 
+    /**
+     * 获取借阅记录日期。
+     */
     public Date getLendDate() {
         return lend_date;
     }
 
+    /**
+     * 设置借阅记录日期。
+     */
     public void setLendDate(Date lend_date) {
         this.lend_date = lend_date;
     }
 
+    /**
+     * 获取Sernum。
+     */
     public long getSer_num() {
         return ser_num;
     }
 
+    /**
+     * 获取图书名称。
+     */
     public String getBookName() {
         return book_name;
     }
 
+    /**
+     * 设置图书名称。
+     */
     public void setBookName(String bookName) {
         this.book_name = bookName;
     }
 
+    /**
+     * 获取读者名称。
+     */
     public String getReaderName() {
         return reader_name;
     }
 
+    /**
+     * 设置读者名称。
+     */
     public void setReaderName(String readerName) {
         this.reader_name = readerName;
     }

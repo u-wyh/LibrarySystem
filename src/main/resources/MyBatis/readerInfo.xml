@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：ReaderInfoDao 的 MyBatis 映射文件，编写读者档案管理 SQL。 -->
 <mapper namespace="com.library.dao.ReaderInfoDao">
     <select id="getAllReaderInfo" resultType="com.library.bean.ReaderInfo">
         select * from reader_info

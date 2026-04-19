@@ -1,3 +1,6 @@
+/**
+ * 作用：读者管理控制器，处理读者新增、修改、删除、查询与资料维护请求。
+ */
 package com.library.controller;
 
 import com.library.bean.ReaderCard;
@@ -35,6 +38,9 @@ public class ReaderController {
     @Autowired
     private BatchDataService batchDataService;
 
+    /**
+     * 组装读者信息对象，用于新增或编辑提交。
+     */
     private ReaderInfo getReaderInfo(long readerId, String name, String sex, String birth, String address, String readerNo, String readerType) {
         ReaderInfo readerInfo = new ReaderInfo();
         Date date = new Date();
@@ -58,6 +64,9 @@ public class ReaderController {
         return readerInfo;
     }
 
+    /**
+     * 按读者类型校验学号或工号格式。
+     */
     private boolean isValidReaderNo(String readerNo, String readerType) {
         if (readerNo == null) {
             return false;
@@ -70,6 +79,9 @@ public class ReaderController {
     }
 
     @RequestMapping("allreaders.html")
+    /**
+     * 加载管理员端读者列表页面。
+     */
     public ModelAndView allBooks() {
         ArrayList<ReaderInfo> readers = readerInfoService.readerInfos();
         ModelAndView modelAndView = new ModelAndView("admin_readers");
@@ -78,6 +90,9 @@ public class ReaderController {
     }
 
     @RequestMapping("reader_delete.html")
+    /**
+     * 删除读者信息及对应借阅证。
+     */
     public String readerDelete(HttpServletRequest request, RedirectAttributes redirectAttributes) {
         long readerId = Long.parseLong(request.getParameter("readerId"));
         if (readerInfoService.deleteReaderInfo(readerId) && readerCardService.deleteReaderCard(readerId)) {
@@ -89,6 +104,9 @@ public class ReaderController {
     }
 
     @RequestMapping("/reader_info.html")
+    /**
+     * 加载当前登录读者的个人信息页面。
+     */
     public ModelAndView toReaderInfo(HttpServletRequest request) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
         if (readerCard == null) {
@@ -103,6 +121,9 @@ public class ReaderController {
     }
 
     @RequestMapping("reader_edit.html")
+    /**
+     * 根据读者编号加载并打开读者编辑页面。
+     */
     public ModelAndView readerInfoEdit(HttpServletRequest request) {
         long readerId = Long.parseLong(request.getParameter("readerId"));
         ReaderInfo readerInfo = readerInfoService.getReaderInfo(readerId);
@@ -112,6 +133,9 @@ public class ReaderController {
     }
 
     @RequestMapping("reader_edit_do.html")
+    /**
+     * 提交管理员端读者信息修改。
+     */
     public String readerInfoEditDo(HttpServletRequest request, String name, String sex, String birth, String address, String readerNo, String readerType, RedirectAttributes redirectAttributes) {
         long readerId = Long.parseLong(request.getParameter("readerId"));
         if (!isValidReaderNo(readerNo, readerType)) {
@@ -128,11 +152,17 @@ public class ReaderController {
     }
 
     @RequestMapping("reader_add.html")
+    /**
+     * 打开管理员端新增读者页面。
+     */
     public ModelAndView readerInfoAdd() {
         return new ModelAndView("admin_reader_add");
     }
 
     @RequestMapping(value = "reader_import.html", method = RequestMethod.POST)
+    /**
+     * 接收上传文件并批量导入读者数据。
+     */
     public String readerImport(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
         BatchDataService.ImportReport report = batchDataService.importReaders(file);
         if (report.getSuccess() > 0) {
@@ -147,6 +177,9 @@ public class ReaderController {
     }
 
     @RequestMapping("reader_add_do.html")
+    /**
+     * 新增读者信息并创建借阅证账号。
+     */
     public String readerInfoAddDo(String name, String sex, String birth, String address, String readerNo, String readerType, String password, RedirectAttributes redirectAttributes) {
         if (!isValidReaderNo(readerNo, readerType)) {
             redirectAttributes.addFlashAttribute("error", "学号/工号格式不正确：8位数字，学生0开头，老师1开头");
@@ -164,6 +197,9 @@ public class ReaderController {
     }
 
     @RequestMapping("reader_info_edit.html")
+    /**
+     * 加载读者端个人信息编辑页面。
+     */
     public ModelAndView readerInfoEditReader(HttpServletRequest request) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
         if (readerCard == null) {
@@ -178,6 +214,9 @@ public class ReaderController {
     }
 
     @RequestMapping("reader_edit_do_r.html")
+    /**
+     * 提交读者端个人信息修改并刷新会话。
+     */
     public String readerInfoEditDoReader(HttpServletRequest request, String name, String sex, String birth, String address, String readerNo, RedirectAttributes redirectAttributes) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
         if (readerCard == null) {

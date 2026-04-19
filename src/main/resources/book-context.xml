@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 作用：Spring 根容器配置文件，装配数据源、事务、MyBatis 与业务 Bean。 -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:context="http://www.springframework.org/schema/context"
@@ -7,24 +8,32 @@
         http://www.springframework.org/schema/context
        http://www.springframework.org/schema/context/spring-context-4.0.xsd">
 
-    <!-- 扫描类包，将标注Spring注解的类自动转化为Bean，同时完成Bean的注入  -->
+    <!-- 扫描 DAO 和 Service 包，将注解类交给 Spring 管理 -->
     <context:component-scan base-package="com.library.dao"/>
     <context:component-scan base-package="com.library.service"/>
+
+    <!-- 加载数据库连接配置 -->
     <context:property-placeholder location="classpath*:db.properties"/>
-    <!--  定义一个使用DBCP实现的数据源 -->
+
+    <!-- 使用 DBCP 数据源连接 openGauss -->
     <bean id="dataSource" class="org.apache.commons.dbcp.BasicDataSource">
+        <!-- 数据库驱动 -->
         <property name="driverClassName" value="${jdbc.driver}"/>
-        <!-- url -->
+        <!-- 连接地址 -->
         <property name="url" value="${jdbc.url}"/>
-        <!-- 用户名 -->
+        <!-- 数据库用户名 -->
         <property name="username" value="${jdbc.username}"/>
-        <!-- 密码 -->
+        <!-- 数据库密码 -->
         <property name="password" value="${jdbc.password}"/>
     </bean>
+
+    <!-- MyBatis 会话工厂，加载 Mapper XML -->
     <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
         <property name="dataSource" ref="dataSource"/>
         <property name="mapperLocations" value="classpath:MyBatis/*"/>
     </bean>
+
+    <!-- 线程安全的 MyBatis 会话模板 -->
     <bean id="sqlSessionTemplate" class="org.mybatis.spring.SqlSessionTemplate">
         <constructor-arg index="0" ref="sqlSessionFactory"/>
     </bean>

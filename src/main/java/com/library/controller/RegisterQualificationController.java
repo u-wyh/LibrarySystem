@@ -1,3 +1,6 @@
+/**
+ * 作用：注册资格控制器，处理资格名单查询、导入、维护和审核相关请求。
+ */
 package com.library.controller;
 
 import com.library.bean.RegisterQualification;
@@ -27,6 +30,9 @@ public class RegisterQualificationController {
     private BatchDataService batchDataService;
 
     @RequestMapping("/register_qualification.html")
+    /**
+     * 加载注册资格列表并支持按条件筛选。
+     */
     public ModelAndView qualificationList() {
         List<RegisterQualification> list = registerQualificationService.getAllQualifications();
         int availableCount = 0;
@@ -46,6 +52,9 @@ public class RegisterQualificationController {
     }
 
     @RequestMapping(value = "/register_qualification_add.html", method = RequestMethod.POST)
+    /**
+     * 新增一条注册资格记录。
+     */
     public String addQualification(String name, String readerNo, String readerType, RedirectAttributes redirectAttributes) {
         if (isBlank(name) || isBlank(readerNo) || isBlank(readerType)) {
             redirectAttributes.addFlashAttribute("error", "姓名、学号/工号、读者类型不能为空");
@@ -80,6 +89,9 @@ public class RegisterQualificationController {
     }
 
     @RequestMapping("/register_qualification_delete.html")
+    /**
+     * 根据资格编号删除注册资格。
+     */
     public String deleteQualification(@RequestParam("id") long id, RedirectAttributes redirectAttributes) {
         if (registerQualificationService.deleteQualification(id)) {
             redirectAttributes.addFlashAttribute("succ", "删除成功");
@@ -90,6 +102,9 @@ public class RegisterQualificationController {
     }
 
     @RequestMapping("/register_qualification_enable.html")
+    /**
+     * 将注册资格状态改为可用。
+     */
     public String enableQualification(@RequestParam("id") long id, RedirectAttributes redirectAttributes) {
         if (registerQualificationService.markAsUnused(id)) {
             redirectAttributes.addFlashAttribute("succ", "已设为可注册");
@@ -100,6 +115,9 @@ public class RegisterQualificationController {
     }
 
     @RequestMapping(value = "/register_qualification_import.html", method = RequestMethod.POST)
+    /**
+     * 接收上传文件并批量导入注册资格。
+     */
     public String importQualifications(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
         BatchDataService.ImportReport report = batchDataService.importQualifications(file);
         if (report.getSuccess() > 0) {
@@ -114,6 +132,9 @@ public class RegisterQualificationController {
     }
 
     @RequestMapping("/register_qualification_export.html")
+    /**
+     * 导出注册资格列表为CSV文件。
+     */
     public void exportQualifications(HttpServletResponse response) throws IOException {
         String fileName = URLEncoder.encode("register_qualification.csv", "UTF-8").replaceAll("\\+", "%20");
         response.setContentType("text/csv;charset=UTF-8");
@@ -121,10 +142,16 @@ public class RegisterQualificationController {
         batchDataService.exportQualificationCsv(response.getOutputStream());
     }
 
+    /**
+     * 判断字符串是否为空白。
+     */
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
     }
 
+    /**
+     * 将读者类型文本标准化为系统值。
+     */
     private String normalizeReaderType(String readerType) {
         if (readerType == null) {
             return "学生";
@@ -136,6 +163,9 @@ public class RegisterQualificationController {
         return "学生";
     }
 
+    /**
+     * 按读者类型校验学号或工号格式。
+     */
     private boolean isValidReaderNo(String readerNo, String readerType) {
         if (readerNo == null) {
             return false;

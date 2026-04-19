@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%-- 作用：管理员注册资格页，用于维护可注册名单和资格导入结果。 --%>
 <html>
 <head>
     <title>注册白名单管理</title>

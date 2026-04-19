@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%-- 作用：管理员新增图书页，录入图书信息并提交创建请求。 --%>
 <html>
 <head>
     <title>图书信息添加</title>

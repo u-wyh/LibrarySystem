@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%-- 作用：读者资料编辑页，允许读者修改个人联系方式等资料。 --%>
 <html>
 <head>
     <title>修改信息</title>

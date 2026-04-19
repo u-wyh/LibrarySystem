@@ -1,3 +1,6 @@
+/**
+ * 作用：借阅模块控制器，负责借书、还书、借阅记录查询以及借阅数据导出请求。
+ */
 package com.library.controller;
 
 import com.library.bean.ReaderCard;
@@ -27,6 +30,9 @@ public class LendController {
     private BatchDataService batchDataService;
 
     @RequestMapping("/deletebook.html")
+    /**
+     * 根据借阅流水号删除借阅记录。
+     */
     public String deleteBook(HttpServletRequest request, RedirectAttributes redirectAttributes) {
         long bookId = Long.parseLong(request.getParameter("bookId"));
         if (bookService.deleteBook(bookId)) {
@@ -38,6 +44,9 @@ public class LendController {
     }
 
     @RequestMapping("/lendlist.html")
+    /**
+     * 加载管理员端全部借阅记录页面。
+     */
     public ModelAndView lendList(HttpServletRequest request) {
         ModelAndView modelAndView = new ModelAndView("admin_lend_list");
         modelAndView.addObject("list", lendService.lendList());
@@ -45,6 +54,9 @@ public class LendController {
     }
 
     @RequestMapping(value = {"/lend_export.html", "/lend_export"})
+    /**
+     * 导出借阅记录为CSV文件。
+     */
     public void exportLend(HttpServletResponse response) throws IOException {
         String fileName = URLEncoder.encode("lend_records.csv", "UTF-8").replaceAll("\\+", "%20");
         response.setContentType("text/csv;charset=UTF-8");
@@ -53,6 +65,9 @@ public class LendController {
     }
 
     @RequestMapping("/mylend.html")
+    /**
+     * 加载当前读者个人借阅记录页面。
+     */
     public ModelAndView myLend(HttpServletRequest request) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
         ModelAndView modelAndView = new ModelAndView("reader_lend_list");
@@ -61,6 +76,9 @@ public class LendController {
     }
 
     @RequestMapping("/deletelend.html")
+    /**
+     * 根据借阅流水号删除指定借阅记录。
+     */
     public String deleteLend(HttpServletRequest request, RedirectAttributes redirectAttributes) {
         long serNum = Long.parseLong(request.getParameter("serNum"));
         if (lendService.deleteLend(serNum) > 0) {
@@ -72,6 +90,9 @@ public class LendController {
     }
 
     @RequestMapping("/lendbook.html")
+    /**
+     * 处理读者借书请求并生成借阅记录。
+     */
     public String bookLend(HttpServletRequest request, RedirectAttributes redirectAttributes) {
         long bookId = Long.parseLong(request.getParameter("bookId"));
         long readerId = ((ReaderCard) request.getSession().getAttribute("readercard")).getReaderId();
@@ -84,6 +105,9 @@ public class LendController {
     }
 
     @RequestMapping("/returnbook.html")
+    /**
+     * 处理读者还书请求并更新归还状态。
+     */
     public String bookReturn(HttpServletRequest request, RedirectAttributes redirectAttributes) {
         long bookId = Long.parseLong(request.getParameter("bookId"));
         long readerId = ((ReaderCard) request.getSession().getAttribute("readercard")).getReaderId();

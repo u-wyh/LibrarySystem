@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8"  %>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%-- 作用：管理员后台首页，集中展示系统管理入口与常用操作导航。 --%>
 <html>
 <head>
     <title>管理主页</title>

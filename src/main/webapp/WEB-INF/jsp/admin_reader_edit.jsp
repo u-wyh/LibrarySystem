@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%-- 作用：管理员编辑读者页，用于更新读者档案与账户信息。 --%>
 <html>
 <head>
     <title>编辑读者 ${readerInfo.readerId}</title>

@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%-- 作用：管理员编辑图书页，用于修改指定图书信息和库存字段。 --%>
 <html>
 <head>
     <title>编辑《 ${detail.name}》</title>
