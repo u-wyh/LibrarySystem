@@ -1,3 +1,6 @@
+/**
+ * 作用：借阅业务服务层，处理借还书规则校验、库存联动和借阅记录查询导出。
+ */
 package com.library.service;
 
 import com.library.bean.Lend;

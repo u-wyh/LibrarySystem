@@ -1,3 +1,6 @@
+/**
+ * 作用：借阅 DAO 接口，声明借书登记、还书回写、借阅历史查询与导出查询操作。
+ */
 package com.library.dao;
 
 import com.library.bean.Lend;

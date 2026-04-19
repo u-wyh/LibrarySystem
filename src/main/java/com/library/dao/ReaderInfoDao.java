@@ -1,3 +1,6 @@
+/**
+ * 作用：读者信息 DAO 接口，声明读者档案信息的增删改查和统计查询操作。
+ */
 package com.library.dao;
 
 import com.library.bean.ReaderInfo;

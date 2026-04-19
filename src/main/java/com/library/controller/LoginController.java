@@ -1,3 +1,6 @@
+/**
+ * 作用：登录模块控制器，处理管理员/读者登录校验、退出登录和首页跳转。
+ */
 package com.library.controller;
 
 import com.library.bean.Admin;

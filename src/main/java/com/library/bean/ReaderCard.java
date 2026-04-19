@@ -1,3 +1,6 @@
+/**
+ * 作用：读者证实体类，保存读者登录凭证信息，连接读者档案与登录模块。
+ */
 package com.library.bean;
 
 import java.io.Serializable;

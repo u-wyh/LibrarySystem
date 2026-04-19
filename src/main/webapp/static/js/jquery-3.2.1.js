@@ -1,16 +1,4 @@
-/*!
- * jQuery JavaScript Library v3.2.1
- * https://jquery.com/
- *
- * Includes Sizzle.js
- * https://sizzlejs.com/
- *
- * Copyright JS Foundation and other contributors
- * Released under the MIT license
- * https://jquery.org/license
- *
- * Date: 2017-03-20T18:59Z
- */
+/* 作用：jQuery 基础库，为页面脚本提供 DOM 操作、事件处理与 Ajax 能力。 */
 ( function( global, factory ) {
 
 	"use strict";

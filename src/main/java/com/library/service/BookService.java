@@ -1,3 +1,6 @@
+/**
+ * 作用：图书业务服务层，封装图书管理规则并协调控制层与数据层。
+ */
 package com.library.service;
 
 import com.library.bean.Book;

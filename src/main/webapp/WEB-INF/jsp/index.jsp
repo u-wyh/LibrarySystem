@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-    <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%-- 作用：系统登录首页，提供管理员和读者登录入口与身份切换。 --%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
         <html>
 
         <head>

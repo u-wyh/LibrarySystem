@@ -1,3 +1,5 @@
+<%-- 作用：404 页面，用户访问不存在资源时给出提示与返回导航。 --%>
+</html>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="en">

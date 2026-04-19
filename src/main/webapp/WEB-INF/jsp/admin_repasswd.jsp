@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%-- 作用：管理员修改密码页，用于后台账号密码更新。 --%>
 <html>
 <head>
     <title>更改密码</title>

@@ -1,3 +1,6 @@
+/**
+ * 作用：管理员 DAO 接口，声明管理员账号查询与密码更新等数据库访问操作。
+ */
 package com.library.dao;
 
 import org.mybatis.spring.SqlSessionTemplate;

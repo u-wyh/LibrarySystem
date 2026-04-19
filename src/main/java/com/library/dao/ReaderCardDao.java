@@ -1,3 +1,6 @@
+/**
+ * 作用：读者证 DAO 接口，声明读者账号创建、登录凭证查询与密码更新操作。
+ */
 package com.library.dao;
 
 import com.library.bean.ReaderCard;

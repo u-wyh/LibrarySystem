@@ -1,3 +1,6 @@
+/**
+ * 作用：注册资格业务服务层，负责资格校验、审批和名单维护。
+ */
 package com.library.service;
 
 import com.library.bean.RegisterQualification;

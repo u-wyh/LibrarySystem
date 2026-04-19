@@ -1,3 +1,6 @@
+/**
+ * 作用：图书模块控制器，处理图书查询、新增、编辑、删除、详情查看和批量导入请求。
+ */
 package com.library.controller;
 
 import com.library.bean.Book;

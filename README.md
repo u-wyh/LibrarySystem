@@ -1,3 +1,4 @@
+<!-- 作用：项目总说明文档，供部署、运行和功能汇报时快速了解系统全貌。 -->
 # LibrarySystem
 
 本项目是一个基于 `Spring MVC + MyBatis + JSP + openGauss` 的图书管理系统。

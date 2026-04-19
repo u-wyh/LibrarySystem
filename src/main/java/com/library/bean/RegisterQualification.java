@@ -1,3 +1,6 @@
+/**
+ * 作用：注册资格实体类，记录可注册人员与审核状态，用于控制注册资格。
+ */
 package com.library.bean;
 
 import java.io.Serializable;

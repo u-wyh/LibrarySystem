@@ -1,3 +1,5 @@
+<%-- 作用：读者首页，集中展示借阅入口和个人常用功能导航。 --%>
+</html>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
     <html>
 

@@ -1,3 +1,6 @@
+/**
+ * 作用：注册资格 DAO 接口，声明资格校验、名单维护和批量入库操作。
+ */
 package com.library.dao;
 
 import com.library.bean.RegisterQualification;

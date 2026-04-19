@@ -1,3 +1,6 @@
+/**
+ * 作用：读者信息业务服务层，处理读者资料维护与查询展示逻辑。
+ */
 package com.library.service;
 
 import com.library.bean.ReaderInfo;

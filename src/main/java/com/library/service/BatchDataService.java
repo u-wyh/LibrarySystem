@@ -1,3 +1,6 @@
+/**
+ * 作用：批量数据服务，负责图书/读者/资格名单 CSV 导入、校验和批量落库。
+ */
 package com.library.service;
 
 import com.library.bean.Book;

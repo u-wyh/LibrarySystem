@@ -1,3 +1,6 @@
+/**
+ * 作用：借阅模块控制器，负责借书、还书、借阅记录查询以及借阅数据导出请求。
+ */
 package com.library.controller;
 
 import com.library.bean.ReaderCard;

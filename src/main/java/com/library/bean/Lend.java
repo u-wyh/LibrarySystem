@@ -1,3 +1,6 @@
+/**
+ * 作用：借阅实体类，记录借书人、图书、借出时间和归还状态，支撑借还业务。
+ */
 package com.library.bean;
 
 import java.io.Serializable;

@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%-- 作用：管理员图书列表页，展示图书数据并提供查询、编辑、删除和导入入口。 --%>
 <html>
 <head>
     <title>图书管理</title>

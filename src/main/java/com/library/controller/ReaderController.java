@@ -1,3 +1,6 @@
+/**
+ * 作用：读者管理控制器，处理读者新增、修改、删除、查询与资料维护请求。
+ */
 package com.library.controller;
 
 import com.library.bean.ReaderCard;

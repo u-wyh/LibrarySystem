@@ -1,3 +1,6 @@
+/**
+ * 作用：Web 配置类，统一配置 MVC 视图解析、静态资源访问与基础 Web 行为。
+ */
 package com.library.controller;
 
 import org.springframework.context.annotation.Bean;

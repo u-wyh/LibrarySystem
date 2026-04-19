@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%-- 作用：读者端公共头部模板，统一读者侧导航与个人中心入口。 --%>
 <style>
     .custom-header {
         position: fixed;

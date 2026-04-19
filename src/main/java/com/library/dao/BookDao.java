@@ -1,3 +1,6 @@
+/**
+ * 作用：图书 DAO 接口，声明图书增删改查、库存变更和条件检索操作。
+ */
 package com.library.dao;
 
 import com.library.bean.Book;

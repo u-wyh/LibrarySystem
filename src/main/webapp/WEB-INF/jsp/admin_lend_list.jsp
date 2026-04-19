@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%-- 作用：管理员借阅管理页，展示全馆借阅记录并提供还书确认与导出入口。 --%>
 <html>
 <head>
     <title>借还记录</title>

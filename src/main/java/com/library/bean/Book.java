@@ -1,3 +1,6 @@
+/**
+ * 作用：图书实体类，封装图书基础信息和库存字段，贯穿图书增删改查流程。
+ */
 package com.library.bean;
 
 import java.io.Serializable;

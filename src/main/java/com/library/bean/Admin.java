@@ -1,3 +1,6 @@
+/**
+ * 作用：管理员实体类，承载管理员登录身份与账号信息，在后台认证流程中使用。
+ */
 package com.library.bean;
 
 public class Admin {

@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%-- 作用：读者图书浏览页，供读者检索图书并进入借阅流程。 --%>
 <html>
 <head>
     <title>全部图书</title>

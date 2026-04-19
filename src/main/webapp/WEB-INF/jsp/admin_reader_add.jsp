@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%-- 作用：管理员新增读者页，录入读者资料并创建账号信息。 --%>
 <html>
 <head>
     <title>新增读者</title>

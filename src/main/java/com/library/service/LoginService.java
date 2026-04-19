@@ -1,3 +1,6 @@
+/**
+ * 作用：登录业务服务层，统一管理员与读者身份认证逻辑。
+ */
 package com.library.service;
 
 import com.library.bean.ReaderCard;

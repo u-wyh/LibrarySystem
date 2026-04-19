@@ -1,3 +1,6 @@
+/**
+ * 作用：读者证业务服务层，处理读者账号开通、密码修改和凭证查询。
+ */
 package com.library.service;
 
 import com.library.bean.ReaderInfo;

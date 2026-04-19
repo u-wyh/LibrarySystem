@@ -1,3 +1,6 @@
+/**
+ * 作用：注册资格控制器，处理资格名单查询、导入、维护和审核相关请求。
+ */
 package com.library.controller;
 
 import com.library.bean.RegisterQualification;

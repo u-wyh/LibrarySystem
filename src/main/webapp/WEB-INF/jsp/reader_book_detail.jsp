@@ -1,5 +1,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%-- 作用：读者图书详情页，展示图书介绍与可借状态并支持借阅操作。 --%>
 <html>
 <head>
     <title>《 ${detail.name}》</title>

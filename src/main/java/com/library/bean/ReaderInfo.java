@@ -1,3 +1,6 @@
+/**
+ * 作用：读者信息实体类，维护读者个人资料，用于读者管理与个人中心展示。
+ */
 package com.library.bean;
 
 import java.io.Serializable;
