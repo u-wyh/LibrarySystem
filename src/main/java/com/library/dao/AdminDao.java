@@ -14,6 +14,9 @@ public class AdminDao {
     @Resource
     private SqlSessionTemplate sqlSessionTemplate;
 
+    /**
+     * 统计管理员账号密码匹配数量。
+     */
     public int getMatchCount(final long admin_id, final String password) {
         Map<String, Object> paramMap = new HashMap<>();
         paramMap.put("admin_id", admin_id);
@@ -21,6 +24,9 @@ public class AdminDao {
         return sqlSessionTemplate.selectOne(NAMESPACE + "getMatchCount", paramMap);
     }
 
+    /**
+     * 根据管理员编号更新密码。
+     */
     public int resetPassword(final long admin_id, final String password) {
         Map<String, Object> paramMap = new HashMap<>();
         paramMap.put("admin_id", admin_id);
@@ -28,10 +34,16 @@ public class AdminDao {
         return sqlSessionTemplate.update(NAMESPACE + "resetPassword", paramMap);
     }
 
+    /**
+     * 根据管理员编号查询密码。
+     */
     public String getPassword(final long admin_id) {
         return sqlSessionTemplate.selectOne(NAMESPACE + "getPassword", admin_id);
     }
 
+    /**
+     * 根据管理员编号查询用户名。
+     */
     public String getUsername(final long admin_id) {
         return sqlSessionTemplate.selectOne(NAMESPACE + "getUsername", admin_id);
     }

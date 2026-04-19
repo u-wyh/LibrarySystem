@@ -7,16 +7,17 @@
        http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
        http://www.springframework.org/schema/context
        http://www.springframework.org/schema/context/spring-context-4.0.xsd ">
-    <!-- 扫描web包，应用Spring的注解 -->
+    <!-- 扫描 Controller 包，注册 Spring MVC 控制器 -->
     <context:component-scan base-package="com.library.controller"/>
 
-    <!-- 配置视图解析器，将ModelAndView及字符串解析为具体的页面 -->
+    <!-- 配置视图解析器：将视图名解析到 /WEB-INF/jsp/*.jsp -->
     <bean
             class="org.springframework.web.servlet.view.InternalResourceViewResolver"
             p:viewClass="org.springframework.web.servlet.view.JstlView"
             p:prefix="/WEB-INF/jsp/"
             p:suffix=".jsp" />
 
+    <!-- 配置文件上传解析器，限制上传大小为 10MB -->
     <bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
         <property name="defaultEncoding" value="UTF-8"/>
         <property name="maxUploadSize" value="10485760"/>

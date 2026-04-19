@@ -33,33 +33,51 @@ public class LoginController {
 
 
     @Autowired
+    /**
+     * 注入登录业务服务。
+     */
     public void setLoginService(LoginService loginService) {
         this.loginService = loginService;
     }
 
     @Autowired
+    /**
+     * 注入读者信息业务服务。
+     */
     public void setReaderInfoService(ReaderInfoService readerInfoService) {
         this.readerInfoService = readerInfoService;
     }
 
     @Autowired
+    /**
+     * 注入读者借阅证业务服务。
+     */
     public void setReaderCardService(ReaderCardService readerCardService) {
         this.readerCardService = readerCardService;
     }
 
     @Autowired
+    /**
+     * 注入注册资格业务服务。
+     */
     public void setRegisterQualificationService(RegisterQualificationService registerQualificationService) {
         this.registerQualificationService = registerQualificationService;
     }
 
 
     @RequestMapping(value = {"/", "/login.html"})
+    /**
+     * 跳转到登录页面并清理旧会话。
+     */
     public String toLogin(HttpServletRequest request) {
         request.getSession().invalidate();
         return "index";
     }
 
     @RequestMapping("/logout.html")
+    /**
+     * 退出登录并销毁当前会话。
+     */
     public String logout(HttpServletRequest request) {
         request.getSession().invalidate();
         return "redirect:/login.html";
@@ -70,6 +88,9 @@ public class LoginController {
     //请求参数会根据参数名称默认契约自动绑定到相应方法的入参中
     @RequestMapping(value = "/api/loginCheck", method = RequestMethod.POST)
     public @ResponseBody
+    /**
+     * 校验登录账号密码并写入登录身份会话。
+     */
     Object loginCheck(HttpServletRequest request) {
         long id = Long.parseLong(request.getParameter("id"));
         String passwd = request.getParameter("passwd");
@@ -99,6 +120,9 @@ public class LoginController {
 
     @RequestMapping(value = "/api/registerReader", method = RequestMethod.POST)
     public @ResponseBody
+    /**
+     * 校验注册资格后创建读者账号与借阅证。
+     */
     Object registerReader(HttpServletRequest request) {
         HashMap<String, String> res = new HashMap<>();
         String name = request.getParameter("name");
@@ -163,26 +187,41 @@ public class LoginController {
         return res;
     }
 
+    /**
+     * 判断字符串是否为空或仅包含空白字符。
+     */
     private boolean isEmpty(String value) {
         return value == null || value.trim().isEmpty();
     }
 
     @RequestMapping("/admin_main.html")
+    /**
+     * 跳转到管理员主页。
+     */
     public ModelAndView toAdminMain(HttpServletResponse response) {
         return new ModelAndView("admin_main");
     }
 
     @RequestMapping("/reader_main.html")
+    /**
+     * 跳转到读者主页。
+     */
     public ModelAndView toReaderMain(HttpServletResponse response) {
         return new ModelAndView("reader_main");
     }
 
     @RequestMapping("/admin_repasswd.html")
+    /**
+     * 打开管理员修改密码页面。
+     */
     public ModelAndView reAdminPasswd() {
         return new ModelAndView("admin_repasswd");
     }
 
     @RequestMapping("/admin_repasswd_do")
+    /**
+     * 校验旧密码并提交管理员密码修改。
+     */
     public String reAdminPasswdDo(HttpServletRequest request, String oldPasswd, String newPasswd, String reNewPasswd, RedirectAttributes redirectAttributes) {
         Admin admin = (Admin) request.getSession().getAttribute("admin");
         long id = admin.getAdminId();
@@ -202,11 +241,17 @@ public class LoginController {
     }
 
     @RequestMapping("/reader_repasswd.html")
+    /**
+     * 打开读者修改密码页面。
+     */
     public ModelAndView reReaderPasswd() {
         return new ModelAndView("reader_repasswd");
     }
 
     @RequestMapping("/reader_repasswd_do")
+    /**
+     * 校验旧密码并提交读者密码修改。
+     */
     public String reReaderPasswdDo(HttpServletRequest request, String oldPasswd, String newPasswd, String reNewPasswd, RedirectAttributes redirectAttributes) {
         ReaderCard reader = (ReaderCard) request.getSession().getAttribute("readercard");
         long id = reader.getReaderId();
@@ -227,6 +272,9 @@ public class LoginController {
 
     //配置404页面
     @RequestMapping("*")
+    /**
+     * 处理未匹配路由并返回404页面。
+     */
     public String notFind() {
         return "404";
     }

@@ -5,7 +5,7 @@
          xsi:schemaLocation="http://java.sun.com/xml/ns/javaee
          http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd">
 
-    <!-- Ensure request/response encoding is UTF-8. -->
+    <!-- 统一请求与响应编码为 UTF-8，避免中文乱码 -->
     <filter>
         <filter-name>characterEncodingFilter</filter-name>
         <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
@@ -24,25 +24,25 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 
-    <!-- Spring root context config -->
+    <!-- Spring 根容器配置文件位置 -->
     <context-param>
         <param-name>contextConfigLocation</param-name>
         <param-value>classpath:book-context.xml</param-value>
     </context-param>
 
-    <!-- Bootstrap Spring root container -->
+    <!-- 启动 Spring 根容器 -->
     <listener>
         <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
     </listener>
 
-    <!-- Spring MVC DispatcherServlet -->
+    <!-- 注册 Spring MVC 前端控制器 DispatcherServlet -->
     <servlet>
         <servlet-name>book</servlet-name>
         <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
         <load-on-startup>1</load-on-startup>
     </servlet>
 
-    <!-- Route all requests through DispatcherServlet -->
+    <!-- 将应用请求统一交给 DispatcherServlet 分发 -->
     <servlet-mapping>
         <servlet-name>book</servlet-name>
         <url-pattern>/</url-pattern>

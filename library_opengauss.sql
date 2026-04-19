@@ -22,6 +22,7 @@ CREATE TABLE admin (
 INSERT INTO admin (admin_id, password, username) VALUES
 (123456, '123456', 'admin');
 
+
 CREATE TABLE class_info (
     class_id   INTEGER PRIMARY KEY,
     class_name VARCHAR(32) NOT NULL
@@ -50,6 +51,7 @@ INSERT INTO class_info (class_id, class_name) VALUES
 (20, '航空、航天'),
 (21, '环境科学'),
 (22, '综合');
+
 
 CREATE TABLE book_info (
     book_id       BIGSERIAL PRIMARY KEY,
@@ -162,6 +164,7 @@ INSERT INTO book_info (name, author, publish, isbn, introduction, language, pric
 ('Deep Learning with Python', 'Francois Chollet', 'Manning', '9787020000049', 'Practical deep learning with Keras', 'English', 119.00, '2021-12-07', 18, 6),
 ('Python Crash Course', 'Eric Matthes', 'No Starch Press', '9787020000050', 'A Hands-On, Project-Based Introduction to Programming', 'English', 98.00, '2019-05-03', 18, 8);
 
+
 CREATE TABLE reader_info (
     reader_id    BIGSERIAL PRIMARY KEY,
     name         VARCHAR(32) NOT NULL,
@@ -181,6 +184,7 @@ INSERT INTO reader_info (name, sex, reader_type, birth, address, reader_no) VALU
 ('张明月', '男', '学生', '2001-08-29', '陕西省西安市', '00010003'),
 ('李一龙', '男', '老师', '1990-01-01', '陕西省西安市', '10010004'),
 ('李二凤', '男', '老师', '1988-05-03', '山东省青岛市', '10010005');
+
 
 CREATE TABLE reader_card (
     reader_id BIGINT PRIMARY KEY,

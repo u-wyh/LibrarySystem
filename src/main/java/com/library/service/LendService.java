@@ -12,21 +12,36 @@ public class LendService {
     @Autowired
     private LendDao lendDao;
 
+    /**
+     * 根据图书编号和读者编号办理还书。
+     */
     public boolean returnBook(long bookId, long readerId){
         return lendDao.returnBookOne(bookId, readerId)>0 && lendDao.returnBookTwo(bookId)>0;
     }
 
+    /**
+     * 根据图书编号和读者编号办理借书。
+     */
     public boolean lendBook(long bookId,long readerId){
         return lendDao.lendBookOne(bookId,readerId)>0 && lendDao.lendBookTwo(bookId)>0;
     }
 
+    /**
+     * 获取全部借阅记录。
+     */
     public ArrayList<Lend> lendList(){
         return lendDao.lendList();
     }
+    /**
+     * 获取指定读者的借阅记录。
+     */
     public ArrayList<Lend> myLendList(long readerId){
         return lendDao.myLendList(readerId);
     }
 
+    /**
+     * 根据借阅流水号删除借阅记录。
+     */
     public int deleteLend(long serNum) {
         return lendDao.deleteLend(serNum);
     }
