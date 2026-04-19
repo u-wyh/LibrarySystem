@@ -49,13 +49,13 @@ sudo apt install -y tomcat9
 部署完成后访问：
 
 ```text
-http://127.0.0.1:8080/login.html
+http://127.0.0.1:8081/login.html
 ```
 
 公网部署时可直接访问：
 
 ```text
-http://188.166.186.248:8080/login.html
+http://188.166.186.248:8081/login.html
 ```
 
 ## 运维命令

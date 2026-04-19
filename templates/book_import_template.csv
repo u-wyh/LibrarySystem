@@ -1,3 +1,4 @@
-name,author,publish,isbn,introduction,language,price,pubDate,classId,number
-深入理解计算机系统,Randal E. Bryant,机械工业出版社,9787111544937,经典教材,中文,139.00,2016-11-01,18,5
-Clean Code,Robert C. Martin,Prentice Hall,9780132350884,软件工程经典,英文,99.00,2008-01-01,18,3
+﻿name,author,publish,isbn,introduction,language,price,pubDate,classId,number
+Computer Systems: A Programmer's Perspective,Randal E. Bryant,China Machine Press,9787111544937,Classic systems textbook,Chinese,139.00,2016-11-01,18,5
+Clean Code,Robert C. Martin,Prentice Hall,9780132350884,Classic software engineering book,English,99.00,2008-01-01,18,3
+The Pragmatic Programmer,Andrew Hunt,Addison-Wesley,9780135957059,Practical development guide,English,88.00,2019-09-13,18,4
