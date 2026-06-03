@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%-- 作用：读者端公共头部模板，统一读者侧导航与个人中心入口。 --%>
 <style>
     .custom-header {
@@ -149,8 +149,9 @@
     <div class="header-center">
         <ul class="header-menu">
             <li><a href="reader_books.html">图书查询</a></li>
-            <li><a href="reader_info.html">个人信息</a></li>
             <li><a href="mylend.html">我的借还</a></li>
+            <li><a href="reader_credit.html">我的信用分</a></li>
+            <li><a href="reader_info.html">个人信息</a></li>
             <li><a href="reader_repasswd.html">密码修改</a></li>
         </ul>
     </div>

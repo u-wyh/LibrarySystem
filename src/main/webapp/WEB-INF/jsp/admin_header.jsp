@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%-- 作用：管理员端公共头部模板，统一后台导航菜单与会话入口。 --%>
 <style>
     .custom-header {
@@ -103,6 +103,21 @@
             <li><a href="allreaders.html">读者管理</a></li>
             <li><a href="lendlist.html">借还管理</a></li>
             <li><a href="register_qualification.html">注册白名单</a></li>
+            <!-- 系统管理菜单 - 仅系统管理员可见 -->
+            <c:if test="${roleName == 'SYSTEM_ADMIN'}">
+                <li class="dropdown" style="display: inline-block; margin: 0 6px;">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" style="background: rgba(255,255,255,0.15); border-radius: 25px; padding: 9px 20px;">
+                        系统管理 <span class="caret"></span>
+                    </a>
+                    <ul class="dropdown-menu" style="min-width: 150px; background: rgba(37, 198, 252, 0.95);">
+                        <li><a href="admin_role_mgmt.html" style="color: white; padding: 10px 20px;">角色管理</a></li>
+                        <li><a href="admin_librarian_mgmt.html" style="color: white; padding: 10px 20px;">馆员管理</a></li>
+                        <li><a href="admin_credit_list.html" style="color: white; padding: 10px 20px;">信用分管理</a></li>
+                        <li><a href="admin_system_log.html" style="color: white; padding: 10px 20px;">系统日志</a></li>
+                        <li><a href="admin_data_backup.html" style="color: white; padding: 10px 20px;">数据备份</a></li>
+                    </ul>
+                </li>
+            </c:if>
             <li><a href="admin_repasswd.html">密码修改</a></li>
             <li><a href="admin_run_overdue_check.html">逾期审查</a></li>
         </ul>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：角色权限 MyBatis 映射文件 -->
+<mapper namespace="com.library.dao.RoleDao">
+    <select id="getAllRoles" resultType="com.library.bean.SysRole">
+        select * from sys_role order by role_id
+    </select>
+
+    <select id="getRoleById" resultType="com.library.bean.SysRole" parameterType="int">
+        select * from sys_role where role_id = #{roleId}
+    </select>
+
+    <select id="getRoleByName" resultType="com.library.bean.SysRole" parameterType="string">
+        select * from sys_role where role_name = #{roleName}
+    </select>
+
+    <select id="getPermissionsByRoleId" resultType="com.library.bean.SysPermission" parameterType="int">
+        select p.* from sys_permission p
+        inner join sys_role_permission rp on p.perm_id = rp.perm_id
+        where rp.role_id = #{roleId}
+        order by p.perm_code
+    </select>
+
+    <select id="hasPermission" resultType="int" parameterType="map">
+        select count(*)
+        from sys_role_permission rp
+        inner join sys_permission p on rp.perm_id = p.perm_id
+        where rp.role_id = #{roleId} and p.perm_code = #{permCode}
+    </select>
+
+    <select id="getAllPermissions" resultType="com.library.bean.SysPermission">
+        select * from sys_permission order by perm_code
+    </select>
+
+    <insert id="addRole" parameterType="com.library.bean.SysRole" useGeneratedKeys="true" keyProperty="roleId">
+        insert into sys_role(role_name, role_desc) values (#{roleName}, #{roleDesc})
+    </insert>
+
+    <update id="updateRole" parameterType="com.library.bean.SysRole">
+        update sys_role set role_name = #{roleName}, role_desc = #{roleDesc}
+        where role_id = #{roleId}
+    </update>
+
+    <delete id="deleteRole" parameterType="int">
+        delete from sys_role where role_id = #{roleId}
+    </delete>
+
+    <insert id="addPermissionToRole" parameterType="map">
+        insert into sys_role_permission(role_id, perm_id)
+        values (#{roleId}, #{permId})
+        on conflict (role_id, perm_id) do nothing
+    </insert>
+
+    <delete id="removePermissionFromRole" parameterType="map">
+        delete from sys_role_permission where role_id = #{roleId} and perm_id = #{permId}
+    </delete>
+</mapper>

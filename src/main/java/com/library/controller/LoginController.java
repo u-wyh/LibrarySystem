@@ -101,17 +101,24 @@ public class LoginController {
         boolean isAdmin = loginService.hasMatchAdmin(id, passwd);
         HashMap<String, String> res = new HashMap<>();
         if (isAdmin) {
-            Admin admin = new Admin();
-            admin.setAdminId(id);
-            admin.setPassword(passwd);
-            String username = loginService.getAdminUsername(id);
-            admin.setUsername(username);
+            Admin admin = loginService.findAdminByAdminId(id);
             request.getSession().setAttribute("admin", admin);
+            // 设置角色ID到session
+            if (admin.getRoleId() != null) {
+                request.getSession().setAttribute("roleId", admin.getRoleId());
+                request.getSession().setAttribute("roleName", admin.getRoleName());
+            }
             res.put("stateCode", "1");
             res.put("msg", "管理员登陆成功！");
         } else if (isReader) {
             ReaderCard readerCard = loginService.findReaderCardByReaderId(id);
+            ReaderInfo readerInfo = readerInfoService.getReaderInfo(id);
             request.getSession().setAttribute("readercard", readerCard);
+            // 设置角色ID到session
+            if (readerInfo.getRoleId() != null) {
+                request.getSession().setAttribute("roleId", readerInfo.getRoleId());
+                request.getSession().setAttribute("roleName", readerInfo.getRoleName());
+            }
             res.put("stateCode", "2");
             res.put("msg", "读者登陆成功！");
         } else {

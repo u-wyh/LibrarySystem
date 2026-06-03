@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：信用分 MyBatis 映射文件 -->
+<mapper namespace="com.library.dao.CreditDao">
+    <select id="getCreditInfo" resultType="map" parameterType="long">
+        select rc.*,
+               r.name as reader_name,
+               r.reader_no,
+               r.reader_type,
+               r.sex
+        from reader_credit rc
+        left join reader_info r on rc.reader_id = r.reader_id
+        where rc.reader_id = #{readerId}
+    </select>
+
+    <insert id="initCredit" parameterType="map">
+        insert into reader_credit(reader_id, credit_score, total_borrowed, total_returned, total_fined, credit_level)
+        values (#{readerId}, 100, 0, 0, 0, '正常')
+        on conflict (reader_id) do nothing
+    </insert>
+
+    <update id="addCredit" parameterType="map">
+        update reader_credit
+        set credit_score = credit_score + #{delta},
+            update_time = current_timestamp
+        where reader_id = #{readerId}
+    </update>
+
+    <update id="setCredit" parameterType="map">
+        update reader_credit
+        set credit_score = #{creditScore},
+            update_time = current_timestamp
+        where reader_id = #{readerId}
+    </update>
+
+    <update id="incrementBorrowed" parameterType="long">
+        update reader_credit
+        set total_borrowed = total_borrowed + 1
+        where reader_id = #{readerId}
+    </update>
+
+    <update id="incrementReturned" parameterType="long">
+        update reader_credit
+        set total_returned = total_returned + 1
+        where reader_id = #{readerId}
+    </update>
+
+    <update id="addFineAmount" parameterType="map">
+        update reader_credit
+        set total_fined = total_fined + #{amount}
+        where reader_id = #{readerId}
+    </update>
+
+    <update id="updateCreditLevel" parameterType="long">
+        update reader_credit
+        set credit_level = CASE
+            WHEN credit_score &lt; 60 THEN '冻结'
+            WHEN credit_score &gt;= 90 THEN '特权'
+            ELSE '正常'
+        END
+        where reader_id = #{readerId}
+    </update>
+
+    <select id="getAllCredits" resultType="map">
+        select rc.*,
+               r.name as reader_name,
+               r.reader_no,
+               r.reader_type
+        from reader_credit rc
+        left join reader_info r on rc.reader_id = r.reader_id
+        order by rc.credit_score desc
+    </select>
+</mapper>

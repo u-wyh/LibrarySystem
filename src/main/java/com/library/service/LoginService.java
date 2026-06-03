@@ -3,9 +3,12 @@
  */
 package com.library.service;
 
+import com.library.bean.Admin;
 import com.library.bean.ReaderCard;
+import com.library.bean.ReaderInfo;
 import com.library.dao.AdminDao;
 import com.library.dao.ReaderCardDao;
+import com.library.dao.ReaderInfoDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +19,8 @@ public class LoginService {
     private ReaderCardDao readerCardDao;
     @Autowired
     private AdminDao adminDao;
+    @Autowired
+    private ReaderInfoDao readerInfoDao;
 
     /**
      * 校验读者账号与密码是否匹配。
@@ -72,5 +77,31 @@ public class LoginService {
         return readerCardDao.getPassword(readerId);
     }
 
+    /**
+     * 根据管理员编号获取管理员信息（包含角色）
+     */
+    public Admin findAdminByAdminId(long adminId) {
+        return adminDao.getAdminById(adminId);
+    }
+
+    /**
+     * 根据读者编号获取读者信息（包含角色）
+     */
+    public ReaderInfo findReaderInfoByReaderId(long readerId) {
+        ReaderInfo info = readerInfoDao.findReaderInfoByReaderId(readerId);
+        if (info != null) {
+            // 根据reader_type设置roleId
+            if (info.getReaderType() != null) {
+                if ("老师".equals(info.getReaderType())) {
+                    info.setRoleId(3);
+                    info.setRoleName("TEACHER");
+                } else {
+                    info.setRoleId(4);
+                    info.setRoleName("STUDENT");
+                }
+            }
+        }
+        return info;
+    }
 
 }

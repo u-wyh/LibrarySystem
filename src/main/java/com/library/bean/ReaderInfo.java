@@ -15,6 +15,8 @@ public class ReaderInfo implements Serializable {
     private String address;
     private String reader_no;
     private String reader_type;
+    private Integer roleId;   // 角色ID
+    private String roleName;  // 角色名称（关联查询用）
 
     /**
      * 获取读者编号。
@@ -112,6 +114,34 @@ public class ReaderInfo implements Serializable {
      */
     public void setReaderType(String readerType) {
         this.reader_type = readerType;
+    }
+
+    /**
+     * 获取角色ID。
+     */
+    public Integer getRoleId() {
+        return roleId;
+    }
+
+    /**
+     * 设置角色ID。
+     */
+    public void setRoleId(Integer roleId) {
+        this.roleId = roleId;
+    }
+
+    /**
+     * 获取角色名称。
+     */
+    public String getRoleName() {
+        return roleName;
+    }
+
+    /**
+     * 设置角色名称。
+     */
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
     }
 
 }

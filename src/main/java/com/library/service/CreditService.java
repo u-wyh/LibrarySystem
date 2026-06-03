@@ -1,0 +1,189 @@
+/**
+ * 作用：信用分服务层，处理信用分计算、扣分、加分等业务逻辑
+ */
+package com.library.service;
+
+import com.library.dao.CreditDao;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class CreditService {
+
+    @Autowired
+    private CreditDao creditDao;
+
+    /**
+     * 获取读者信用分信息
+     */
+    public Map<String, Object> getCreditInfo(long readerId) {
+        Map<String, Object> creditInfo = creditDao.getCreditInfo(readerId);
+        if (creditInfo == null) {
+            // 初始化信用分
+            creditDao.initCredit(readerId);
+            creditInfo = creditDao.getCreditInfo(readerId);
+        }
+        return creditInfo;
+    }
+
+    /**
+     * 初始化读者信用分
+     */
+    public void initCredit(long readerId) {
+        creditDao.initCredit(readerId);
+    }
+
+    /**
+     * 增加信用分（上限120）
+     */
+    @Transactional
+    public boolean addCredit(long readerId, int delta, String reason) {
+        Map<String, Object> creditInfo = getCreditInfo(readerId);
+        int currentScore = ((Number) creditInfo.getOrDefault("creditScore", 100)).intValue();
+        int newScore = Math.min(120, currentScore + delta);
+
+        if (creditDao.setCredit(readerId, newScore, reason) > 0) {
+            updateCreditLevel(readerId);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 扣减信用分（下限0）
+     */
+    @Transactional
+    public boolean deductCredit(long readerId, int delta, String reason) {
+        Map<String, Object> creditInfo = getCreditInfo(readerId);
+        int currentScore = ((Number) creditInfo.getOrDefault("creditScore", 100)).intValue();
+        int newScore = Math.max(0, currentScore - delta);
+
+        if (creditDao.setCredit(readerId, newScore, reason) > 0) {
+            updateCreditLevel(readerId);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 按时还书加分（+2分）
+     */
+    @Transactional
+    public boolean onTimeReturn(long readerId) {
+        return addCredit(readerId, 2, "按时还书") && creditDao.incrementReturned(readerId) > 0;
+    }
+
+    /**
+     * 逾期还书扣分
+     */
+    @Transactional
+    public boolean overdueReturn(long readerId, int overdueDays) {
+        int delta;
+        if (overdueDays <= 7) {
+            delta = 5;
+        } else if (overdueDays <= 30) {
+            delta = 10;
+        } else {
+            delta = 20;
+        }
+        return deductCredit(readerId, delta, "逾期还书" + overdueDays + "天") && creditDao.incrementReturned(readerId) > 0;
+    }
+
+    /**
+     * 遗失图书扣分
+     */
+    @Transactional
+    public boolean lostBook(long readerId) {
+        return deductCredit(readerId, 50, "遗失图书") && creditDao.incrementReturned(readerId) > 0;
+    }
+
+    /**
+     * 借书时增加借阅次数
+     */
+    @Transactional
+    public boolean onBorrow(long readerId) {
+        return creditDao.incrementBorrowed(readerId) > 0;
+    }
+
+    /**
+     * 增加罚金记录
+     */
+    public boolean addFineAmount(long readerId, double amount) {
+        return creditDao.addFineAmount(readerId, amount) > 0;
+    }
+
+    /**
+     * 更新信用等级
+     */
+    public boolean updateCreditLevel(long readerId) {
+        return creditDao.updateCreditLevel(readerId) > 0;
+    }
+
+    /**
+     * 获取所有读者的信用分信息
+     */
+    public List<Map<String, Object>> getAllCredits() {
+        return creditDao.getAllCredits();
+    }
+
+    /**
+     * 按等级和姓名/学号关键词过滤（内存过滤，避免对信用分表加 SQL 复杂度）
+     */
+    public List<Map<String, Object>> searchCredits(String level, String keyword) {
+        List<Map<String, Object>> all = creditDao.getAllCredits();
+        if (all == null) return new java.util.ArrayList<>();
+        if ((level == null || level.trim().isEmpty())
+                && (keyword == null || keyword.trim().isEmpty())) {
+            return all;
+        }
+        String lv = level == null ? "" : level.trim();
+        String kw = keyword == null ? "" : keyword.trim().toLowerCase();
+        java.util.List<Map<String, Object>> filtered = new java.util.ArrayList<>();
+        for (Map<String, Object> row : all) {
+            if (!lv.isEmpty()) {
+                Object cl = row.get("creditLevel");
+                if (cl == null || !lv.equalsIgnoreCase(cl.toString())) continue;
+            }
+            if (!kw.isEmpty()) {
+                String name = stringOf(row.get("readerName"));
+                String no   = stringOf(row.get("readerNo"));
+                if (!name.toLowerCase().contains(kw) && !no.toLowerCase().contains(kw)) continue;
+            }
+            filtered.add(row);
+        }
+        return filtered;
+    }
+
+    private String stringOf(Object o) { return o == null ? "" : o.toString(); }
+
+    /**
+     * 检查读者是否有借阅权限（信用分>=60）
+     */
+    public boolean hasBorrowPermission(long readerId) {
+        Map<String, Object> creditInfo = getCreditInfo(readerId);
+        int creditScore = ((Number) creditInfo.getOrDefault("creditScore", 100)).intValue();
+        return creditScore >= 60;
+    }
+
+    /**
+     * 获取借阅上限（特权用户可借10本，普通5本）
+     */
+    public int getBorrowLimit(long readerId) {
+        Map<String, Object> creditInfo = getCreditInfo(readerId);
+        int creditScore = ((Number) creditInfo.getOrDefault("creditScore", 100)).intValue();
+        return creditScore >= 90 ? 10 : 5;
+    }
+
+    /**
+     * 获取借阅期限（特权用户60天，普通30天）
+     */
+    public int getBorrowDays(long readerId) {
+        Map<String, Object> creditInfo = getCreditInfo(readerId);
+        int creditScore = ((Number) creditInfo.getOrDefault("creditScore", 100)).intValue();
+        return creditScore >= 90 ? 60 : 30;
+    }
+}

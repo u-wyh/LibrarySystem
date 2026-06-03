@@ -3,6 +3,7 @@
  */
 package com.library.dao;
 
+import com.library.bean.Admin;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -49,6 +50,23 @@ public class AdminDao {
      */
     public String getUsername(final long admin_id) {
         return sqlSessionTemplate.selectOne(NAMESPACE + "getUsername", admin_id);
+    }
+
+    /**
+     * 根据管理员编号获取管理员信息（包含角色）
+     */
+    public Admin getAdminById(final long admin_id) {
+        return sqlSessionTemplate.selectOne(NAMESPACE + "getAdminById", admin_id);
+    }
+
+    /**
+     * 更新管理员角色
+     */
+    public int updateAdminRole(final long admin_id, final Integer roleId) {
+        Map<String, Object> paramMap = new HashMap<>();
+        paramMap.put("admin_id", admin_id);
+        paramMap.put("roleId", roleId);
+        return sqlSessionTemplate.update(NAMESPACE + "updateAdminRole", paramMap);
     }
 
 }

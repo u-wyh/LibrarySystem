@@ -8,6 +8,8 @@ public class Admin {
     private long admin_id;
     private String password;
     private String username;
+    private Integer roleId;  // 角色ID
+    private String roleName; // 角色名称（关联查询用）
 
     /**
      * 获取管理员编号。
@@ -49,6 +51,34 @@ public class Admin {
      */
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    /**
+     * 获取角色ID。
+     */
+    public Integer getRoleId() {
+        return roleId;
+    }
+
+    /**
+     * 设置角色ID。
+     */
+    public void setRoleId(Integer roleId) {
+        this.roleId = roleId;
+    }
+
+    /**
+     * 获取角色名称。
+     */
+    public String getRoleName() {
+        return roleName;
+    }
+
+    /**
+     * 设置角色名称。
+     */
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
     }
 
 }
