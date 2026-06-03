@@ -15,8 +15,10 @@
 
     <insert id="initCredit" parameterType="map">
         insert into reader_credit(reader_id, credit_score, total_borrowed, total_returned, total_fined, credit_level)
-        values (#{readerId}, 100, 0, 0, 0, '正常')
-        on conflict (reader_id) do nothing
+        select #{readerId}, 100, 0, 0, 0, '正常'
+        where not exists (
+            select 1 from reader_credit where reader_id = #{readerId}
+        )
     </insert>
 
     <update id="addCredit" parameterType="map">

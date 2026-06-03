@@ -1,100 +1,78 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%-- 作用：馆员端"荐购审核"列表页（实际数据版）。 --%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>荐购审核 - 图书管理系统</title>
-    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+    <title>荐购审核 - 馆员端</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <script src="js/jquery-3.2.1.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <style>
+        body { background:#f5f7fa; padding-top:80px; }
+        .panel { border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+    </style>
 </head>
 <body>
-    <%@ include file="librarian_header.jsp" %>
+<%@ include file="librarian_header.jsp" %>
+<div class="container" style="margin-top:40px;">
+    <h2>📚 荐购审核</h2>
+    <c:if test="${not empty succ}"><div class="alert alert-success">${succ}</div></c:if>
+    <c:if test="${not empty error}"><div class="alert alert-danger">${error}</div></c:if>
 
-    <div class="container" style="margin-top: 80px;">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="panel panel-default">
-                    <div class="panel-heading">
-                        <h3 class="panel-title">图书荐购审核</h3>
-                    </div>
-                    <div class="panel-body">
-                        <ul class="nav nav-tabs">
-                            <li class="active"><a href="#pending" data-toggle="tab">待审核</a></li>
-                            <li><a href="#approved" data-toggle="tab">已通过</a></li>
-                            <li><a href="#rejected" data-toggle="tab">已驳回</a></li>
-                        </ul>
-
-                        <div class="tab-content">
-                            <div class="tab-pane active" id="pending">
-                                <table class="table table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th>荐购编号</th>
-                                            <th>图书名称</th>
-                                            <th>ISBN</th>
-                                            <th>作者</th>
-                                            <th>推荐人</th>
-                                            <th>推荐理由</th>
-                                            <th>提交时间</th>
-                                            <th>操作</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td colspan="8" class="text-center">暂无待审核荐购</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="tab-pane" id="approved">
-                                <table class="table table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th>荐购编号</th>
-                                            <th>图书名称</th>
-                                            <th>ISBN</th>
-                                            <th>作者</th>
-                                            <th>推荐人</th>
-                                            <th>审核通过时间</th>
-                                            <th>审核人</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td colspan="7" class="text-center">暂无已通过荐购</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="tab-pane" id="rejected">
-                                <table class="table table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th>荐购编号</th>
-                                            <th>图书名称</th>
-                                            <th>ISBN</th>
-                                            <th>作者</th>
-                                            <th>推荐人</th>
-                                            <th>驳回原因</th>
-                                            <th>审核人</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td colspan="7" class="text-center">暂无已驳回荐购</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="row" style="margin-bottom:20px;">
+        <div class="col-md-3"><div class="panel panel-warning"><div class="panel-body text-center">
+            <h3>${stats.pending}</h3><div>待审核</div></div></div></div>
+        <div class="col-md-3"><div class="panel panel-success"><div class="panel-body text-center">
+            <h3>${stats.approved}</h3><div>已通过</div></div></div></div>
+        <div class="col-md-3"><div class="panel panel-default"><div class="panel-body text-center">
+            <h3>${stats.rejected}</h3><div>已驳回</div></div></div></div>
+        <div class="col-md-3"><div class="panel panel-info"><div class="panel-body text-center">
+            <h3>${stats.total}</h3><div>累计总数</div></div></div></div>
     </div>
 
-    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <div class="panel panel-default">
+        <div class="panel-heading"><strong>全部荐购</strong></div>
+        <table class="table table-striped">
+            <thead><tr>
+                <th>编号</th><th>推荐人</th><th>书名</th><th>作者</th><th>ISBN</th>
+                <th>推荐理由</th><th>提交时间</th><th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+            <c:forEach var="s" items="${suggestions}">
+                <tr>
+                    <td>${s.suggId}</td>
+                    <td>${s.readerName}</td>
+                    <td><strong>${s.bookName}</strong></td>
+                    <td>${s.author}</td>
+                    <td>${s.isbn}</td>
+                    <td style="max-width:300px;">${s.reason}</td>
+                    <td><fmt:formatDate value="${s.createDate}" pattern="yyyy-MM-dd HH:mm"/></td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${s.status == '待审核'}"><span class="label label-warning">待审核</span></c:when>
+                            <c:when test="${s.status == '已通过'}"><span class="label label-success">已通过</span></c:when>
+                            <c:otherwise><span class="label label-default">${s.status}</span></c:otherwise>
+                        </c:choose>
+                    </td>
+                    <td>
+                        <c:if test="${s.status == '待审核'}">
+                            <a href="lib/suggestion_approve.html?suggId=${s.suggId}" class="btn btn-xs btn-success"
+                               onclick="return confirm('确认通过？');">通过</a>
+                            <a href="lib/suggestion_reject.html?suggId=${s.suggId}" class="btn btn-xs btn-default"
+                               onclick="return confirm('确认驳回？');">驳回</a>
+                        </c:if>
+                    </td>
+                </tr>
+            </c:forEach>
+            <c:if test="${empty suggestions}">
+                <tr><td colspan="9" class="text-center" style="color:#999;padding:20px;">暂无荐购</td></tr>
+            </c:if>
+            </tbody>
+        </table>
+    </div>
+</div>
 </body>
 </html>

@@ -1,91 +1,64 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%-- 作用：馆员端逾期催还看板（实际数据版）。 --%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>逾期催还 - 图书管理系统</title>
-    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+    <title>逾期催还看板 - 馆员端</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <script src="js/jquery-3.2.1.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <style>
+        body { background:#f5f7fa; padding-top:80px; }
+        .panel { border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+    </style>
 </head>
 <body>
-    <%@ include file="librarian_header.jsp" %>
+<%@ include file="librarian_header.jsp" %>
+<div class="container" style="margin-top:40px;">
+    <h2>⏰ 逾期催还看板
+        <a href="lib/overdue_export.html" class="btn btn-success btn-sm pull-right">导出 Excel</a>
+    </h2>
+    <c:if test="${not empty succ}"><div class="alert alert-success">${succ}</div></c:if>
+    <c:if test="${not empty error}"><div class="alert alert-danger">${error}</div></c:if>
 
-    <div class="container" style="margin-top: 80px;">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="panel panel-default">
-                    <div class="panel-heading">
-                        <h3 class="panel-title">逾期催还列表</h3>
-                    </div>
-                    <div class="panel-body">
-                        <div class="row" style="margin-bottom: 20px;">
-                            <div class="col-md-6">
-                                <button class="btn btn-primary">导出Excel</button>
-                                <button class="btn btn-warning">批量发送催还通知</button>
-                            </div>
-                            <div class="col-md-6 text-right">
-                                <strong>本周逾期图书：0 本</strong>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="table-responsive">
-                                    <table class="table table-striped">
-                                        <thead>
-                                            <tr>
-                                                <th>借阅流水号</th>
-                                                <th>图书名称</th>
-                                                <th>读者</th>
-                                                <th>借出时间</th>
-                                                <th>应还时间</th>
-                                                <th>逾期天数</th>
-                                                <th>滞纳金</th>
-                                                <th>操作</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td colspan="8" class="text-center">暂无逾期记录</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="panel panel-warning">
-                    <div class="panel-heading">
-                        <h3 class="panel-title">催还 Top 10</h3>
-                    </div>
-                    <div class="panel-body">
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>排名</th>
-                                    <th>读者</th>
-                                    <th>逾期图书数</th>
-                                    <th>累计逾期天数</th>
-                                    <th>累计罚金</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td colspan="6" class="text-center">暂无数据</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="panel panel-default">
+        <div class="panel-heading"><strong>全馆逾期图书（共 ${overdueList.size()} 条）</strong></div>
+        <table class="table table-striped">
+            <thead><tr>
+                <th>借阅流水号</th><th>读者</th><th>学号</th><th>图书</th>
+                <th>借出日期</th><th>逾期天数</th><th>滞纳金(元)</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+            <c:forEach var="l" items="${overdueList}">
+                <tr>
+                    <td>${l.ser_num}</td>
+                    <td>${l.readerName}</td>
+                    <td>${l.readerId}</td>
+                    <td>${l.bookName}</td>
+                    <td><fmt:formatDate value="${l.lendDate}" pattern="yyyy-MM-dd"/></td>
+                    <td>
+                        <c:set var="days" value="${(now - l.lendDate.time - 30*86400000) / 86400000}" />
+                        <span class="label label-danger">${days > 0 ? days : 0} 天</span>
+                    </td>
+                    <td>
+                        <c:set var="d" value="${days > 0 ? days : 0}" />
+                        ${d * 0.5}
+                    </td>
+                    <td>
+                        <a href="lib/send_reminder.html?lendSerNum=${l.ser_num}" class="btn btn-xs btn-primary"
+                           onclick="return confirm('发送催还通知给 ${l.readerName}？');">一键催还</a>
+                    </td>
+                </tr>
+            </c:forEach>
+            <c:if test="${empty overdueList}">
+                <tr><td colspan="8" class="text-center" style="color:#999;padding:20px;">🎉 当前无逾期图书</td></tr>
+            </c:if>
+            </tbody>
+        </table>
     </div>
-
-    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+</div>
 </body>
 </html>

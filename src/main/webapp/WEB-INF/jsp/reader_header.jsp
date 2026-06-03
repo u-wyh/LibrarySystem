@@ -150,12 +150,23 @@
         <ul class="header-menu">
             <li><a href="reader_books.html">图书查询</a></li>
             <li><a href="mylend.html">我的借还</a></li>
-            <li><a href="reader_credit.html">我的信用分</a></li>
+            <li><a href="myLendHistory.html">历史查询</a></li>
+            <li><a href="reservation/list.html">我的预约</a></li>
+            <li><a href="reader_credit.html">我的信用</a></li>
+            <li><a href="reader_annual_report.html">年度报告</a></li>
+            <li><a href="reader_suggest.html">图书荐购</a></li>
+            <li><a href="reader_ecard.html">电子阅览证</a></li>
             <li><a href="reader_info.html">个人信息</a></li>
             <li><a href="reader_repasswd.html">密码修改</a></li>
         </ul>
     </div>
     <div class="header-right">
+        <a href="reader_messages.html" class="header-user" style="position:relative;">
+            <span class="glyphicon glyphicon-envelope"></span> 消息
+            <span id="unreadBadge" style="display:none; position:absolute; top:-2px; right:-6px;
+                background:#e74c3c; color:#fff; border-radius:9px; font-size:11px;
+                padding:1px 6px; min-width:18px; text-align:center;">0</span>
+        </a>
         <span class="header-user">${readercard.name}</span>
         <a href="login.html" class="header-btn">退出</a>
     </div>
@@ -164,11 +175,18 @@
     $(function () {
         var currentPath = window.location.pathname;
         var currentFile = currentPath.substring(currentPath.lastIndexOf('/') + 1);
-        
+
         $('.header-menu a').each(function () {
             var href = $(this).attr('href');
             if (currentFile === href || currentFile.indexOf(href) !== -1) {
                 $(this).addClass('active');
+            }
+        });
+
+        // 异步加载未读消息数量
+        $.getJSON('api/unread_count.html', function (res) {
+            if (res && res.loggedIn && res.count > 0) {
+                $('#unreadBadge').text(res.count).show();
             }
         });
     });

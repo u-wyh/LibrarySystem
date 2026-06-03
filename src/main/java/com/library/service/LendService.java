@@ -51,4 +51,37 @@ public class LendService {
         return lendDao.deleteLend(serNum);
     }
 
+    /**
+     * 多维条件检索读者借阅历史。
+     *
+     * @param keyword  书名/作者关键字
+     * @param startDate 开始日期（yyyy-MM-dd），null 表示不限
+     * @param endDate   结束日期（yyyy-MM-dd），null 表示不限
+     * @param status    all/borrowed/returned/overdue
+     */
+    public ArrayList<Lend> searchMyLend(long readerId, String keyword, String startDate, String endDate, String status) {
+        java.util.Map<String, Object> p = new java.util.HashMap<>();
+        p.put("keyword", keyword);
+        p.put("startDate", parseDate(startDate));
+        p.put("endDate", endDate == null ? null : endDate + " 23:59:59");
+        p.put("status", status == null || status.trim().isEmpty() ? null : status.trim());
+        return lendDao.searchMyLendList(readerId, p);
+    }
+
+    public ArrayList<Lend> myOverdue(long readerId) {
+        return lendDao.myOverdueLendList(readerId);
+    }
+
+    public ArrayList<Lend> allOverdue() {
+        return lendDao.allOverdueLendList();
+    }
+
+    private java.util.Date parseDate(String s) {
+        if (s == null || s.trim().isEmpty()) return null;
+        try {
+            return new java.text.SimpleDateFormat("yyyy-MM-dd").parse(s.trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

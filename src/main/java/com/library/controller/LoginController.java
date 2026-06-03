@@ -214,10 +214,10 @@ public class LoginController {
 
     @RequestMapping("/reader_main.html")
     /**
-     * 跳转到读者主页。
+     * 跳转到读者主页（含阅读画像数据）。
      */
-    public ModelAndView toReaderMain(HttpServletResponse response) {
-        return new ModelAndView("reader_main");
+    public ModelAndView toReaderMain(HttpServletRequest request) {
+        return new ModelAndView("redirect:/reader_home.html");
     }
 
     @RequestMapping("/admin_repasswd.html")

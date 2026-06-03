@@ -26,4 +26,59 @@
     <delete id="deleteLend" parameterType="long">
         delete from lend_list where ser_num = #{ser_num}
     </delete>
+
+    <!-- 多维条件查询：关键字(书名) + 起止日期 + 状态（all/borrowed/returned/overdue） -->
+    <select id="searchMyLendList" parameterType="map" resultType="com.library.bean.Lend">
+        select l.*, b.name as book_name, r.name as reader_name
+        from lend_list l
+                 left join book_info b on l.book_id = b.book_id
+                 left join reader_info r on l.reader_id = r.reader_id
+        <where>
+            l.reader_id = #{readerId}
+            <if test="keyword != null">
+                and (b.name like #{keyword} or b.author like #{keyword})
+            </if>
+            <if test="startDate != null">
+                and l.lend_date &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                and l.lend_date &lt;= #{endDate}
+            </if>
+            <if test="status == 'borrowed'">
+                and l.back_date is null
+            </if>
+            <if test="status == 'returned'">
+                and l.back_date is not null
+            </if>
+            <if test="status == 'overdue'">
+                and l.back_date is null and (l.lend_date + interval '30 day') &lt; current_timestamp
+            </if>
+        </where>
+        order by l.lend_date desc
+    </select>
+
+    <!-- 读者当前逾期列表（用于超期明细） -->
+    <select id="myOverdueLendList" parameterType="long" resultType="com.library.bean.Lend">
+        select l.*, b.name as book_name, r.name as reader_name,
+               (current_date - (l.lend_date + interval '30 day')) as overdue_days
+        from lend_list l
+                 left join book_info b on l.book_id = b.book_id
+                 left join reader_info r on l.reader_id = r.reader_id
+        where l.reader_id = #{readerId}
+          and l.back_date is null
+          and (l.lend_date + interval '30 day') &lt; current_timestamp
+        order by l.lend_date asc
+    </select>
+
+    <!-- 馆员端全馆逾期列表（含读者信息） -->
+    <select id="allOverdueLendList" resultType="com.library.bean.Lend">
+        select l.*, b.name as book_name, r.name as reader_name, r.reader_no,
+               (current_date - (l.lend_date + interval '30 day')) as overdue_days
+        from lend_list l
+                 left join book_info b on l.book_id = b.book_id
+                 left join reader_info r on l.reader_id = r.reader_id
+        where l.back_date is null
+          and (l.lend_date + interval '30 day') &lt; current_timestamp
+        order by overdue_days desc
+    </select>
 </mapper>

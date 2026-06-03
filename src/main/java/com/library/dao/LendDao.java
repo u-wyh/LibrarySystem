@@ -63,4 +63,40 @@ public class LendDao {
     public int deleteLend(final long ser_num) {
         return sqlSessionTemplate.delete(NAMESPACE + "deleteLend", ser_num);
     }
+
+    /**
+     * 多维条件查询读者借阅历史（时间/状态/书名）。
+     */
+    public ArrayList<Lend> searchMyLendList(final long readerId, final Map<String, Object> params) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("readerId", readerId);
+        map.put("keyword", wrapLike(params.get("keyword")));
+        map.put("startDate", params.get("startDate"));
+        map.put("endDate", params.get("endDate"));
+        map.put("status", params.get("status"));
+        List<Lend> result = sqlSessionTemplate.selectList(NAMESPACE + "searchMyLendList", map);
+        return (ArrayList<Lend>) result;
+    }
+
+    /**
+     * 读者当前逾期借阅。
+     */
+    public ArrayList<Lend> myOverdueLendList(final long readerId) {
+        List<Lend> result = sqlSessionTemplate.selectList(NAMESPACE + "myOverdueLendList", readerId);
+        return (ArrayList<Lend>) result;
+    }
+
+    /**
+     * 馆员端全馆逾期借阅。
+     */
+    public ArrayList<Lend> allOverdueLendList() {
+        List<Lend> result = sqlSessionTemplate.selectList(NAMESPACE + "allOverdueLendList");
+        return (ArrayList<Lend>) result;
+    }
+
+    private String wrapLike(Object v) {
+        if (v == null) return null;
+        String s = v.toString().trim();
+        return s.isEmpty() ? null : "%" + s + "%";
+    }
 }

@@ -115,6 +115,7 @@
                         <li><a href="admin_credit_list.html" style="color: white; padding: 10px 20px;">信用分管理</a></li>
                         <li><a href="admin_system_log.html" style="color: white; padding: 10px 20px;">系统日志</a></li>
                         <li><a href="admin_data_backup.html" style="color: white; padding: 10px 20px;">数据备份</a></li>
+                        <li><a href="director_dashboard.html" style="color: white; padding: 10px 20px;">资产大盘</a></li>
                     </ul>
                 </li>
             </c:if>
