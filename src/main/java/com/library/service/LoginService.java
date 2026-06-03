@@ -81,7 +81,13 @@ public class LoginService {
      * 根据管理员编号获取管理员信息（包含角色）
      */
     public Admin findAdminByAdminId(long adminId) {
-        return adminDao.getAdminById(adminId);
+        Admin admin = adminDao.getAdminById(adminId);
+        if (admin == null) return null;
+        if (admin.getRoleId() == null) {
+            admin.setRoleId(1);
+            admin.setRoleName("SYSTEM_ADMIN");
+        }
+        return admin;
     }
 
     /**
