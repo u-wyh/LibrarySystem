@@ -65,8 +65,30 @@ padding-top: 80px;">
                     <td>${detail.classId}</td>
                 </tr>
                 <tr>
-                    <th>数量</th>
+                    <th>状态</th>
+                    <td>
+                        <c:choose>
+                            <c:when test="${detail.status == '在馆'}"><span style="color:green;font-weight:bold;">${detail.status}</span></c:when>
+                            <c:when test="${detail.status == '全部借出'}"><span style="color:red;font-weight:bold;">${detail.status}</span></c:when>
+                            <c:otherwise>${detail.status}</c:otherwise>
+                        </c:choose>
+                    </td>
+                </tr>
+                <tr>
+                    <th>馆藏位置</th>
+                    <td>${detail.location}</td>
+                </tr>
+                <tr>
+                    <th>书架编号</th>
+                    <td>${detail.shelfNo}</td>
+                </tr>
+                <tr>
+                    <th>可借数量</th>
                     <td>${detail.number}</td>
+                </tr>
+                <tr>
+                    <th>总库存</th>
+                    <td>${detail.totalStock}</td>
                 </tr>
                 </tbody>
             </table>

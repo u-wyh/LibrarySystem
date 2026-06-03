@@ -20,42 +20,58 @@
 
 ## 📦 模块 1：数据库扩展 + 触发器与存储过程（5 步）
 
-### 1.1 新增表——创建扩展业务表
+### 1.1 新增表——创建扩展业务表 ✅ 已完成
 **文件：** `src/main/resources/sql/extension_tables.sql`
 
 建表 SQL（追加到迁移脚本）：
 
 | 表名 | 用途 | 核心字段 |
 |---|---|---|
-| `book_reservation` | 预约排队 | `resv_id, book_id, reader_id, resv_date, status(排队/已锁定/已取消/已完成)` |
-| `reader_credit` | 信用分 | `reader_id, credit_score(默认100), total_borrowed, total_returned, total_fined, credit_level` |
+| `book_reservation` | 预约排队 | `resv_id, book_id, reader_id, resv_date, status(排队/已锁定/已取消/已完成/已过期)` |
+| `reader_credit` | 信用分 | `reader_id, credit_score(0-120), total_borrowed, total_returned, total_fined, credit_level` |
 | `fine_record` | 罚单 | `fine_id, reader_id, lend_ser_num, fine_amount, fine_reason, fine_date, paid_status` |
 | `book_reviews` | 短评 | `review_id, book_id, reader_id, rating(1-5), content, review_date` |
 | `message_box` | 通知消息 | `msg_id, reader_id, title, content, msg_type, is_read, create_date` |
 | `book_purchase_suggestion` | 图书荐购 | `sugg_id, reader_id, book_name, isbn, author, reason, status, create_date` |
-| `reader_annual_report` | 年度阅读报告 | `report_id, reader_id, year, total_borrowed, category_stats_json, report_data_json` |
+| `reader_annual_report` | 年度阅读报告 | `report_id, reader_id, year, total_borrowed, category_stats_json, monthly_stats_json, radar_data_json, recommend_books_json` |
 
 **验收标准：** SQL 脚本执行后 7 张新表创建成功，外键约束正确。
 
-### 1.2 新增 book_info 字段——增加借阅状态与馆藏信息
+**已实现文件：** `src/main/resources/sql/extension_tables.sql` — 7 张表含 COMMENT、CHECK 约束、外键级联
+
+### 1.2 新增 book_info 字段——增加借阅状态与馆藏信息 ✅ 已完成
 - `book_info` 表新增字段：
   - `status VARCHAR(16) DEFAULT '在馆'` — 在馆/借出/全部借出/破损/遗失
   - `location VARCHAR(64)` — 馆藏位置（如 A区-3楼-文学区）
   - `shelf_no VARCHAR(32)` — 书架编号
-  - `total_stock INT DEFAULT 0` — 总库存（number 改为 available_now 指可借数量）
+  - `total_stock INT DEFAULT 0` — 总库存（number 改为可借数量）
+- 关联更新 Book.java + book.xml 映射 + 5 个 JSP 详情/编辑/列表页
 
-**验收标准：** 新字段可正常 insert/select/update。
+**验收标准：** 新字段可正常 insert/select/update，编译通过。
 
-### 1.3 创建触发器——lend_list 变动时自动同步 book_info 状态
+**已实现文件：**
+- `src/main/resources/sql/extension_book_info.sql` — ALTER TABLE + 数据迁移（自动分配馆藏区域）
+- `src/main/java/com/library/bean/Book.java` — 新增 4 字段 + getter/setter
+- `src/main/resources/MyBatis/book.xml` — INSERT/UPDATE 包含新字段
+- `admin_book_detail.jsp` / `reader_book_detail.jsp` / `admin_book_edit.jsp` / `admin_book_add.jsp` / `admin_books.jsp` — 新增字段展示与编辑
+
+### 1.3 创建触发器——lend_list 变动时自动同步 book_info 状态 ✅ 已完成
 **文件：** `src/main/resources/sql/triggers.sql`
 
 - **`trg_lend_insert`**：插入借阅记录时，`book_info.number` -1，若 `number <= 0` 则 `status = '全部借出'`
 - **`trg_lend_update_back`**：更新归还日期时，`book_info.number` +1，自动设 `status = '在馆'`
 - **`trg_reservation_status`**：预约的图书归还时，第一条排队记录自动变 `已锁定`，并写入 `message_box`
+- 同步移除 Java 侧冗余的 `lendBookTwo` / `returnBookTwo` 方法（lend.xml + LendDao + LendService）
 
 **验收标准：** 借书后 `book_info.number` 减 1，还书后加 1，状态联动正确。
 
-### 1.4 创建存储过程——逾期审查与罚款计算
+**已实现文件：**
+- `src/main/resources/sql/triggers.sql` — 3 个触发器函数 + 3 个触发器绑定
+- `src/main/resources/MyBatis/lend.xml` — 移除冗余库存操作 SQL
+- `src/main/java/com/library/dao/LendDao.java` — 移除冗余方法
+- `src/main/java/com/library/service/LendService.java` — 简化为单向调用
+
+### 1.4 创建存储过程——逾期审查与罚款计算 ✅ 已完成
 **文件：** `src/main/resources/sql/stored_procedures.sql`
 
 **`sp_calculate_overdue_fines(start_date, end_date)`**
@@ -63,16 +79,22 @@
 - 计算滞纳金：`(NOW - lend_date - 30天) * 0.5元/天`
 - 写入 `fine_record`（若已存在则跳过）
 - 扣除信用分：`reader_credit.credit_score = credit_score - max(5, fine_amount/10)`
-- 当 `credit_score < 60` 时，调用信用冻结逻辑
+- 当 `credit_score < 60` 时，自动设 `credit_level = '冻结'`
+- 自动初始化现有读者信用分记录（首次调用时自动插入）
 
 **验收标准：** 对有 40 天未还图书的读者运行存储过程，生成对应滞纳金罚单并扣分。
 
-### 1.5 存储过程结果联动——消息通知自动生成
-- 在 `sp_calculate_overdue_fines` 末尾追加：
-  - 生成"催还通知"写入 `message_box`（`msg_type='OVERDUE_REMIND'`）
-- 新增存储过程 `sp_handle_book_return(resv_id)`：
-  - 预约图书被归还时自动通知预约者到馆取书
-  - 通知保留 48 小时，超时未取则自动取消预约并顺延下一位
+**已实现文件：**
+- `src/main/resources/sql/stored_procedures.sql` — 3 个存储过程函数
+- `src/main/java/com/library/dao/ProcedureDao.java` — DAO 调用层
+- `src/main/java/com/library/service/ProcedureService.java` — 业务封装
+- `src/main/java/com/library/controller/ProcedureController.java` — 管理员触发接口
+- `src/main/resources/MyBatis/procedure.xml` — MyBatis 映射
+
+### 1.5 存储过程结果联动——消息通知自动生成 ✅ 已完成
+- `sp_calculate_overdue_fines` 末尾自动生成"催还通知"写入 `message_box`（`msg_type='OVERDUE_REMIND'`）
+- 新增存储过程 `sp_process_expired_reservations()`：清理已锁定超过 48h 的预约 → 自动取消 → 通知原预约者 → 顺延下一位
+- 新增存储过程 `sp_confirm_pickup(resv_id)`：馆员确认取书 → 预约变"已完成" → 创建借阅记录 → 发送取书成功通知
 
 **验收标准：** 逾期读者能查到催还通知；预约图书入馆后预约者收到到馆通知。
 
@@ -437,11 +459,11 @@ CREATE TABLE sys_role_permission (
 ## ✅ 验收总清单（Checklist）
 
 ### 模块 1
-- [ ] 1.1 新表创建并设置外键
-- [ ] 1.2 book_info 扩展字段生效
-- [ ] 1.3 触发器：借书还书联动库存和状态
-- [ ] 1.4 存储过程生成逾期罚单并扣分
-- [ ] 1.5 催还/到馆消息自动通知
+- [x] 1.1 新表创建并设置外键
+- [x] 1.2 book_info 扩展字段生效
+- [x] 1.3 触发器：借书还书联动库存和状态
+- [x] 1.4 存储过程生成逾期罚单并扣分
+- [x] 1.5 催还/到馆消息自动通知
 
 ### 模块 2
 - [ ] 2.1 角色权限表初始化
@@ -479,9 +501,10 @@ CREATE TABLE sys_role_permission (
 
 ### Module 1
 ```
-src/main/resources/sql/extension_tables.sql
-src/main/resources/sql/triggers.sql
-src/main/resources/sql/stored_procedures.sql
+src/main/resources/sql/extension_tables.sql        ✅ done
+src/main/resources/sql/extension_book_info.sql     ✅ done
+src/main/resources/sql/triggers.sql                ✅ done
+src/main/resources/sql/stored_procedures.sql       ✅ done
 ```
 
 ### Module 2

@@ -136,7 +136,8 @@
                         <th>种类</th>
                         <th>ISBN</th>
                         <th>价格</th>
-                        <th>库存</th>
+                        <th>状态</th>
+                        <th>可借/总库</th>
                         <th>操作</th>
                     </tr>
                     </thead>
@@ -175,7 +176,16 @@
                             </td>
                             <td><c:out value="${book.isbn}"/></td>
                             <td>￥<c:out value="${book.price}"/></td>
-                            <td><span class="stock-badge ${book.number <= 3 ? 'low' : ''}"><c:out value="${book.number}"/></span></td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${book.status == '在馆'}"><span style="color:green;font-weight:bold;">在馆</span></c:when>
+                                    <c:when test="${book.status == '全部借出' || book.number <= 0}"><span style="color:red;font-weight:bold;">借出</span></c:when>
+                                    <c:when test="${book.status == '破损'}"><span style="color:orange;">破损</span></c:when>
+                                    <c:when test="${book.status == '遗失'}"><span style="color:gray;">遗失</span></c:when>
+                                    <c:otherwise>${book.status}</c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td><span class="stock-badge ${book.number <= 3 ? 'low' : ''}"><c:out value="${book.number}"/></span> / <c:out value="${book.totalStock}"/></td>
                             <td>
                                 <div class="ops">
                                     <a href="admin_book_detail.html?bookId=<c:out value='${book.bookId}'/>" class="btn-solid btn-info2 btn-mini">详情</a>

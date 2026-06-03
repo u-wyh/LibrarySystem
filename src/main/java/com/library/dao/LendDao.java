@@ -32,27 +32,13 @@ public class LendDao {
     }
 
     /**
-     * 根据图书和读者更新借阅记录为已归还。
-     */
-    public int returnBookTwo(final long book_id) {
-        return sqlSessionTemplate.update(NAMESPACE + "returnBookTwo", book_id);
-    }
-
-    /**
-     * 将指定图书库存减一，处理借书库存扣减。
+     * 插入一条新的借阅记录。
      */
     public int lendBookOne(final long book_id, final long reader_id) {
         Map<String, Object> map = new HashMap<>();
         map.put("book_id", book_id);
         map.put("reader_id", reader_id);
         return sqlSessionTemplate.insert(NAMESPACE + "lendBookOne", map);
-    }
-
-    /**
-     * 插入一条新的借阅记录。
-     */
-    public int lendBookTwo(final long book_id) {
-        return sqlSessionTemplate.update(NAMESPACE + "lendBookTwo", book_id);
     }
 
     /**

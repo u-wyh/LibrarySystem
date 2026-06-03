@@ -104,6 +104,7 @@
             <li><a href="lendlist.html">借还管理</a></li>
             <li><a href="register_qualification.html">注册白名单</a></li>
             <li><a href="admin_repasswd.html">密码修改</a></li>
+            <li><a href="admin_run_overdue_check.html">逾期审查</a></li>
         </ul>
     </div>
     <div class="header-right">

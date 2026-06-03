@@ -64,14 +64,26 @@ padding-top: 80px;">
             <input type="text" class="form-control" name="classId" id="classId" placeholder="请输入分类号">
         </div>
         <div class="form-group">
-            <label for="number">数量</label>
-            <input type="text" class="form-control" name="number" id="number" placeholder="请输入图书数量">
+            <label for="number">可借数量</label>
+            <input type="text" class="form-control" name="number" id="number" placeholder="请输入可借数量">
+        </div>
+        <div class="form-group">
+            <label for="totalStock">总库存</label>
+            <input type="text" class="form-control" name="totalStock" id="totalStock" placeholder="请输入总库存">
+        </div>
+        <div class="form-group">
+            <label for="location">馆藏位置</label>
+            <input type="text" class="form-control" name="location" id="location" placeholder="如 A区-3楼-文学区">
+        </div>
+        <div class="form-group">
+            <label for="shelfNo">书架编号</label>
+            <input type="text" class="form-control" name="shelfNo" id="shelfNo" placeholder="如 SH-0001">
         </div>
 
         <input type="submit" value="添加" class="btn btn-success btn-sm" class="text-left">
         <script>
             $("#addbook").submit(function () {
-                if ($("#name").val() == '' || $("#author").val() == '' || $("#publish").val() == '' || $("#isbn").val() == '' || $("#introduction").val() == '' || $("#language").val() == '' || $("#price").val() == '' || $("#pubstr").val() == '' || $("#classId").val() == '' || $("#pressmark").val() == '' || $("#number").val() == '') {
+                if ($("#name").val() == '' || $("#author").val() == '' || $("#publish").val() == '' || $("#isbn").val() == '' || $("#introduction").val() == '' || $("#language").val() == '' || $("#price").val() == '' || $("#pubstr").val() == '' || $("#classId").val() == '' || $("#number").val() == '') {
                     alert("请填入完整图书信息！");
                     return false;
                 }

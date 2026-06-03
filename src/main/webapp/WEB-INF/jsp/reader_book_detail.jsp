@@ -64,13 +64,29 @@ padding-top: 80px;">
                 </tr>
                 <tr>
                     <th>状态</th>
-                    <c:if test="${detail.number>1}">
-                        <td>在馆</td>
-                    </c:if>
-                    <c:if test="${detail.number==0}">
-                        <td>借出</td>
-                    </c:if>
-
+                    <td>
+                        <c:choose>
+                            <c:when test="${detail.status == '在馆' && detail.number > 0}">
+                                <span style="color:green;font-weight:bold;">在馆</span>
+                            </c:when>
+                            <c:when test="${detail.number <= 0 || detail.status == '全部借出'}">
+                                <span style="color:red;font-weight:bold;">借出</span>
+                            </c:when>
+                            <c:otherwise>${detail.status}</c:otherwise>
+                        </c:choose>
+                    </td>
+                </tr>
+                <tr>
+                    <th>馆藏位置</th>
+                    <td>${detail.location}</td>
+                </tr>
+                <tr>
+                    <th>书架编号</th>
+                    <td>${detail.shelfNo}</td>
+                </tr>
+                <tr>
+                    <th>可借数量</th>
+                    <td>${detail.number}</td>
                 </tr>
                 </tbody>
             </table>

@@ -21,6 +21,10 @@ public class Book implements Serializable {
     private int class_id;
     private String className;
     private int number;
+    private String status;
+    private String location;
+    private String shelf_no;
+    private int total_stock;
 
     /**
      * 获取图书编号。
@@ -188,5 +192,61 @@ public class Book implements Serializable {
      */
     public void setNumber(int number) {
         this.number = number;
+    }
+
+    /**
+     * 获取图书状态（在馆/借出/全部借出/破损/遗失）。
+     */
+    public String getStatus() {
+        return status;
+    }
+
+    /**
+     * 设置图书状态。
+     */
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    /**
+     * 获取馆藏位置。
+     */
+    public String getLocation() {
+        return location;
+    }
+
+    /**
+     * 设置馆藏位置。
+     */
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    /**
+     * 获取书架编号。
+     */
+    public String getShelfNo() {
+        return shelf_no;
+    }
+
+    /**
+     * 设置书架编号。
+     */
+    public void setShelfNo(String shelf_no) {
+        this.shelf_no = shelf_no;
+    }
+
+    /**
+     * 获取总库存。
+     */
+    public int getTotalStock() {
+        return total_stock;
+    }
+
+    /**
+     * 设置总库存。
+     */
+    public void setTotalStock(int total_stock) {
+        this.total_stock = total_stock;
     }
 }

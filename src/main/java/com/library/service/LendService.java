@@ -17,16 +17,18 @@ public class LendService {
 
     /**
      * 根据图书编号和读者编号办理还书。
+     * 注：库存归还由数据库触发器 trg_lend_update_back 自动处理。
      */
     public boolean returnBook(long bookId, long readerId){
-        return lendDao.returnBookOne(bookId, readerId)>0 && lendDao.returnBookTwo(bookId)>0;
+        return lendDao.returnBookOne(bookId, readerId) > 0;
     }
 
     /**
      * 根据图书编号和读者编号办理借书。
+     * 注：库存扣减由数据库触发器 trg_lend_insert 自动处理。
      */
     public boolean lendBook(long bookId,long readerId){
-        return lendDao.lendBookOne(bookId,readerId)>0 && lendDao.lendBookTwo(bookId)>0;
+        return lendDao.lendBookOne(bookId, readerId) > 0;
     }
 
     /**

@@ -6,16 +6,10 @@
         update lend_list set back_date = current_timestamp where book_id = #{book_id}
         and reader_id = #{reader_id} and back_date is null
     </update>
-    <update id="returnBookTwo" parameterType="long">
-        update book_info set number = number + 1 where book_id = #{book_id}
-    </update>
     <insert id="lendBookOne">
         insert into lend_list (book_id, reader_id, lend_date, back_date)
         values (#{book_id}, #{reader_id}, current_timestamp, null)
     </insert>
-    <update id="lendBookTwo" parameterType="long">
-        update book_info set number = number - 1 where book_id = #{book_id}
-    </update>
     <select id="lendList" resultType="com.library.bean.Lend">
         select l.*, b.name as book_name, r.name as reader_name
         from lend_list l

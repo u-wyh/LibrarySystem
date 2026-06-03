@@ -65,7 +65,29 @@ padding-top: 80px;">
                     <input type="text" class="form-control" name="classId" id="classId" value="${detail.classId}">
                 </div>
                 <div class="input-group">
-                    <span  class="input-group-addon">数量</span>
+                    <span  class="input-group-addon">状态</span>
+                    <select class="form-control" name="status" id="status">
+                        <option value="在馆" ${detail.status == '在馆' ? 'selected' : ''}>在馆</option>
+                        <option value="借出" ${detail.status == '借出' ? 'selected' : ''}>借出</option>
+                        <option value="全部借出" ${detail.status == '全部借出' ? 'selected' : ''}>全部借出</option>
+                        <option value="破损" ${detail.status == '破损' ? 'selected' : ''}>破损</option>
+                        <option value="遗失" ${detail.status == '遗失' ? 'selected' : ''}>遗失</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <span  class="input-group-addon">馆藏位置</span>
+                    <input type="text" class="form-control" name="location" id="location" value="${detail.location}">
+                </div>
+                <div class="input-group">
+                    <span  class="input-group-addon">书架编号</span>
+                    <input type="text" class="form-control" name="shelfNo" id="shelfNo" value="${detail.shelfNo}">
+                </div>
+                <div class="input-group">
+                    <span  class="input-group-addon">总库存</span>
+                    <input type="text" class="form-control" name="totalStock" id="totalStock" value="${detail.totalStock}">
+                </div>
+                <div class="input-group">
+                    <span  class="input-group-addon">可借数量</span>
                     <input type="text" class="form-control" name="number"  id="number" value="${detail.number}">
                 </div>
                 <input type="submit" value="确定" class="btn btn-success btn-sm" class="text-left">

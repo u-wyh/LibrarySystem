@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：调用存储过程的 MyBatis 映射文件 -->
+<mapper namespace="com.library.dao.ProcedureDao">
+    <select id="calculateOverdueFines" resultType="java.util.LinkedHashMap">
+        SELECT * FROM sp_calculate_overdue_fines(
+            #{startDate, jdbcType=DATE},
+            #{endDate, jdbcType=DATE}
+        )
+    </select>
+
+    <select id="processExpiredReservations" resultType="java.util.LinkedHashMap">
+        SELECT * FROM sp_process_expired_reservations()
+    </select>
+
+    <select id="confirmPickup" resultType="java.util.LinkedHashMap">
+        SELECT * FROM sp_confirm_pickup(#{resvId, jdbcType=BIGINT})
+    </select>
+</mapper>

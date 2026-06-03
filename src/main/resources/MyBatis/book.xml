@@ -4,15 +4,17 @@
 <mapper namespace="com.library.dao.BookDao">
     <insert id="addBook" parameterType="com.library.bean.Book">
         insert into book_info
-        (name, author, publish, isbn, introduction, language, price, pub_date, class_id, number)
+        (name, author, publish, isbn, introduction, language, price, pub_date, class_id, number, status, location, shelf_no, total_stock)
         values
-        (#{name}, #{author}, #{publish}, #{ISBN}, #{introduction}, #{language}, #{price}, #{pub_date}, #{class_id}, #{number})
+        (#{name}, #{author}, #{publish}, #{ISBN}, #{introduction}, #{language}, #{price}, #{pub_date}, #{class_id}, #{number}, #{status}, #{location}, #{shelfNo}, #{totalStock})
     </insert>
     <update id="editBook" parameterType="com.library.bean.Book">
         update book_info set name=#{name}, author=#{author},
         publish=#{publish}, ISBN=#{ISBN}, introduction=#{introduction},
         language=#{language}, price=#{price}, pub_date=#{pub_date},
-        class_id=#{class_id}, number=#{number} where book_id=#{book_id}
+        class_id=#{class_id}, number=#{number},
+        status=#{status}, location=#{location}, shelf_no=#{shelfNo}, total_stock=#{totalStock}
+        where book_id=#{book_id}
     </update>
     <select id="getAllBooks" resultType="com.library.bean.Book">
         select b.*, c.class_name as className
