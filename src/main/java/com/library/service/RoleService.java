@@ -60,7 +60,7 @@ public class RoleService {
      * 检查角色是否有指定权限
      */
     public boolean hasPermission(Integer roleId, String permCode) {
-        return roleDao.hasPermission(roleId, permCode);
+        return roleDao.hasPermission(roleId, permCode) > 0;
     }
 
     /**

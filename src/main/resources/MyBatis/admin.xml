@@ -18,8 +18,13 @@
         select username from admin where admin_id = #{admin_id}
     </select>
     <select id="getAdminById" resultType="com.library.bean.Admin" parameterType="long">
-        select a.admin_id, a.password, a.username
+        select a.admin_id as adminId,
+               a.password,
+               a.username,
+               a.role_id as roleId,
+               r.role_name as roleName
         from admin a
+        left join sys_role r on a.role_id = r.role_id
         where a.admin_id = #{admin_id}
     </select>
     <update id="updateAdminRole">

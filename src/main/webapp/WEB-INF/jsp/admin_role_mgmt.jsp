@@ -26,16 +26,22 @@
                 permIds.push($(this).val());
             });
             if (!roleName) { alert('请输入角色名称'); return; }
-            $.post(ctx + '/admin_role_add.html',
-                { roleName: roleName, roleDesc: roleDesc, permIds: permIds },
-                function (res) { alert(res.msg); if (res.stateCode === 1) reloadPage(); }
-            ).fail(function () { alert('请求失败，请稍后重试'); });
+            $.ajax({
+                type: 'POST',
+                url: ctx + '/admin_role_add.html',
+                traditional: true,
+                data: { roleName: roleName, roleDesc: roleDesc, permIds: permIds },
+                success: function (res) { alert(res.msg); if (res.stateCode === 1) reloadPage(); },
+                error: function () { alert('请求失败，请稍后重试'); }
+            });
         }
 
         function openEditModal(roleId) {
             $.getJSON(ctx + '/admin_role_granted.html', { roleId: roleId }, function (res) {
                 if (res.stateCode !== 1) { alert(res.msg); return; }
                 $('#editRoleForm [name="roleId"]').val(res.role.roleId);
+                $('#editRoleForm [name="roleIdDisplay"]').val(res.role.roleId);
+                $('#editRoleForm [name="roleNameDisplay"]').val(res.role.roleName || '');
                 $('#editRoleForm [name="roleDesc"]').val(res.role.roleDesc || '');
                 $('#editRoleForm input[type="checkbox"]').prop('checked', false);
                 $(res.granted).each(function () {
@@ -52,10 +58,14 @@
             $('#editRoleForm input[type="checkbox"]:checked').each(function () {
                 permIds.push($(this).val());
             });
-            $.post(ctx + '/admin_role_edit.html',
-                { roleId: roleId, roleDesc: roleDesc, permIds: permIds },
-                function (res) { alert(res.msg); if (res.stateCode === 1) reloadPage(); }
-            ).fail(function () { alert('请求失败'); });
+            $.ajax({
+                type: 'POST',
+                url: ctx + '/admin_role_edit.html',
+                traditional: true,
+                data: { roleId: roleId, roleDesc: roleDesc, permIds: permIds },
+                success: function (res) { alert(res.msg); if (res.stateCode === 1) reloadPage(); },
+                error: function () { alert('请求失败'); }
+            });
         }
 
         function deleteRole(roleId) {
@@ -95,7 +105,7 @@
                                         <td>${role.roleId}</td>
                                         <td>${role.roleName}</td>
                                         <td>${role.roleDesc}</td>
-                                        <td>${fn:length(permissions)}</td>
+                                        <td>${role.permissionCount}</td>
                                         <td>
                                             <c:choose>
                                                 <c:when test="${role.roleId <= 4}">

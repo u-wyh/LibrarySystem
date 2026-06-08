@@ -7,6 +7,7 @@ public class SysRole {
     private Integer roleId;
     private String roleName;
     private String roleDesc;
+    private Integer permissionCount;
 
     public SysRole() {
     }
@@ -41,12 +42,21 @@ public class SysRole {
         this.roleDesc = roleDesc;
     }
 
+    public Integer getPermissionCount() {
+        return permissionCount;
+    }
+
+    public void setPermissionCount(Integer permissionCount) {
+        this.permissionCount = permissionCount;
+    }
+
     @Override
     public String toString() {
         return "SysRole{" +
                 "roleId=" + roleId +
                 ", roleName='" + roleName + '\'' +
                 ", roleDesc='" + roleDesc + '\'' +
+                ", permissionCount=" + permissionCount +
                 '}';
     }
 }

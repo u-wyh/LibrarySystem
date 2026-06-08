@@ -12,12 +12,13 @@ SET client_encoding = 'UTF8';
 CREATE TABLE IF NOT EXISTS sys_role (
     role_id    SERIAL PRIMARY KEY,
     role_name  VARCHAR(32) NOT NULL UNIQUE,
-               CHECK (role_name IN ('SYSTEM_ADMIN', 'LIBRARIAN', 'TEACHER', 'STUDENT')),
     role_desc  VARCHAR(128)
 );
 
+ALTER TABLE sys_role DROP CONSTRAINT IF EXISTS sys_role_role_name_check;
+
 COMMENT ON TABLE sys_role IS '系统角色表';
-COMMENT ON COLUMN sys_role.role_name IS '角色名称：SYSTEM_ADMIN-系统管理员 / LIBRARIAN-馆员 / TEACHER-教师 / STUDENT-学生';
+COMMENT ON COLUMN sys_role.role_name IS '角色名称：内置角色使用 SYSTEM_ADMIN/LIBRARIAN/TEACHER/STUDENT，也允许管理员新增自定义角色';
 
 -- =========================================
 -- 2.1 权限表 sys_permission
@@ -47,7 +48,16 @@ COMMENT ON TABLE sys_role_permission IS '角色权限关联表';
 -- =========================================
 -- 2.2 扩展 admin 表，增加 role_id
 -- =========================================
-ALTER TABLE admin ADD COLUMN IF NOT EXISTS role_id INTEGER DEFAULT 1 REFERENCES sys_role(role_id);
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'admin' AND column_name = 'role_id'
+    ) THEN
+        ALTER TABLE admin ADD COLUMN role_id INTEGER DEFAULT 1;
+    END IF;
+END
+$$;
 
 -- =========================================
 -- 2.2 新增 librarian 表
@@ -72,64 +82,85 @@ COMMENT ON COLUMN librarian.status IS '状态：0-禁用 1-启用';
 -- =========================================
 -- 2.2 扩展 reader_info 表，增加 role_id
 -- =========================================
-ALTER TABLE reader_info ADD COLUMN IF NOT EXISTS role_id INTEGER DEFAULT 4 REFERENCES sys_role(role_id);
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'reader_info' AND column_name = 'role_id'
+    ) THEN
+        ALTER TABLE reader_info ADD COLUMN role_id INTEGER DEFAULT 4;
+    END IF;
+END
+$$;
 
 COMMENT ON COLUMN reader_info.role_id IS '读者角色：3-教师 / 4-学生';
 
 -- =========================================
 -- 初始化角色数据
 -- =========================================
-INSERT INTO sys_role (role_id, role_name, role_desc) VALUES
-    (1, 'SYSTEM_ADMIN', '系统管理员，拥有全部权限'),
-    (2, 'LIBRARIAN', '馆员，负责图书管理和读者服务'),
-    (3, 'TEACHER', '教师读者'),
-    (4, 'STUDENT', '学生读者')
-ON CONFLICT (role_id) DO NOTHING;
+INSERT INTO sys_role (role_id, role_name, role_desc)
+SELECT v.role_id, v.role_name, v.role_desc
+FROM (
+    SELECT 1 AS role_id, 'SYSTEM_ADMIN' AS role_name, '系统管理员，拥有全部权限' AS role_desc UNION ALL
+    SELECT 2, 'LIBRARIAN', '馆员，负责图书管理和读者服务' UNION ALL
+    SELECT 3, 'TEACHER', '教师读者' UNION ALL
+    SELECT 4, 'STUDENT', '学生读者'
+) v
+WHERE NOT EXISTS (
+    SELECT 1 FROM sys_role r WHERE r.role_id = v.role_id OR r.role_name = v.role_name
+);
+
+SELECT setval('sys_role_role_id_seq', (SELECT GREATEST(COALESCE(MAX(role_id), 1), 1) FROM sys_role));
 
 -- =========================================
 -- 初始化权限数据
 -- =========================================
-INSERT INTO sys_permission (perm_code, perm_name) VALUES
+INSERT INTO sys_permission (perm_code, perm_name)
+SELECT v.perm_code, v.perm_name
+FROM (
     -- 图书相关权限
-    ('book:view', '查看图书'),
-    ('book:create', '新增图书'),
-    ('book:edit', '编辑图书'),
-    ('book:delete', '删除图书'),
-    ('book:import', '批量导入图书'),
+    SELECT 'book:view' AS perm_code, '查看图书' AS perm_name UNION ALL
+    SELECT 'book:create', '新增图书' UNION ALL
+    SELECT 'book:edit', '编辑图书' UNION ALL
+    SELECT 'book:delete', '删除图书' UNION ALL
+    SELECT 'book:import', '批量导入图书' UNION ALL
     -- 读者相关权限
-    ('reader:manage', '读者管理'),
-    ('reader:view_all', '查看全部读者'),
-    ('reader:view_self', '查看个人资料'),
-    ('reader:edit_self', '编辑个人资料'),
+    SELECT 'reader:manage', '读者管理' UNION ALL
+    SELECT 'reader:view_all', '查看全部读者' UNION ALL
+    SELECT 'reader:view_self', '查看个人资料' UNION ALL
+    SELECT 'reader:edit_self', '编辑个人资料' UNION ALL
     -- 借阅相关权限
-    ('lend:create', '办理借书'),
-    ('lend:return', '办理还书'),
-    ('lend:view_all', '查看全部借阅记录'),
-    ('lend:view_self', '查看个人借阅记录'),
-    ('lend:approve_reserve', '审核预约'),
+    SELECT 'lend:create', '办理借书' UNION ALL
+    SELECT 'lend:return', '办理还书' UNION ALL
+    SELECT 'lend:view_all', '查看全部借阅记录' UNION ALL
+    SELECT 'lend:view_self', '查看个人借阅记录' UNION ALL
+    SELECT 'lend:approve_reserve', '审核预约' UNION ALL
     -- 预约相关权限
-    ('reserve:create', '预约图书'),
-    ('reserve:view_self', '查看个人预约'),
-    ('reserve:manage', '管理预约'),
+    SELECT 'reserve:create', '预约图书' UNION ALL
+    SELECT 'reserve:view_self', '查看个人预约' UNION ALL
+    SELECT 'reserve:manage', '管理预约' UNION ALL
     -- 罚金相关权限
-    ('fine:process', '处理罚金'),
-    ('fine:view_self', '查看个人罚金'),
+    SELECT 'fine:process', '处理罚金' UNION ALL
+    SELECT 'fine:view_self', '查看个人罚金' UNION ALL
     -- 报告相关权限
-    ('report:view_all', '查看全部报告'),
-    ('report:view_self', '查看个人报告'),
+    SELECT 'report:view_all', '查看全部报告' UNION ALL
+    SELECT 'report:view_self', '查看个人报告' UNION ALL
     -- 荐购相关权限
-    ('purchase:suggest', '提交荐购'),
-    ('purchase:approve', '审核荐购'),
+    SELECT 'purchase:suggest', '提交荐购' UNION ALL
+    SELECT 'purchase:approve', '审核荐购' UNION ALL
     -- 消息相关权限
-    ('message:view', '查看消息'),
+    SELECT 'message:view', '查看消息' UNION ALL
     -- 信用分相关权限
-    ('credit:view_self', '查看个人信用分'),
+    SELECT 'credit:view_self', '查看个人信用分' UNION ALL
     -- 系统管理权限
-    ('sys:role_manage', '角色管理'),
-    ('sys:librarian_manage', '馆员管理'),
-    ('sys:log_view', '查看日志'),
-    ('sys:backup', '数据备份')
-ON CONFLICT (perm_code) DO NOTHING;
+    SELECT 'sys:role_manage', '角色管理' UNION ALL
+    SELECT 'sys:librarian_manage', '馆员管理' UNION ALL
+    SELECT 'sys:log_view', '查看日志' UNION ALL
+    SELECT 'sys:backup', '数据备份'
+) v
+WHERE NOT EXISTS (
+    SELECT 1 FROM sys_permission p WHERE p.perm_code = v.perm_code
+);
 
 -- =========================================
 -- 初始化角色权限关联
@@ -137,7 +168,10 @@ ON CONFLICT (perm_code) DO NOTHING;
 -- 系统管理员：全部权限
 INSERT INTO sys_role_permission (role_id, perm_id)
 SELECT 1, perm_id FROM sys_permission
-ON CONFLICT (role_id, perm_id) DO NOTHING;
+WHERE NOT EXISTS (
+    SELECT 1 FROM sys_role_permission rp
+    WHERE rp.role_id = 1 AND rp.perm_id = sys_permission.perm_id
+);
 
 -- 馆员：图书管理、读者管理（限查询）、借阅管理、预约审核、罚金处理、报告查看
 INSERT INTO sys_role_permission (role_id, perm_id)
@@ -152,7 +186,10 @@ WHERE perm_code IN (
     'purchase:approve',
     'message:view'
 )
-ON CONFLICT (role_id, perm_id) DO NOTHING;
+AND NOT EXISTS (
+    SELECT 1 FROM sys_role_permission rp
+    WHERE rp.role_id = 2 AND rp.perm_id = sys_permission.perm_id
+);
 
 -- 教师：查看图书、预约、荐购、借阅、查看个人报告
 INSERT INTO sys_role_permission (role_id, perm_id)
@@ -167,7 +204,10 @@ WHERE perm_code IN (
     'message:view',
     'credit:view_self', 'fine:view_self'
 )
-ON CONFLICT (role_id, perm_id) DO NOTHING;
+AND NOT EXISTS (
+    SELECT 1 FROM sys_role_permission rp
+    WHERE rp.role_id = 3 AND rp.perm_id = sys_permission.perm_id
+);
 
 -- 学生：同教师（可根据需要调整差异）
 INSERT INTO sys_role_permission (role_id, perm_id)
@@ -182,7 +222,10 @@ WHERE perm_code IN (
     'message:view',
     'credit:view_self', 'fine:view_self'
 )
-ON CONFLICT (role_id, perm_id) DO NOTHING;
+AND NOT EXISTS (
+    SELECT 1 FROM sys_role_permission rp
+    WHERE rp.role_id = 4 AND rp.perm_id = sys_permission.perm_id
+);
 
 -- =========================================
 -- 2.2 数据迁移：现有管理员设置为系统管理员角色
@@ -201,8 +244,10 @@ UPDATE reader_info SET role_id = 4 WHERE role_id IS NULL;
 -- 初始化默认馆员账号（密码：lib123456）
 -- =========================================
 INSERT INTO librarian (name, employee_no, password, role_id, phone, email)
-VALUES ('馆员01', '20000001', MD5('lib123456'), 2, '13800000001', 'lib01@library.com')
-ON CONFLICT (employee_no) DO NOTHING;
+SELECT '馆员01', '20000001', MD5('lib123456'), 2, '13800000001', 'lib01@library.com'
+WHERE NOT EXISTS (
+    SELECT 1 FROM librarian WHERE employee_no = '20000001'
+);
 
 -- =========================================
 -- 新增索引以提升查询性能

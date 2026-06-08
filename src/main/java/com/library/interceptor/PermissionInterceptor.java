@@ -143,14 +143,17 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/admin_role_mgmt.html",
             "/admin_role_add.html",
             "/admin_role_edit.html",
-            "/admin_role_delete.html"
+            "/admin_role_delete.html",
+            "/admin_role_granted.html"
         ));
 
         URL_PERMISSION_MAP.put("sys:librarian_manage", Arrays.asList(
             "/admin_librarian_mgmt.html",
             "/admin_librarian_add.html",
             "/admin_librarian_edit.html",
-            "/admin_librarian_delete.html"
+            "/admin_librarian_delete.html",
+            "/admin_librarian_get.html",
+            "/admin_librarian_status.html"
         ));
 
         URL_PERMISSION_MAP.put("sys:log_view", Arrays.asList(
@@ -158,7 +161,11 @@ public class PermissionInterceptor implements HandlerInterceptor {
         ));
 
         URL_PERMISSION_MAP.put("sys:backup", Arrays.asList(
-            "/admin_data_backup.html"
+            "/admin_data_backup.html",
+            "/admin_data_backup_do.html",
+            "/admin_data_restore_do.html",
+            "/admin_data_backup_download.html",
+            "/admin_data_backup_delete.html"
         ));
 
         // 报告

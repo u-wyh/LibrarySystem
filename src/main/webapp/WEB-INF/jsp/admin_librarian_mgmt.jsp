@@ -44,7 +44,7 @@
                 $('#editLibForm [name="email"]').val(lib.email || '');
                 $('#editLibForm [name="roleId"]').val(lib.roleId || 2);
                 $('#editLibForm [name="password"]').val('');
-                $('#editLibModal').modal('show');
+                $('#editLibrarianModal').modal('show');
             });
         }
 

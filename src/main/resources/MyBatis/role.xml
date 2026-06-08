@@ -3,19 +3,26 @@
 <!-- 作用：角色权限 MyBatis 映射文件 -->
 <mapper namespace="com.library.dao.RoleDao">
     <select id="getAllRoles" resultType="com.library.bean.SysRole">
-        select * from sys_role order by role_id
+        select role_id as roleId, role_name as roleName, role_desc as roleDesc
+        from sys_role
+        order by role_id
     </select>
 
     <select id="getRoleById" resultType="com.library.bean.SysRole" parameterType="int">
-        select * from sys_role where role_id = #{roleId}
+        select role_id as roleId, role_name as roleName, role_desc as roleDesc
+        from sys_role
+        where role_id = #{roleId}
     </select>
 
     <select id="getRoleByName" resultType="com.library.bean.SysRole" parameterType="string">
-        select * from sys_role where role_name = #{roleName}
+        select role_id as roleId, role_name as roleName, role_desc as roleDesc
+        from sys_role
+        where role_name = #{roleName}
     </select>
 
     <select id="getPermissionsByRoleId" resultType="com.library.bean.SysPermission" parameterType="int">
-        select p.* from sys_permission p
+        select p.perm_id as permId, p.perm_code as permCode, p.perm_name as permName
+        from sys_permission p
         inner join sys_role_permission rp on p.perm_id = rp.perm_id
         where rp.role_id = #{roleId}
         order by p.perm_code
@@ -29,10 +36,15 @@
     </select>
 
     <select id="getAllPermissions" resultType="com.library.bean.SysPermission">
-        select * from sys_permission order by perm_code
+        select perm_id as permId, perm_code as permCode, perm_name as permName
+        from sys_permission
+        order by perm_code
     </select>
 
-    <insert id="addRole" parameterType="com.library.bean.SysRole" useGeneratedKeys="true" keyProperty="roleId">
+    <insert id="addRole" parameterType="com.library.bean.SysRole">
+        <selectKey keyProperty="roleId" resultType="int" order="AFTER">
+            select currval(pg_get_serial_sequence('sys_role', 'role_id'))
+        </selectKey>
         insert into sys_role(role_name, role_desc) values (#{roleName}, #{roleDesc})
     </insert>
 

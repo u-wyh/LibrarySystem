@@ -5,6 +5,7 @@ package com.library.dao;
 
 import com.library.bean.SysRole;
 import com.library.bean.SysPermission;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -35,7 +36,7 @@ public interface RoleDao {
     /**
      * 检查角色是否有指定权限
      */
-    boolean hasPermission(Integer roleId, String permCode);
+    int hasPermission(@Param("roleId") Integer roleId, @Param("permCode") String permCode);
 
     /**
      * 获取所有权限
@@ -60,10 +61,10 @@ public interface RoleDao {
     /**
      * 为角色分配权限
      */
-    int addPermissionToRole(Integer roleId, Integer permId);
+    int addPermissionToRole(@Param("roleId") Integer roleId, @Param("permId") Integer permId);
 
     /**
      * 移除角色的权限
      */
-    int removePermissionFromRole(Integer roleId, Integer permId);
+    int removePermissionFromRole(@Param("roleId") Integer roleId, @Param("permId") Integer permId);
 }

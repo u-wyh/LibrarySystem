@@ -3,27 +3,36 @@
 <!-- 作用：馆员 MyBatis 映射文件 -->
 <mapper namespace="com.library.dao.LibrarianDao">
     <select id="login" resultType="com.library.bean.Librarian">
-        select l.*, r.role_name
+        select l.lib_id as libId, l.name, l.employee_no as employeeNo, l.password,
+               l.role_id as roleId, l.phone, l.email, l.status, l.create_time as createTime,
+               r.role_name as roleName
         from librarian l
         left join sys_role r on l.role_id = r.role_id
         where l.employee_no = #{employeeNo} and l.password = md5(#{password}) and l.status = 1
     </select>
 
     <select id="getLibrarianById" resultType="com.library.bean.Librarian" parameterType="long">
-        select l.*, r.role_name
+        select l.lib_id as libId, l.name, l.employee_no as employeeNo, l.password,
+               l.role_id as roleId, l.phone, l.email, l.status, l.create_time as createTime,
+               r.role_name as roleName
         from librarian l
         left join sys_role r on l.role_id = r.role_id
         where l.lib_id = #{libId}
     </select>
 
     <select id="getAllLibrarians" resultType="com.library.bean.Librarian">
-        select l.*, r.role_name
+        select l.lib_id as libId, l.name, l.employee_no as employeeNo, l.password,
+               l.role_id as roleId, l.phone, l.email, l.status, l.create_time as createTime,
+               r.role_name as roleName
         from librarian l
         left join sys_role r on l.role_id = r.role_id
         order by l.lib_id
     </select>
 
-    <insert id="addLibrarian" parameterType="com.library.bean.Librarian" useGeneratedKeys="true" keyProperty="libId">
+    <insert id="addLibrarian" parameterType="com.library.bean.Librarian">
+        <selectKey keyProperty="libId" resultType="long" order="AFTER">
+            select currval(pg_get_serial_sequence('librarian', 'lib_id'))
+        </selectKey>
         insert into librarian(name, employee_no, password, role_id, phone, email, status)
         values (#{name}, #{employeeNo}, md5(#{password}), #{roleId}, #{phone}, #{email}, #{status})
     </insert>

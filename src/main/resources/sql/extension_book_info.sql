@@ -5,10 +5,22 @@
 SET client_encoding = 'UTF8';
 
 -- 1. 添加扩展字段
-ALTER TABLE book_info ADD COLUMN IF NOT EXISTS status     VARCHAR(16) DEFAULT '在馆';
-ALTER TABLE book_info ADD COLUMN IF NOT EXISTS location   VARCHAR(64);
-ALTER TABLE book_info ADD COLUMN IF NOT EXISTS shelf_no   VARCHAR(32);
-ALTER TABLE book_info ADD COLUMN IF NOT EXISTS total_stock INTEGER DEFAULT 0;
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'book_info' AND column_name = 'status') THEN
+        ALTER TABLE book_info ADD COLUMN status VARCHAR(16) DEFAULT '在馆';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'book_info' AND column_name = 'location') THEN
+        ALTER TABLE book_info ADD COLUMN location VARCHAR(64);
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'book_info' AND column_name = 'shelf_no') THEN
+        ALTER TABLE book_info ADD COLUMN shelf_no VARCHAR(32);
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'book_info' AND column_name = 'total_stock') THEN
+        ALTER TABLE book_info ADD COLUMN total_stock INTEGER DEFAULT 0;
+    END IF;
+END
+$$;
 
 COMMENT ON COLUMN book_info.status      IS '图书状态：在馆/借出/全部借出/破损/遗失';
 COMMENT ON COLUMN book_info.location   IS '馆藏位置（如 A区-3楼-文学区）';

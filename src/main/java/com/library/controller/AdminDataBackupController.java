@@ -54,7 +54,7 @@ public class AdminDataBackupController {
     @Autowired
     private SystemLogService systemLogService;
 
-    /** 备份文件存放目录,优先 ${catalina.home}/backups,否则 ./backups */
+    /** 备份文件存放目录,优先 ${catalina.base}/backups,否则 ./backups */
     private Path backupDir;
 
     /** 文件名安全规则:library_yyyyMMdd_HHmmss.sql */
@@ -66,16 +66,14 @@ public class AdminDataBackupController {
 
     @PostConstruct
     public void init() {
-        String catalinaHome = System.getProperty("catalina.home");
-        if (catalinaHome == null || catalinaHome.isEmpty()) {
-            catalinaHome = System.getProperty("user.dir");
+        String catalinaBase = System.getProperty("catalina.base");
+        if (catalinaBase == null || catalinaBase.isEmpty()) {
+            catalinaBase = System.getProperty("catalina.home");
         }
-        backupDir = Paths.get(catalinaHome, "backups");
-        try {
-            Files.createDirectories(backupDir);
-        } catch (IOException e) {
-            System.err.println("[AdminDataBackupController] 无法创建备份目录: " + backupDir + " -> " + e.getMessage());
+        if (catalinaBase == null || catalinaBase.isEmpty()) {
+            catalinaBase = System.getProperty("user.dir");
         }
+        backupDir = initBackupDir(Paths.get(catalinaBase, "backups"), Paths.get(catalinaBase, "webapps", "backups"));
     }
 
     /**
@@ -298,20 +296,28 @@ public class AdminDataBackupController {
     private ExecResult tryDumpCommand(String cmd, DbConn conn, File outFile) {
         ExecResult r = new ExecResult();
         try {
+            String executable = resolveCommand(cmd);
             List<String> command = new ArrayList<>(Arrays.asList(
-                    cmd,
+                    executable,
                     "-h", conn.host,
                     "-p", conn.port,
                     "-U", dbUser,
-                    "-d", conn.dbName,
+                    "-W", dbPassword,
                     "-f", outFile.getAbsolutePath(),
                     "-w"
             ));
+            if ("gs_dump".equals(cmd)) {
+                command.add(conn.dbName);
+            } else {
+                command.add("-d");
+                command.add(conn.dbName);
+            }
             ProcessBuilder pb = new ProcessBuilder(command);
             // 避免命令行泄露密码,通过 PGPASSWORD 环境变量传递
             pb.environment().put("PGPASSWORD", dbPassword);
             // openGauss gs_dump 也认 PGPASSWORD
             pb.environment().put("GS_PASSWORD", dbPassword);
+            addOpenGaussEnv(pb);
             pb.redirectErrorStream(true);
             Process p = pb.start();
             String output = readStream(p.getInputStream());
@@ -330,11 +336,13 @@ public class AdminDataBackupController {
     private ExecResult tryRestoreCommand(String cmd, DbConn conn, File inFile) {
         ExecResult r = new ExecResult();
         try {
+            String executable = resolveCommand(cmd);
             List<String> command = new ArrayList<>(Arrays.asList(
-                    cmd,
+                    executable,
                     "-h", conn.host,
                     "-p", conn.port,
                     "-U", dbUser,
+                    "-W", dbPassword,
                     "-d", conn.dbName,
                     "-f", inFile.getAbsolutePath(),
                     "-w"
@@ -342,6 +350,7 @@ public class AdminDataBackupController {
             ProcessBuilder pb = new ProcessBuilder(command);
             pb.environment().put("PGPASSWORD", dbPassword);
             pb.environment().put("GS_PASSWORD", dbPassword);
+            addOpenGaussEnv(pb);
             pb.redirectErrorStream(true);
             Process p = pb.start();
             String output = readStream(p.getInputStream());
@@ -355,6 +364,63 @@ public class AdminDataBackupController {
             r.errorMsg = cmd + " 异常: " + e.getMessage();
         }
         return r;
+    }
+
+    private String resolveCommand(String cmd) {
+        String openGaussPath = "/usr/opengauss/bin/" + cmd;
+        if (new File(openGaussPath).canExecute()) {
+            return openGaussPath;
+        }
+        return cmd;
+    }
+
+    private void addOpenGaussEnv(ProcessBuilder pb) {
+        String libPath = pb.environment().get("LD_LIBRARY_PATH");
+        if (libPath == null || libPath.isEmpty()) {
+            pb.environment().put("LD_LIBRARY_PATH", "/usr/opengauss/lib");
+        } else if (!libPath.contains("/usr/opengauss/lib")) {
+            pb.environment().put("LD_LIBRARY_PATH", "/usr/opengauss/lib:" + libPath);
+        }
+    }
+
+    private Path initBackupDir(Path preferred, Path webappsDir) {
+        Path dir = tryCreateWritableDir(preferred);
+        if (dir != null) {
+            return dir;
+        }
+
+        dir = tryCreateWritableDir(webappsDir);
+        if (dir != null) {
+            return dir;
+        }
+
+        String tmp = System.getProperty("java.io.tmpdir", "/tmp");
+        dir = tryCreateWritableDir(Paths.get(tmp, "library-backups"));
+        if (dir != null) {
+            return dir;
+        }
+
+        Path local = Paths.get(System.getProperty("user.dir", "."), "backups");
+        dir = tryCreateWritableDir(local);
+        if (dir != null) {
+            return dir;
+        }
+
+        System.err.println("[AdminDataBackupController] 所有备份目录均不可写, 使用首选目录: " + preferred);
+        return preferred;
+    }
+
+    private Path tryCreateWritableDir(Path dir) {
+        try {
+            Files.createDirectories(dir);
+            if (Files.isDirectory(dir) && Files.isWritable(dir)) {
+                return dir;
+            }
+            System.err.println("[AdminDataBackupController] 备份目录不可写: " + dir);
+        } catch (IOException e) {
+            System.err.println("[AdminDataBackupController] 无法创建备份目录: " + dir + " -> " + e.getMessage());
+        }
+        return null;
     }
 
     private String readStream(InputStream in) throws IOException {

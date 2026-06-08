@@ -9,12 +9,19 @@ DB_PASSWORD="${3:-LibraryApp_2026}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SQL_FILE="${PROJECT_ROOT}/library_opengauss.sql"
+MIGRATION_DIR="${PROJECT_ROOT}/src/main/resources/sql"
+MIGRATION_FILE="${MIGRATION_DIR}/migration_v2.sql"
 GSQL_BIN="/usr/opengauss/bin/gsql"
 GAUSS_ENV="LD_LIBRARY_PATH=/usr/opengauss/lib:\$LD_LIBRARY_PATH"
 TMP_SQL="/tmp/library_opengauss.sql"
 
 if [[ ! -f "${SQL_FILE}" ]]; then
   echo "openGauss init script not found: ${SQL_FILE}" >&2
+  exit 1
+fi
+
+if [[ ! -f "${MIGRATION_FILE}" ]]; then
+  echo "openGauss migration script not found: ${MIGRATION_FILE}" >&2
   exit 1
 fi
 
@@ -52,6 +59,7 @@ if ! su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d postgres -U opengaus
 fi
 
 su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f '${TMP_SQL}'"
+su - opengauss -c "cd '${MIGRATION_DIR}' && ${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f '${MIGRATION_FILE}'"
 su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f '${GRANT_SQL}'"
 
-echo "openGauss database initialized: ${DB_NAME}"
+echo "openGauss database initialized with v2 migration: ${DB_NAME}"

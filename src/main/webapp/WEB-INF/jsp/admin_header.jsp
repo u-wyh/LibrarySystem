@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%-- 作用：管理员端公共头部模板，统一后台导航菜单与会话入口。 --%>
 <style>
     .custom-header {

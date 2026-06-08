@@ -40,10 +40,9 @@ public class AdminRoleController {
         List<SysRole> roles = roleService.getAllRoles();
         List<SysPermission> permissions = roleService.getAllPermissions();
 
-        // 给每个角色补上"已分配权限"数量
         for (SysRole role : roles) {
             List<SysPermission> granted = roleService.getPermissionsByRoleId(role.getRoleId());
-            role.setRoleDesc(role.getRoleDesc()); // 占位
+            role.setPermissionCount(granted == null ? 0 : granted.size());
         }
 
         ModelAndView mv = new ModelAndView("admin_role_mgmt");
@@ -59,7 +58,6 @@ public class AdminRoleController {
     @ResponseBody
     public Map<String, Object> addRole(@RequestParam("roleName") String roleName,
                                        @RequestParam(value = "roleDesc", required = false) String roleDesc,
-                                       @RequestParam(value = "permIds", required = false) List<String> permIds,
                                        HttpServletRequest request) {
         Map<String, Object> res = new HashMap<>();
         if (roleName == null || roleName.trim().isEmpty()) {
@@ -80,6 +78,7 @@ public class AdminRoleController {
 
         // addRole 的 mapper 已 useGeneratedKeys 回填 roleId
         Integer newRoleId = role.getRoleId();
+        List<String> permIds = permissionCodesFromRequest(request);
         if (ok && newRoleId != null && permIds != null) {
             for (String permCode : permIds) {
                 SysPermission perm = findPermByCode(permCode);
@@ -108,7 +107,6 @@ public class AdminRoleController {
     @ResponseBody
     public Map<String, Object> editRole(@RequestParam("roleId") Integer roleId,
                                         @RequestParam(value = "roleDesc", required = false) String roleDesc,
-                                        @RequestParam(value = "permIds", required = false) List<String> permIds,
                                         HttpServletRequest request) {
         Map<String, Object> res = new HashMap<>();
         if (roleId == null || roleId <= 4) {
@@ -124,6 +122,7 @@ public class AdminRoleController {
         }
         role.setRoleDesc(roleDesc == null ? "" : roleDesc.trim());
         boolean ok = roleService.updateRole(role);
+        List<String> permIds = permissionCodesFromRequest(request);
 
         if (ok && permIds != null) {
             // 先清空再重设
@@ -203,6 +202,18 @@ public class AdminRoleController {
             }
         }
         return null;
+    }
+
+    private List<String> permissionCodesFromRequest(HttpServletRequest request) {
+        if (request == null) return null;
+        String[] values = request.getParameterValues("permIds");
+        if (values == null) {
+            values = request.getParameterValues("permIds[]");
+        }
+        if (values == null || values.length == 0) {
+            return null;
+        }
+        return java.util.Arrays.asList(values);
     }
 
     private Admin currentAdmin(HttpServletRequest request) {

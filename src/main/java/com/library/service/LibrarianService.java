@@ -44,7 +44,7 @@ public class LibrarianService {
      */
     public boolean addLibrarian(Librarian librarian) {
         // 检查工号是否存在
-        if (librarianDao.existsEmployeeNo(librarian.getEmployeeNo())) {
+        if (librarianDao.existsEmployeeNo(librarian.getEmployeeNo()) > 0) {
             return false;
         }
         // 默认角色为馆员(2)
@@ -83,6 +83,6 @@ public class LibrarianService {
      * 检查工号是否存在
      */
     public boolean existsEmployeeNo(String employeeNo) {
-        return librarianDao.existsEmployeeNo(employeeNo);
+        return librarianDao.existsEmployeeNo(employeeNo) > 0;
     }
 }

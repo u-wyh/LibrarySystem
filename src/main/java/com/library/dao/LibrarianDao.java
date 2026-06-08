@@ -4,6 +4,7 @@
 package com.library.dao;
 
 import com.library.bean.Librarian;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,7 +15,7 @@ public interface LibrarianDao {
     /**
      * 根据工号和密码登录
      */
-    Librarian login(String employeeNo, String password);
+    Librarian login(@Param("employeeNo") String employeeNo, @Param("password") String password);
 
     /**
      * 根据ID获取馆员
@@ -44,10 +45,10 @@ public interface LibrarianDao {
     /**
      * 更新馆员状态
      */
-    int updateStatus(Long libId, Integer status);
+    int updateStatus(@Param("libId") Long libId, @Param("status") Integer status);
 
     /**
      * 检查工号是否存在
      */
-    boolean existsEmployeeNo(String employeeNo);
+    int existsEmployeeNo(String employeeNo);
 }

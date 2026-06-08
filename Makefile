@@ -8,6 +8,7 @@ TOMCAT_HOME ?= /var/lib/tomcat9
 TOMCAT_WEBAPPS := $(TOMCAT_HOME)/webapps
 TOMCAT_ROOT_WAR := $(TOMCAT_WEBAPPS)/ROOT.war
 TOMCAT_SERVER_XML ?= /etc/tomcat9/server.xml
+APP_BACKUP_DIR ?= $(TOMCAT_WEBAPPS)/backups
 
 DB_SERVICE := opengauss
 DB_HOST ?= 127.0.0.1
@@ -26,7 +27,7 @@ help:
 	@echo "LibrarySystem Makefile"
 	@echo
 	@echo "常用命令:"
-	@echo "  make run              一键启动: 依赖检查 + 数据库 + 构建 + 部署 + 开端口"
+	@echo "  make run              一键启动: 依赖检查 + 数据库初始化/迁移 + 构建 + 部署 + 开端口"
 	@echo "  make restart          重启 Tomcat"
 	@echo "  make stop             停止 Tomcat"
 	@echo "  make status           查看服务和端口状态"
@@ -80,7 +81,7 @@ db-start:
 	exit 1
 
 db-init:
-	@echo "==> 初始化数据库 $(DB_NAME)"
+	@echo "==> 初始化数据库 $(DB_NAME) 并执行 v2 迁移"
 	@bash scripts/init_opengauss.sh "$(DB_NAME)" "$(DB_USER)" "$(DB_PASSWORD)"
 
 build:
@@ -109,6 +110,8 @@ deploy:
 		$(SUDO) mkdir -p "$(TOMCAT_HOME)/deploy-backups"; \
 		$(SUDO) cp "$(TOMCAT_ROOT_WAR)" "$(TOMCAT_HOME)/deploy-backups/ROOT_$$(date +%Y%m%d_%H%M%S).war"; \
 	fi
+	@$(SUDO) mkdir -p "$(APP_BACKUP_DIR)"
+	@$(SUDO) chown tomcat:tomcat "$(APP_BACKUP_DIR)" || true
 	@$(SUDO) cp "$(WAR_FILE)" "$(TOMCAT_ROOT_WAR)"
 	@$(SUDO) chown tomcat:tomcat "$(TOMCAT_ROOT_WAR)" || true
 	@$(SUDO) systemctl enable --now $(TOMCAT_SERVICE)
