@@ -1,5 +1,5 @@
 <%-- 作用：馆员端逾期催还看板（实际数据版）。 --%>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
@@ -19,7 +19,7 @@
 <%@ include file="librarian_header.jsp" %>
 <div class="container" style="margin-top:40px;">
     <h2>⏰ 逾期催还看板
-        <a href="lib/overdue_export.html" class="btn btn-success btn-sm pull-right">导出 Excel</a>
+        <a href="<c:url value="/lib/overdue_export.html"/>" class="btn btn-success btn-sm pull-right">导出 Excel</a>
     </h2>
     <c:if test="${not empty succ}"><div class="alert alert-success">${succ}</div></c:if>
     <c:if test="${not empty error}"><div class="alert alert-danger">${error}</div></c:if>
@@ -36,19 +36,20 @@
                 <tr>
                     <td>${l.ser_num}</td>
                     <td>${l.readerName}</td>
-                    <td>${l.readerId}</td>
+                    <td>${empty l.readerNo ? l.readerId : l.readerNo}</td>
                     <td>${l.bookName}</td>
                     <td><fmt:formatDate value="${l.lendDate}" pattern="yyyy-MM-dd"/></td>
                     <td>
-                        <c:set var="days" value="${(now - l.lendDate.time - 30*86400000) / 86400000}" />
-                        <span class="label label-danger">${days > 0 ? days : 0} 天</span>
+                        <span class="label label-danger">${l.overdueDays} 天</span>
                     </td>
                     <td>
-                        <c:set var="d" value="${days > 0 ? days : 0}" />
-                        ${d * 0.5}
+                        ${l.overdueDays * 0.5}
                     </td>
                     <td>
-                        <a href="lib/send_reminder.html?lendSerNum=${l.ser_num}" class="btn btn-xs btn-primary"
+                        <c:url var="reminderUrl" value="/lib/send_reminder.html">
+                            <c:param name="lendSerNum" value="${l.ser_num}"/>
+                        </c:url>
+                        <a href="${reminderUrl}" class="btn btn-xs btn-primary"
                            onclick="return confirm('发送催还通知给 ${l.readerName}？');">一键催还</a>
                     </td>
                 </tr>

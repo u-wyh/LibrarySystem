@@ -1,5 +1,5 @@
 <%-- 作用：馆长端全馆资产大盘（3 个 ECharts 图表 + 顶部卡片）。 --%>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="zh-CN">

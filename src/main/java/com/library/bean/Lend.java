@@ -15,6 +15,8 @@ public class Lend implements Serializable {
     private Date back_date;
     private String book_name;
     private String reader_name;
+    private String reader_no;
+    private Integer overdue_days;
 
     /**
      * 获取读者编号。
@@ -112,5 +114,21 @@ public class Lend implements Serializable {
      */
     public void setReaderName(String readerName) {
         this.reader_name = readerName;
+    }
+
+    public String getReaderNo() {
+        return reader_no;
+    }
+
+    public void setReaderNo(String readerNo) {
+        this.reader_no = readerNo;
+    }
+
+    public Integer getOverdueDays() {
+        return overdue_days;
+    }
+
+    public void setOverdueDays(Integer overdueDays) {
+        this.overdue_days = overdueDays;
     }
 }
