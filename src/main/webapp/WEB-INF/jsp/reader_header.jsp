@@ -154,8 +154,6 @@
             <li><a href="reservation/list.html">我的预约</a></li>
             <li><a href="reader_credit.html">我的信用</a></li>
             <li><a href="reader_annual_report.html">年度报告</a></li>
-            <li><a href="reader_suggest.html">图书荐购</a></li>
-            <li><a href="reader_ecard.html">电子阅览证</a></li>
             <li><a href="reader_info.html">个人信息</a></li>
             <li><a href="reader_repasswd.html">密码修改</a></li>
         </ul>

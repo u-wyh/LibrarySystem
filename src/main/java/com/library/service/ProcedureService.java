@@ -8,7 +8,6 @@ import com.library.dao.ProcedureDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -17,17 +16,6 @@ public class ProcedureService {
 
     @Autowired
     private ProcedureDao procedureDao;
-
-    /**
-     * 触发批量逾期审查。
-     *
-     * @param startDate 开始日期（可选）
-     * @param endDate   结束日期（可选）
-     * @return 处理结果列表
-     */
-    public List<Map<String, Object>> runOverdueFinesCheck(Date startDate, Date endDate) {
-        return procedureDao.calculateOverdueFines(startDate, endDate);
-    }
 
     /**
      * 触发过期预约清理。

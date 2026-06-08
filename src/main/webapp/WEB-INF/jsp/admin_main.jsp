@@ -85,43 +85,6 @@ padding-top: 80px;">
         </p>
     </div>
 </div>
-
-<!-- 逾期审查结果展示 -->
-<c:if test="${!empty overdueResults}">
-    <div class="container" style="margin-top: 480px; margin-bottom: 40px;">
-        <div class="panel panel-warning">
-            <div class="panel-heading">
-                <h3 class="panel-title">逾期审查处理结果</h3>
-            </div>
-            <div class="panel-body">
-                <table class="table table-bordered table-hover">
-                    <thead>
-                    <tr>
-                        <th>读者编号</th>
-                        <th>读者姓名</th>
-                        <th>图书名称</th>
-                        <th>逾期天数</th>
-                        <th>滞纳金(元)</th>
-                        <th>扣除信用分</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <c:forEach items="${overdueResults}" var="row">
-                        <tr>
-                            <td>${row.reader_id_out}</td>
-                            <td>${row.reader_name_out}</td>
-                            <td>${row.book_name_out}</td>
-                            <td><span class="label label-danger">${row.overdue_days_out}</span></td>
-                            <td>${row.fine_amount_out}</td>
-                            <td>${row.credit_deduct_out}</td>
-                        </tr>
-                    </c:forEach>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</c:if>
 <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">

@@ -146,7 +146,6 @@ FROM (
     SELECT 'report:view_all', '查看全部报告' UNION ALL
     SELECT 'report:view_self', '查看个人报告' UNION ALL
     -- 荐购相关权限
-    SELECT 'purchase:suggest', '提交荐购' UNION ALL
     SELECT 'purchase:approve', '审核荐购' UNION ALL
     -- 消息相关权限
     SELECT 'message:view', '查看消息' UNION ALL
@@ -199,7 +198,6 @@ WHERE perm_code IN (
     'reader:view_self', 'reader:edit_self',
     'lend:create', 'lend:return', 'lend:view_self',
     'reserve:create', 'reserve:view_self',
-    'purchase:suggest',
     'report:view_self',
     'message:view',
     'credit:view_self', 'fine:view_self'
@@ -217,7 +215,6 @@ WHERE perm_code IN (
     'reader:view_self', 'reader:edit_self',
     'lend:create', 'lend:return', 'lend:view_self',
     'reserve:create', 'reserve:view_self',
-    'purchase:suggest',
     'report:view_self',
     'message:view',
     'credit:view_self', 'fine:view_self'

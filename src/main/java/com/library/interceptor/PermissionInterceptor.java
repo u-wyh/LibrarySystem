@@ -118,11 +118,6 @@ public class PermissionInterceptor implements HandlerInterceptor {
         ));
 
         // 荐购
-        URL_PERMISSION_MAP.put("purchase:suggest", Arrays.asList(
-            "/suggest/add.html",
-            "/reader_suggest.html"
-        ));
-
         URL_PERMISSION_MAP.put("purchase:approve", Arrays.asList(
             "/lib_suggestions.html"
         ));

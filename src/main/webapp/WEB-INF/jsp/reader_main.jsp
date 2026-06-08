@@ -70,7 +70,6 @@
         <a href="reader_credit.html">我的信用</a>
         <a href="reader_overdue_detail.html">超期明细</a>
         <a href="reader_annual_report.html">年度报告</a>
-        <a href="reader_ecard.html">电子阅览证</a>
     </div>
 </div>
 

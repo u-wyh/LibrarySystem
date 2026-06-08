@@ -1,6 +1,6 @@
 /**
  * 作用：存储过程 DAO，封装对数据库存储过程的调用，
- *      用于批量逾期审查、预约取书确认和过期预约清理。
+ *      用于过期预约清理和预约取书确认。
  */
 package com.library.dao;
 
@@ -8,7 +8,6 @@ import org.mybatis.spring.SqlSessionTemplate;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -19,20 +18,6 @@ public class ProcedureDao {
 
     @Resource
     private SqlSessionTemplate sqlSessionTemplate;
-
-    /**
-     * 调用 sp_calculate_overdue_fines 批量审查逾期图书。
-     *
-     * @param startDate 开始日期（可为null）
-     * @param endDate   结束日期（可为null）
-     * @return 逾期处理结果列表，每项包含 reader_id, reader_name, book_name, overdue_days, fine_amount, credit_deduct
-     */
-    public List<Map<String, Object>> calculateOverdueFines(Date startDate, Date endDate) {
-        Map<String, Object> params = new java.util.HashMap<>();
-        params.put("startDate", startDate);
-        params.put("endDate", endDate);
-        return sqlSessionTemplate.selectList(NAMESPACE + "calculateOverdueFines", params);
-    }
 
     /**
      * 调用 sp_process_expired_reservations 清理超时未取预约。
