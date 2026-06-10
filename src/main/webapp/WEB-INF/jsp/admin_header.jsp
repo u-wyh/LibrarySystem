@@ -103,7 +103,6 @@
             <li><a href="admin_books.html">图书管理</a></li>
             <li><a href="allreaders.html">读者管理</a></li>
             <li><a href="lendlist.html">借还管理</a></li>
-            <li><a href="register_qualification.html">注册白名单</a></li>
             <!-- 系统管理菜单 - 仅系统管理员可见 -->
             <c:if test="${roleName == 'SYSTEM_ADMIN'}">
                 <li class="dropdown" style="display: inline-block; margin: 0 6px;">
