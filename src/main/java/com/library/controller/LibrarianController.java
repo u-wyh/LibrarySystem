@@ -27,6 +27,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/lib")
@@ -96,10 +97,11 @@ public class LibrarianController {
 
     @RequestMapping("/pickup_confirm.html")
     public String pickupConfirm(@RequestParam("resvId") Long resvId, RedirectAttributes ra) {
-        if (reservationService.confirmPickup(resvId)) {
+        Map<String, Object> result = reservationService.confirmPickup(resvId);
+        if (result != null && Boolean.TRUE.equals(result.get("success"))) {
             ra.addFlashAttribute("succ", "取书确认成功");
         } else {
-            ra.addFlashAttribute("error", "该预约不可确认（可能已过期或被取消）");
+            ra.addFlashAttribute("error", result != null ? result.get("message") : "该预约不可确认（可能已过期或被取消）");
         }
         return "redirect:/lib/reservations.html";
     }

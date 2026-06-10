@@ -42,36 +42,10 @@
     </div>
 
     <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-12">
             <div class="card">
                 <h4>📈 月度借阅趋势</h4>
                 <div id="monthly" class="chart-box"></div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card">
-                <h4>📚 为你推荐</h4>
-                <ul style="list-style:none;padding-left:0;">
-                <c:set var="recJson" value="${report.recommendBooksJson}" />
-                <script>
-                    var raw = '${recJson}'.replace(/&quot;/g,'"').replace(/&amp;/g,'&');
-                    var recs = [];
-                    try { recs = JSON.parse(raw); } catch(e) {}
-                </script>
-                <c:choose>
-                    <c:when test="${not empty recJson}">
-                        <c:forEach var="b" items='${recs}'>
-                            <li style="padding:8px 0;border-bottom:1px solid #eee;">
-                                <strong>${b.name}</strong> <span style="color:#999;">· ${b.author}</span>
-                                <span class="label label-info" style="margin-left:8px;">${b.class_name}</span>
-                            </li>
-                        </c:forEach>
-                    </c:when>
-                    <c:otherwise>
-                        <li style="color:#999;">继续借阅更多图书，将获得个性化推荐</li>
-                    </c:otherwise>
-                </c:choose>
-                </ul>
             </div>
         </div>
     </div>

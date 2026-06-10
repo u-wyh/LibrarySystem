@@ -45,7 +45,7 @@ BEGIN
         FROM book_reservation br
                  JOIN reader_info ri ON br.reader_id = ri.reader_id
         WHERE br.status = '已锁定'
-          AND br.expire_date < NOW()
+          AND br.lock_expire < NOW()
     LOOP
         -- 获取图书名称
         SELECT name INTO v_book_name FROM book_info WHERE book_id = r.book_id;
@@ -75,7 +75,7 @@ BEGIN
             -- 锁定下一位
             UPDATE book_reservation
             SET status = '已锁定',
-                expire_date = current_timestamp + INTERVAL '48 hours'
+                lock_expire = current_timestamp + INTERVAL '48 hours'
             WHERE resv_id = v_next_resv_id;
 
             -- 通知下一位

@@ -8,6 +8,7 @@ import com.library.bean.BookReservation;
 import com.library.dao.BookDao;
 import com.library.dao.ReservationDao;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,8 @@ public class ReservationService {
     private BookDao bookDao;
     @Autowired
     private CreditService creditService;
+    @Autowired
+    private MessageService messageService;
 
     /**
      * 读者发起预约。
@@ -57,16 +60,39 @@ public class ReservationService {
             }
         }
 
+        // 检查预约数量上限
+        long activeCount = reservationDao.listByReader(readerId).stream()
+            .filter(r -> "排队中".equals(r.getStatus()) || "已锁定".equals(r.getStatus()))
+            .count();
+        int limit = creditService.getBorrowLimit(readerId);
+        if (activeCount >= limit) {
+            res.put("msg", "预约数量已达上限（" + limit + "本）");
+            return res;
+        }
+
         BookReservation reservation = new BookReservation();
         reservation.setBookId(bookId);
         reservation.setReaderId(readerId);
         reservation.setStatus("排队中");
         reservation.setQueueNo(reservationDao.nextQueueNo(bookId));
-        reservationDao.addReservation(reservation);
+
+        try {
+            reservationDao.addReservation(reservation);
+        } catch (DataIntegrityViolationException e) {
+            // 处理并发重复预约的情况
+            res.put("msg", "您已预约过此书（并发冲突）");
+            return res;
+        }
 
         res.put("ok", true);
         res.put("msg", "预约成功，排队序号：" + reservation.getQueueNo());
         res.put("queueNo", reservation.getQueueNo());
+
+        // 发送预约成功通知
+        messageService.send(readerId, "预约成功",
+            "您已成功预约《" + book.getName() + "》，排队序号：" + reservation.getQueueNo()
+            + "。待有可借阅副本时将通知您到馆取书。", "SYSTEM_NOTICE");
+
         return res;
     }
 
@@ -82,19 +108,17 @@ public class ReservationService {
     }
 
     /**
-     * 馆员确认取书：将"已锁定"的预约置为已完成。
+     * 馆员确认取书：调用存储过程处理预约完成和借阅记录创建。
      */
-    public boolean confirmPickup(long resvId) {
+    public Map<String, Object> confirmPickup(long resvId) {
         BookReservation r = reservationDao.getById(resvId);
         if (r == null || !"已锁定".equals(r.getStatus())) {
-            return false;
+            Map<String, Object> err = new HashMap<>();
+            err.put("success", false);
+            err.put("message", "预约记录不存在或状态不是已锁定");
+            return err;
         }
-        Map<String, Object> p = new HashMap<>();
-        p.put("resvId", resvId);
-        p.put("status", "已完成");
-        p.put("finishDate", new Date());
-        p.put("lockExpire", null);
-        return reservationDao.updateStatus(p) > 0;
+        return reservationDao.callConfirmPickup(resvId);
     }
 
     /**
@@ -107,7 +131,10 @@ public class ReservationService {
     /**
      * 图书归还时，将该书的第一条"排队中"记录变更为"已锁定"，并设置 48h 到期。
      * 由借还流程或馆员操作触发。
+     *
+     * @deprecated 此方法已由数据库触发器接管，不再需要调用
      */
+    @Deprecated
     @Transactional
     public BookReservation lockFirstWhenReturn(long bookId) {
         BookReservation first = reservationDao.firstInQueue(bookId);

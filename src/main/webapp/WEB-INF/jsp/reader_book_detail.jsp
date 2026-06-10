@@ -91,9 +91,47 @@ padding-top: 80px;">
                 </tbody>
             </table>
         </div>
+        <div class="panel-footer">
+            <c:choose>
+                <c:when test="${detail.number > 0}">
+                    <a href="lendbook.html?bookId=${detail.bookId}" class="btn btn-success btn-block">借阅此书</a>
+                </c:when>
+                <c:otherwise>
+                    <button type="button" id="btnReserve" class="btn btn-warning btn-block" data-book-id="${detail.bookId}"
+                            data-book-name="${detail.name}">预约此书</button>
+                </c:otherwise>
+            </c:choose>
+        </div>
     </div>
 
-</div>
+    <script>
+        $(document).ready(function() {
+            // 预约按钮点击事件
+            $('#btnReserve').click(function() {
+                var bookId = $(this).data('book-id');
+                var bookName = $(this).data('book-name');
+
+                $.ajax({
+                    url: '${pageContext.request.contextPath}/reservation/add.html',
+                    type: 'POST',
+                    data: { bookId: bookId },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.ok) {
+                            alert('预约成功！排队序号：' + response.queueNo);
+                            // 预约成功后刷新页面以更新状态
+                            location.reload();
+                        } else {
+                            alert('预约失败：' + response.msg);
+                        }
+                    },
+                    error: function() {
+                        alert('预约请求失败，请稍后重试');
+                    }
+                });
+            });
+        });
+    </script>
 
 </body>
 </html>

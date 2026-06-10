@@ -197,30 +197,30 @@
 <nav class="custom-header" role="navigation">
     <div class="header-left">
         <img src="${pageContext.request.contextPath}/static/img/logo.png" alt="Logo" class="header-logo" onclick="return false;">
-        <a href="reader_main.html" class="header-title">上海大学图书管理系统</a>
+        <a href="${pageContext.request.contextPath}/reader_main.html" class="header-title">上海大学图书管理系统</a>
     </div>
     <div class="header-center">
         <div class="menu-scroll-container" id="menuScrollContainer">
             <ul class="header-menu" id="headerMenu">
-                <li><a href="reader_books.html">图书查询</a></li>
-                <li><a href="mylend.html">我的借还</a></li>
-                <li><a href="reservation/list.html">我的预约</a></li>
-                <li><a href="reader_credit.html">我的信用</a></li>
-                <li><a href="reader_annual_report.html">年度报告</a></li>
-                <li><a href="reader_info.html">个人信息</a></li>
-                <li><a href="reader_repasswd.html">密码修改</a></li>
+                <li><a href="${pageContext.request.contextPath}/reader_books.html">图书查询</a></li>
+                <li><a href="${pageContext.request.contextPath}/mylend.html">我的借还</a></li>
+                <li><a href="${pageContext.request.contextPath}/reservation/list.html">我的预约</a></li>
+                <li><a href="${pageContext.request.contextPath}/reader_credit.html">我的信用</a></li>
+                <li><a href="${pageContext.request.contextPath}/reader_annual_report.html">年度报告</a></li>
+                <li><a href="${pageContext.request.contextPath}/reader_info.html">个人信息</a></li>
+                <li><a href="${pageContext.request.contextPath}/reader_repasswd.html">密码修改</a></li>
             </ul>
         </div>
     </div>
     <div class="header-right">
-        <a href="reader_messages.html" class="header-user" style="position:relative;">
+        <a href="${pageContext.request.contextPath}/reader_messages.html" class="header-user" style="position:relative;">
             <span class="glyphicon glyphicon-envelope"></span> 消息
             <span id="unreadBadge" style="display:none; position:absolute; top:-2px; right:-6px;
                 background:#e74c3c; color:#fff; border-radius:9px; font-size:11px;
                 padding:1px 6px; min-width:18px; text-align:center;">0</span>
         </a>
         <span class="header-user">${readercard.name}</span>
-        <a href="login.html" class="header-btn">退出</a>
+        <a href="${pageContext.request.contextPath}/login.html" class="header-btn">退出</a>
     </div>
 </nav>
 <script>
@@ -233,14 +233,15 @@
 
         $('.header-menu a').each(function () {
             var href = $(this).attr('href');
-            if (currentFile === href || currentFile.indexOf(href) !== -1) {
+            var hrefFile = href.substring(href.lastIndexOf('/') + 1);
+            if (currentFile === hrefFile || currentPath.indexOf(href) !== -1) {
                 $(this).addClass('active');
                 $activeItem = $(this).parent();
             }
         });
 
         // 异步加载未读消息数量
-        $.getJSON('api/unread_count.html', function (res) {
+        $.getJSON('${pageContext.request.contextPath}/api/unread_count.html', function (res) {
             if (res && res.loggedIn && res.count > 0) {
                 $('#unreadBadge').text(res.count).show();
             }

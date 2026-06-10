@@ -82,7 +82,7 @@ BEGIN
             -- 锁定预约（48 小时内有效）
             UPDATE book_reservation
             SET status = '已锁定',
-                expire_date = current_timestamp + INTERVAL '48 hours'
+                lock_expire = current_timestamp + INTERVAL '48 hours'
             WHERE resv_id = r_resv.resv_id;
 
             -- 获取图书名称用于通知

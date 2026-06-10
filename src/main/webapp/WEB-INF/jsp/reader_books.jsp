@@ -162,6 +162,7 @@
         .btn-lend { background: #23b26b; }
         .btn-return { background: #e85b5b; }
         .btn-disabled { background: #b8c2d1; cursor: not-allowed; }
+        .btn-reserve { background: #f0ad4e; }
 
         .ops {
             display: flex;
@@ -290,7 +291,7 @@
                                             <a href="lendbook.html?bookId=<c:out value='${book.bookId}'/>" class="btn-mini btn-lend">借阅</a>
                                         </c:if>
                                         <c:if test="${book.number == 0}">
-                                            <span class="btn-mini btn-disabled">已空</span>
+                                            <button type="button" class="btn-mini btn-reserve" data-book-id="${book.bookId}" data-book-name="${book.name}">预约</button>
                                         </c:if>
                                     </c:if>
                                 </div>
@@ -306,6 +307,35 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function() {
+        // 预约按钮点击事件
+        $('.btn-reserve').click(function() {
+            var bookId = $(this).data('book-id');
+            var bookName = $(this).data('book-name');
+
+            $.ajax({
+                url: '${pageContext.request.contextPath}/reservation/add.html',
+                type: 'POST',
+                data: { bookId: bookId },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.ok) {
+                        alert('预约成功！排队序号：' + response.queueNo);
+                        // 预约成功后刷新页面以更新状态
+                        location.reload();
+                    } else {
+                        alert('预约失败：' + response.msg);
+                    }
+                },
+                error: function() {
+                    alert('预约请求失败，请稍后重试');
+                }
+            });
+        });
+    });
+</script>
 
 </body>
 </html>

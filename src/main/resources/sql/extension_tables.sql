@@ -25,16 +25,23 @@ CREATE TABLE book_reservation (
     resv_date    TIMESTAMP DEFAULT current_timestamp,
     status       VARCHAR(16) DEFAULT '排队中'
                  CHECK (status IN ('排队中', '已锁定', '已完成', '已取消', '已过期')),
-    queue_seq    INTEGER,
-    expire_date  TIMESTAMP,
+    queue_no     INTEGER,
+    lock_expire  TIMESTAMP,
     CONSTRAINT fk_resv_book FOREIGN KEY (book_id) REFERENCES book_info(book_id) ON DELETE CASCADE,
     CONSTRAINT fk_resv_reader FOREIGN KEY (reader_id) REFERENCES reader_info(reader_id) ON DELETE CASCADE
 );
 
 COMMENT ON TABLE book_reservation IS '图书预约排队表';
 COMMENT ON COLUMN book_reservation.status IS '排队中/已锁定/已完成/已取消/已过期';
-COMMENT ON COLUMN book_reservation.queue_seq IS '排队序号';
-COMMENT ON COLUMN book_reservation.expire_date IS '锁定过期时间（锁定后48小时内有效）';
+COMMENT ON COLUMN book_reservation.queue_no IS '排队序号';
+COMMENT ON COLUMN book_reservation.lock_expire IS '锁定过期时间（锁定后48小时内有效）';
+
+-- =========================================
+-- 8. 预约唯一约束：防止同一读者对同一本书重复预约
+-- =========================================
+CREATE UNIQUE INDEX uq_resv_active_reader_book
+  ON book_reservation(book_id, reader_id)
+  WHERE status IN ('排队中', '已锁定');
 
 -- =========================================
 -- 2. 信用分表 reader_credit

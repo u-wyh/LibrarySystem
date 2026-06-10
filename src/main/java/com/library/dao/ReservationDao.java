@@ -63,4 +63,8 @@ public class ReservationDao {
     public Map<String, Object> reservationStats() {
         return sqlSessionTemplate.selectOne(NAMESPACE + "reservationStats");
     }
+
+    public Map<String, Object> callConfirmPickup(long resvId) {
+        return sqlSessionTemplate.selectOne(NAMESPACE + "callConfirmPickup", resvId);
+    }
 }

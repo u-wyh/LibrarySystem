@@ -89,11 +89,15 @@
 
     <select id="reservationStats" resultType="map">
         select
-            count(*) filter (where status='排队中') as queue,
-            count(*) filter (where status='已锁定') as locked,
-            count(*) filter (where status='已完成') as done,
-            count(*) filter (where status='已取消') as cancelled,
-            count(*) filter (where status='已过期') as expired
+            sum(case when status='排队中' then 1 else 0 end) as queue,
+            sum(case when status='已锁定' then 1 else 0 end) as locked,
+            sum(case when status='已完成' then 1 else 0 end) as done,
+            sum(case when status='已取消' then 1 else 0 end) as cancelled,
+            sum(case when status='已过期' then 1 else 0 end) as expired
         from book_reservation
+    </select>
+
+    <select id="callConfirmPickup" parameterType="long" resultType="map">
+        select * from sp_confirm_pickup(#{resvId})
     </select>
 </mapper>

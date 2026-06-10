@@ -99,7 +99,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
         ));
 
         URL_PERMISSION_MAP.put("reserve:view_self", Arrays.asList(
-            "/reader_reservation.html"
+            "/reservation/list.html"
         ));
 
         URL_PERMISSION_MAP.put("reserve:manage", Arrays.asList(
