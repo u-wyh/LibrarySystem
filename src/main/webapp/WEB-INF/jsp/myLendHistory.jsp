@@ -26,7 +26,7 @@
         <div class="panel-heading"><strong>筛选条件</strong></div>
         <div class="panel-body">
             <form class="filter-row" method="get" action="myLendHistory.html">
-                <input class="form-control" name="keyword" placeholder="图书名/作者" value="${keyword}">
+                <input class="form-control" name="keyword" placeholder="书名/作者/ISBN/出版社/流水号" value="${keyword}">
                 <input class="form-control" type="date" name="startDate" value="${startDate}">
                 <input class="form-control" type="date" name="endDate" value="${endDate}">
                 <select class="form-control" name="status">
@@ -57,7 +57,7 @@
                     <td>
                         <c:choose>
                             <c:when test="${l.backDate != null}"><span class="label label-success">已归还</span></c:when>
-                            <c:when test="${l.lendDate != null && (l.lendDate.time + 30*86400000) < now}">
+                            <c:when test="${l.lendDate != null && (l.lendDate.time + 30*86400000) < nowMillis}">
                                 <span class="label label-danger">逾期未还</span>
                             </c:when>
                             <c:otherwise><span class="label label-warning">借出中</span></c:otherwise>

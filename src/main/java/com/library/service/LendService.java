@@ -23,6 +23,10 @@ public class LendService {
         return lendDao.returnBookOne(bookId, readerId) > 0;
     }
 
+    public boolean returnBookBySerNum(long serNum, long readerId) {
+        return lendDao.returnBookBySerNum(serNum, readerId) > 0;
+    }
+
     /**
      * 根据图书编号和读者编号办理借书。
      * 注：库存扣减由数据库触发器 trg_lend_insert 自动处理。
@@ -63,7 +67,7 @@ public class LendService {
         java.util.Map<String, Object> p = new java.util.HashMap<>();
         p.put("keyword", keyword);
         p.put("startDate", parseDate(startDate));
-        p.put("endDate", endDate == null ? null : endDate + " 23:59:59");
+        p.put("endDate", parseEndDate(endDate));
         p.put("status", status == null || status.trim().isEmpty() ? null : status.trim());
         return lendDao.searchMyLendList(readerId, p);
     }
@@ -80,6 +84,15 @@ public class LendService {
         if (s == null || s.trim().isEmpty()) return null;
         try {
             return new java.text.SimpleDateFormat("yyyy-MM-dd").parse(s.trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private java.util.Date parseEndDate(String s) {
+        if (s == null || s.trim().isEmpty()) return null;
+        try {
+            return new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(s.trim() + " 23:59:59");
         } catch (Exception e) {
             return null;
         }

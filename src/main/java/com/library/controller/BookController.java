@@ -238,14 +238,19 @@ public class BookController {
     private void appendMyLendList(ModelAndView modelAndView, HttpServletRequest request) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
         ArrayList<Long> myLendList = new ArrayList<>();
+        java.util.Map<Long, Long> myActiveLends = new java.util.HashMap<>();
         if (readerCard != null) {
             ArrayList<Lend> myAllLendList = lendService.myLendList(readerCard.getReaderId());
             for (Lend lend : myAllLendList) {
                 if (lend.getBackDate() == null) {
                     myLendList.add(lend.getBookId());
+                    if (!myActiveLends.containsKey(lend.getBookId())) {
+                        myActiveLends.put(lend.getBookId(), lend.getSer_num());
+                    }
                 }
             }
         }
         modelAndView.addObject("myLendList", myLendList);
+        modelAndView.addObject("myActiveLends", myActiveLends);
     }
 }

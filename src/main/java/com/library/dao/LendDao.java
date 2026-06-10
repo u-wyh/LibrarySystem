@@ -31,6 +31,13 @@ public class LendDao {
         return sqlSessionTemplate.update(NAMESPACE + "returnBookOne", map);
     }
 
+    public int returnBookBySerNum(final long ser_num, long reader_id) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("ser_num", ser_num);
+        map.put("reader_id", reader_id);
+        return sqlSessionTemplate.update(NAMESPACE + "returnBookBySerNum", map);
+    }
+
     /**
      * 插入一条新的借阅记录。
      */

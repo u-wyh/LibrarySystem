@@ -67,37 +67,36 @@ COMMENT ON TRIGGER trg_lend_update_back ON lend_list IS '还书触发器：更�
 CREATE OR REPLACE FUNCTION trg_reservation_status_func() RETURNS TRIGGER AS
 $$
 DECLARE
-    v_resv_id    BIGINT;
-    v_reader_id  BIGINT;
+    r_resv       RECORD;
     v_book_name  VARCHAR(100);
 BEGIN
     IF OLD.back_date IS NULL AND NEW.back_date IS NOT NULL THEN
-        -- 查询该图书第一条排队中的预约
-        SELECT resv_id, reader_id INTO v_resv_id, v_reader_id
-        FROM book_reservation
-        WHERE book_id = NEW.book_id AND status = '排队中'
-        ORDER BY resv_date ASC
-        LIMIT 1;
-
-        IF FOUND THEN
+        -- openGauss 的 SELECT INTO 查不到行会报错，用 FOR 循环兼容无预约的还书场景。
+        FOR r_resv IN
+            SELECT resv_id, reader_id
+            FROM book_reservation
+            WHERE book_id = NEW.book_id AND status = '排队中'
+            ORDER BY resv_date ASC
+            LIMIT 1
+        LOOP
             -- 锁定预约（48 小时内有效）
             UPDATE book_reservation
             SET status = '已锁定',
                 expire_date = current_timestamp + INTERVAL '48 hours'
-            WHERE resv_id = v_resv_id;
+            WHERE resv_id = r_resv.resv_id;
 
             -- 获取图书名称用于通知
-            SELECT name INTO v_book_name FROM book_info WHERE book_id = NEW.book_id;
+            SELECT MAX(name) INTO v_book_name FROM book_info WHERE book_id = NEW.book_id;
 
             -- 写入到馆通知
             INSERT INTO message_box (reader_id, title, content, msg_type)
             VALUES (
-                v_reader_id,
+                r_resv.reader_id,
                 '预约图书已到馆',
                 '您预约的图书《' || COALESCE(v_book_name, '') || '》已归还到馆，请在 48 小时内到馆办理借阅手续。逾期未取预约将自动取消。',
                 'PICKUP_NOTICE'
             );
-        END IF;
+        END LOOP;
     END IF;
     RETURN NEW;
 END;

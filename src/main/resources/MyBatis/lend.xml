@@ -6,6 +6,12 @@
         update lend_list set back_date = current_timestamp where book_id = #{book_id}
         and reader_id = #{reader_id} and back_date is null
     </update>
+    <update id="returnBookBySerNum">
+        update lend_list set back_date = current_timestamp
+        where ser_num = #{ser_num}
+          and reader_id = #{reader_id}
+          and back_date is null
+    </update>
     <insert id="lendBookOne">
         insert into lend_list (book_id, reader_id, lend_date, back_date)
         values (#{book_id}, #{reader_id}, current_timestamp, null)
@@ -15,6 +21,7 @@
         from lend_list l
                  left join book_info b on l.book_id = b.book_id
                  left join reader_info r on l.reader_id = r.reader_id
+        order by l.lend_date desc, l.ser_num desc
     </select>
     <select id="myLendList" resultType="com.library.bean.Lend" parameterType="long">
         select l.*, b.name as book_name, r.name as reader_name
@@ -22,6 +29,7 @@
                  left join book_info b on l.book_id = b.book_id
                  left join reader_info r on l.reader_id = r.reader_id
         where l.reader_id = #{reader_id}
+        order by l.lend_date desc, l.ser_num desc
     </select>
     <delete id="deleteLend" parameterType="long">
         delete from lend_list where ser_num = #{ser_num}
@@ -36,7 +44,12 @@
         <where>
             l.reader_id = #{readerId}
             <if test="keyword != null">
-                and (b.name like #{keyword} or b.author like #{keyword})
+                and (b.name like #{keyword}
+                    or b.author like #{keyword}
+                    or b.isbn like #{keyword}
+                    or b.publish like #{keyword}
+                    or cast(l.book_id as varchar) like #{keyword}
+                    or cast(l.ser_num as varchar) like #{keyword})
             </if>
             <if test="startDate != null">
                 and l.lend_date &gt;= #{startDate}
@@ -54,7 +67,7 @@
                 and l.back_date is null and (l.lend_date + interval '30 day') &lt; current_timestamp
             </if>
         </where>
-        order by l.lend_date desc
+        order by l.lend_date desc, l.ser_num desc
     </select>
 
     <!-- 读者当前逾期列表（用于超期明细） -->

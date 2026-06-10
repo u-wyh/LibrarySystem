@@ -70,6 +70,9 @@ public class LendController {
      */
     public ModelAndView myLend(HttpServletRequest request) {
         ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
+        if (readerCard == null) {
+            return new ModelAndView("redirect:/login.html");
+        }
         ModelAndView modelAndView = new ModelAndView("reader_lend_list");
         modelAndView.addObject("list", lendService.myLendList(readerCard.getReaderId()));
         return modelAndView;
@@ -94,12 +97,17 @@ public class LendController {
      * 处理读者借书请求并生成借阅记录。
      */
     public String bookLend(HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
+        if (readerCard == null) {
+            redirectAttributes.addFlashAttribute("error", "请先登录！");
+            return "redirect:/login.html";
+        }
         long bookId = Long.parseLong(request.getParameter("bookId"));
-        long readerId = ((ReaderCard) request.getSession().getAttribute("readercard")).getReaderId();
+        long readerId = readerCard.getReaderId();
         if (lendService.lendBook(bookId, readerId)) {
             redirectAttributes.addFlashAttribute("succ", "图书借阅成功！");
         } else {
-            redirectAttributes.addFlashAttribute("succ", "图书借阅成功！");
+            redirectAttributes.addFlashAttribute("error", "图书借阅失败！");
         }
         return "redirect:/reader_books.html";
     }
@@ -109,9 +117,21 @@ public class LendController {
      * 处理读者还书请求并更新归还状态。
      */
     public String bookReturn(HttpServletRequest request, RedirectAttributes redirectAttributes) {
-        long bookId = Long.parseLong(request.getParameter("bookId"));
-        long readerId = ((ReaderCard) request.getSession().getAttribute("readercard")).getReaderId();
-        if (lendService.returnBook(bookId, readerId)) {
+        ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
+        if (readerCard == null) {
+            redirectAttributes.addFlashAttribute("error", "请先登录！");
+            return "redirect:/login.html";
+        }
+        long readerId = readerCard.getReaderId();
+        String serNumParam = request.getParameter("serNum");
+        String bookIdParam = request.getParameter("bookId");
+        boolean ok = false;
+        if (serNumParam != null && !serNumParam.trim().isEmpty()) {
+            ok = lendService.returnBookBySerNum(Long.parseLong(serNumParam), readerId);
+        } else if (bookIdParam != null && !bookIdParam.trim().isEmpty()) {
+            ok = lendService.returnBook(Long.parseLong(bookIdParam), readerId);
+        }
+        if (ok) {
             redirectAttributes.addFlashAttribute("succ", "图书归还成功！");
         } else {
             redirectAttributes.addFlashAttribute("error", "图书归还失败！");

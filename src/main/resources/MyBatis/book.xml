@@ -20,10 +20,12 @@
         select b.*, c.class_name as className
         from book_info b
                  left join class_info c on b.class_id = c.class_id
+        order by b.book_id asc
     </select>
     <select id="queryBook" resultType="com.library.bean.Book" parameterType="String">
         select * from book_info where name like #{search}
         or author like #{search} or introduction like #{search}
+        order by book_id asc
     </select>
     <select id="matchBook" resultType="int" parameterType="String">
         select count(*) from book_info where name like #{search}
@@ -44,6 +46,7 @@
                 and b.name like #{name}
             </if>
         </where>
+        order by b.book_id asc
     </select>
     <select id="matchBooksByConditions" resultType="int" parameterType="map">
         select count(*)

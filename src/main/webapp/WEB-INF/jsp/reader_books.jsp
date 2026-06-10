@@ -283,7 +283,7 @@
                             <td>
                                 <div class="ops">
                                     <c:if test="${flag}">
-                                        <a href="returnbook.html?bookId=<c:out value='${book.bookId}'/>" class="btn-mini btn-return">归还</a>
+                                        <a href="returnbook.html?serNum=<c:out value='${myActiveLends[book.bookId]}'/>" class="btn-mini btn-return">归还</a>
                                     </c:if>
                                     <c:if test="${not flag}">
                                         <c:if test="${book.number > 0}">

@@ -55,6 +55,7 @@ public class QueryController {
         mv.addObject("startDate", startDate == null ? "" : startDate);
         mv.addObject("endDate", endDate == null ? "" : endDate);
         mv.addObject("status", status == null ? "all" : status);
+        mv.addObject("nowMillis", System.currentTimeMillis());
         return mv;
     }
 
