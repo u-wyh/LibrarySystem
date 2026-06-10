@@ -126,18 +126,6 @@
                         </table>
                     </div>
                 </div>
-
-                <div class="panel panel-info">
-                    <div class="panel-heading">
-                        <h3 class="panel-title">权限说明</h3>
-                    </div>
-                    <div class="panel-body">
-                        <p class="text-muted">系统预设角色（ID 1-4）不允许编辑/删除。新增角色时可以从下列权限码中勾选分配。</p>
-                        <c:forEach items="${permissions}" var="p" varStatus="st">
-                            <code>${p.permCode}</code>${st.last ? '' : ' · '}
-                        </c:forEach>
-                    </div>
-                </div>
             </div>
         </div>
     </div>

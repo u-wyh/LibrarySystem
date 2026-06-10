@@ -161,7 +161,10 @@ public class AdminDataBackupController {
 
         ExecResult r = tryRestoreCommand("gsql", conn, file);
         if (!r.success) {
-            r = tryRestoreCommand("psql", conn, file);
+            ExecResult fallback = tryRestoreCommand("psql", conn, file);
+            if (fallback.success || r.errorMsg == null || r.errorMsg.trim().isEmpty()) {
+                r = fallback;
+            }
         }
 
         Admin admin = currentAdmin(request);
@@ -303,6 +306,7 @@ public class AdminDataBackupController {
                     "-p", conn.port,
                     "-U", dbUser,
                     "-W", dbPassword,
+                    "-c",
                     "-f", outFile.getAbsolutePath(),
                     "-w"
             ));
@@ -344,9 +348,11 @@ public class AdminDataBackupController {
                     "-U", dbUser,
                     "-W", dbPassword,
                     "-d", conn.dbName,
-                    "-f", inFile.getAbsolutePath(),
-                    "-w"
+                    "-f", inFile.getAbsolutePath()
             ));
+            if (!"gsql".equals(cmd)) {
+                command.add("-w");
+            }
             ProcessBuilder pb = new ProcessBuilder(command);
             pb.environment().put("PGPASSWORD", dbPassword);
             pb.environment().put("GS_PASSWORD", dbPassword);

@@ -76,7 +76,7 @@
                                     <div class="panel-body">
                                         <p>创建数据库完整备份，包含所有表数据和结构。</p>
                                         <button id="btnBackup" class="btn btn-success btn-lg" onclick="backupDatabase()">
-                                            <span class="glyphicon glyphicon-download-alt"></span> 创建备份
+                                            创建备份
                                         </button>
                                         <p class="text-muted" style="margin-top: 15px;">上次备份时间：${lastBackupTime}</p>
                                     </div>
@@ -100,7 +100,7 @@
                                             </select>
                                         </div>
                                         <button id="btnRestore" class="btn btn-warning btn-lg" onclick="restoreDatabase()">
-                                            <span class="glyphicon glyphicon-upload"></span> 恢复数据
+                                            恢复数据
                                         </button>
                                     </div>
                                 </div>

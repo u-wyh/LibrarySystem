@@ -145,17 +145,32 @@ public class CreditService {
         java.util.List<Map<String, Object>> filtered = new java.util.ArrayList<>();
         for (Map<String, Object> row : all) {
             if (!lv.isEmpty()) {
-                Object cl = row.get("creditLevel");
+                Object cl = firstValue(row, "creditLevel", "credit_level");
                 if (cl == null || !lv.equalsIgnoreCase(cl.toString())) continue;
             }
             if (!kw.isEmpty()) {
-                String name = stringOf(row.get("readerName"));
-                String no   = stringOf(row.get("readerNo"));
-                if (!name.toLowerCase().contains(kw) && !no.toLowerCase().contains(kw)) continue;
+                String readerId = stringOf(firstValue(row, "readerId", "reader_id"));
+                String name = stringOf(firstValue(row, "readerName", "reader_name"));
+                String no   = stringOf(firstValue(row, "readerNo", "reader_no"));
+                String type = stringOf(firstValue(row, "readerType", "reader_type"));
+                String score = stringOf(firstValue(row, "creditScore", "credit_score"));
+                String creditLevel = stringOf(firstValue(row, "creditLevel", "credit_level"));
+                String haystack = (readerId + " " + name + " " + no + " " + type + " " + score + " " + creditLevel).toLowerCase();
+                if (!haystack.contains(kw)) continue;
             }
             filtered.add(row);
         }
         return filtered;
+    }
+
+    private Object firstValue(Map<String, Object> row, String... keys) {
+        if (row == null || keys == null) return null;
+        for (String key : keys) {
+            if (row.containsKey(key) && row.get(key) != null) {
+                return row.get(key);
+            }
+        }
+        return null;
     }
 
     private String stringOf(Object o) { return o == null ? "" : o.toString(); }
