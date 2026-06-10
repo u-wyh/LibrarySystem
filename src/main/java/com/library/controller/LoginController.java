@@ -6,12 +6,10 @@ package com.library.controller;
 import com.library.bean.Admin;
 import com.library.bean.ReaderCard;
 import com.library.bean.ReaderInfo;
-import com.library.bean.RegisterQualification;
 import com.library.service.CreditService;
 import com.library.service.LoginService;
 import com.library.service.ReaderCardService;
 import com.library.service.ReaderInfoService;
-import com.library.service.RegisterQualificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,7 +31,6 @@ public class LoginController {
     private LoginService loginService;
     private ReaderInfoService readerInfoService;
     private ReaderCardService readerCardService;
-    private RegisterQualificationService registerQualificationService;
     private CreditService creditService;
 
 
@@ -59,14 +56,6 @@ public class LoginController {
      */
     public void setReaderCardService(ReaderCardService readerCardService) {
         this.readerCardService = readerCardService;
-    }
-
-    @Autowired
-    /**
-     * 注入注册资格业务服务。
-     */
-    public void setRegisterQualificationService(RegisterQualificationService registerQualificationService) {
-        this.registerQualificationService = registerQualificationService;
     }
 
     @Autowired
@@ -149,7 +138,7 @@ public class LoginController {
     @RequestMapping(value = "/api/registerReader", method = RequestMethod.POST)
     public @ResponseBody
     /**
-     * 校验注册资格后创建读者账号与借阅证。
+     * 创建读者账号与借阅证（开放注册，无需白名单）。
      */
     Object registerReader(HttpServletRequest request) {
         HashMap<String, String> res = new HashMap<>();
@@ -163,19 +152,6 @@ public class LoginController {
         if (isEmpty(name) || isEmpty(sex) || isEmpty(birth) || isEmpty(address) || isEmpty(readerNo) || isEmpty(passwd)) {
             res.put("stateCode", "0");
             res.put("msg", "请完整填写注册信息！");
-            return res;
-        }
-
-        // 检查注册资格
-        RegisterQualification qualification = registerQualificationService.findByNameAndReaderNo(name, readerNo);
-        if (qualification == null) {
-            res.put("stateCode", "0");
-            res.put("msg", "您没有注册资格，请联系管理员添加！");
-            return res;
-        }
-        if (qualification.getStatus() == 1) {
-            res.put("stateCode", "0");
-            res.put("msg", "该资格已被使用，请勿重复注册！");
             return res;
         }
 
@@ -195,15 +171,12 @@ public class LoginController {
         readerInfo.setBirth(birthDate);
         readerInfo.setAddress(address);
         readerInfo.setReaderNo(readerNo);
-        String readerType = qualification.getReaderType();
-        readerInfo.setReaderType((readerType == null || readerType.trim().isEmpty()) ? "学生" : readerType.trim());
+        readerInfo.setReaderType("学生");
 
         long readerId = readerInfoService.addReaderInfo(readerInfo);
         if (readerId > 0) {
             readerInfo.setReaderId(readerId);
             if (readerCardService.addReaderCard(readerInfo, passwd)) {
-                // 标记资格为已注册
-                registerQualificationService.markAsRegistered(qualification.getId());
                 res.put("stateCode", "1");
                 res.put("msg", "注册成功！你的账号为：" + readerId);
                 return res;
