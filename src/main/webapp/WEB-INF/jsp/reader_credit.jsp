@@ -55,24 +55,60 @@
         }
         .stat-item {
             text-align: center;
-            padding: 15px;
-            background: #f9f9f9;
-            border-radius: 8px;
+            padding: 25px 15px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #25c6fc;
         }
         .stat-value {
-            font-size: 28px;
+            font-size: 32px;
             font-weight: bold;
             color: #333;
+            margin-bottom: 5px;
         }
         .stat-label {
             color: #666;
-            margin-top: 5px;
+            font-size: 14px;
+        }
+        .progress-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+        .progress {
+            height: 20px;
+            border-radius: 10px;
+            background: #e0e0e0;
+            margin-bottom: 10px;
+        }
+        .progress-bar {
+            border-radius: 10px;
+            line-height: 20px;
+            font-size: 12px;
         }
         .privilege-item {
-            padding: 15px;
-            background: #FFF9E6;
-            border-left: 4px solid #FF9800;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #FFE082;
             margin-bottom: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .privilege-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.2);
         }
     </style>
 </head>
@@ -108,45 +144,95 @@
                     </div>
 
                     <div class="row" style="margin-top: 30px;">
-                        <div class="col-md-3">
+                        <div class="col-md-3 col-sm-6">
                             <div class="stat-item">
+                                <div class="stat-icon"><span class="glyphicon glyphicon-book"></span></div>
                                 <div class="stat-value">${credit.totalBorrowed}</div>
                                 <div class="stat-label">总借阅次数</div>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-3 col-sm-6">
                             <div class="stat-item">
+                                <div class="stat-icon"><span class="glyphicon glyphicon-ok-circle"></span></div>
                                 <div class="stat-value">${credit.totalReturned}</div>
                                 <div class="stat-label">已归还次数</div>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-3 col-sm-6">
                             <div class="stat-item">
+                                <div class="stat-icon"><span class="glyphicon glyphicon-yen"></span></div>
                                 <div class="stat-value">¥${credit.totalFined}</div>
                                 <div class="stat-label">累计罚金</div>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-3 col-sm-6">
                             <div class="stat-item">
+                                <div class="stat-icon"><span class="glyphicon glyphicon-signal"></span></div>
                                 <div class="stat-value">${borrowLimit}本</div>
                                 <div class="stat-label">当前借阅上限</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 信用分进度条 -->
+                    <div class="progress-section">
+                        <h4 style="margin-bottom: 15px;"><span class="glyphicon glyphicon-road"></span> 信用成长之路</h4>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-success" role="progressbar"
+                                 style="width: ${credit.creditScore}%; min-width: 2em;"
+                                 aria-valuenow="${credit.creditScore}" aria-valuemin="0" aria-valuemax="120">
+                                ${credit.creditScore}分
+                            </div>
+                        </div>
+                        <div class="row text-center" style="margin-top: 15px;">
+                            <div class="col-xs-4">
+                                <span class="label label-danger">冻结 (&lt;60)</span>
+                                <p class="text-muted" style="font-size: 12px; margin-top: 5px;">暂停借阅</p>
+                            </div>
+                            <div class="col-xs-4">
+                                <span class="label label-success">正常 (60-89)</span>
+                                <p class="text-muted" style="font-size: 12px; margin-top: 5px;">基础权益</p>
+                            </div>
+                            <div class="col-xs-4">
+                                <span class="label label-warning">特权 (≥90)</span>
+                                <p class="text-muted" style="font-size: 12px; margin-top: 5px;">加倍权益</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <c:if test="${isPrivileged}">
-                    <div class="credit-card">
-                        <h3><span class="glyphicon glyphicon-star" style="color: #FF9800;"></span> 特权权益</h3>
+                    <div class="credit-card" style="background: linear-gradient(135deg, #FFF9E6 0%, #FFF3CD 100%); border: 1px solid #FFE082;">
+                        <h3><span class="glyphicon glyphicon-star" style="color: #FF9800;"></span> 特权权益 <span class="badge" style="background: #FF9800;">VIP</span></h3>
                         <hr>
-                        <div class="privilege-item">
-                            <strong>借阅数量加倍</strong> - 可同时借阅10本图书（普通用户5本）
-                        </div>
-                        <div class="privilege-item">
-                            <strong>借阅期限延长</strong> - 借阅期限延长至60天（普通用户30天）
-                        </div>
-                        <div class="privilege-item">
-                            <strong>优先预约</strong> - 热门图书预约时享有优先权
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="privilege-item">
+                                    <div class="text-center" style="margin-bottom: 10px;">
+                                        <span class="glyphicon glyphicon-book" style="font-size: 36px; color: #FF9800;"></span>
+                                    </div>
+                                    <strong>借阅数量加倍</strong>
+                                    <p class="text-muted" style="font-size: 13px; margin-top: 5px;">可同时借阅10本图书<br><small>普通用户仅5本</small></p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="privilege-item">
+                                    <div class="text-center" style="margin-bottom: 10px;">
+                                        <span class="glyphicon glyphicon-time" style="font-size: 36px; color: #FF9800;"></span>
+                                    </div>
+                                    <strong>借阅期限延长</strong>
+                                    <p class="text-muted" style="font-size: 13px; margin-top: 5px;">借阅期限60天<br><small>普通用户仅30天</small></p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="privilege-item">
+                                    <div class="text-center" style="margin-bottom: 10px;">
+                                        <span class="glyphicon glyphicon-fire" style="font-size: 36px; color: #FF9800;"></span>
+                                    </div>
+                                    <strong>优先预约</strong>
+                                    <p class="text-muted" style="font-size: 13px; margin-top: 5px;">热门图书预约优先权<br><small>抢先借阅热门图书</small></p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </c:if>
