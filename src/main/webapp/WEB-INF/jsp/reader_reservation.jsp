@@ -29,9 +29,6 @@
             margin-bottom: 20px;
             color: #ccc;
         }
-        .continue-search-btn {
-            margin-top: 20px;
-        }
     </style>
 </head>
 <body>
@@ -45,7 +42,7 @@
     <div class="panel panel-default">
         <div class="panel-heading">
             <strong>预约记录</strong>
-            <a href="${pageContext.request.contextPath}/reader_books.html" class="btn btn-primary btn-sm pull-right">继续找书</a>
+            <a href="${pageContext.request.contextPath}/reader_books.html?mode=reserve" class="btn btn-warning btn-sm pull-right">📌 查找可预约图书</a>
         </div>
         <table class="table table-striped">
             <thead>
@@ -89,7 +86,6 @@
                         <div class="no-reservations-icon">📋</div>
                         <h4>暂无预约记录</h4>
                         <p>您还没有任何图书预约记录</p>
-                        <a href="${pageContext.request.contextPath}/reader_books.html" class="btn btn-primary continue-search-btn">去查找图书进行预约</a>
                     </td>
                 </tr>
             </c:if>

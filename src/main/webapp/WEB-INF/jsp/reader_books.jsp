@@ -122,18 +122,19 @@
         .table-modern th {
             border-bottom: 1px solid #e9edf4 !important;
             color: #425466;
-            font-size: 15px;
-            font-weight: 700;
-            padding: 13px 12px !important;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 8px !important;
             white-space: nowrap;
         }
 
         .table-modern td {
             border-top: none !important;
             border-bottom: 1px solid #f1f4f8 !important;
-            padding: 12px !important;
+            padding: 8px !important;
             vertical-align: middle !important;
             color: #2f3f4f;
+            font-size: 13px;
         }
 
         .table-modern tbody tr:last-child td {
@@ -145,29 +146,42 @@
         }
 
         .btn-mini {
-            height: 30px;
-            border-radius: 8px;
+            height: 28px;
+            border-radius: 6px;
             font-size: 12px;
-            padding: 0 10px;
-            font-weight: 600;
+            padding: 0 8px;
+            font-weight: 500;
             border: none;
             color: #fff;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            min-width: 40px;
         }
 
         .btn-detail { background: #4d94ff; }
         .btn-lend { background: #23b26b; }
         .btn-return { background: #e85b5b; }
-        .btn-disabled { background: #b8c2d1; cursor: not-allowed; }
         .btn-reserve { background: #f0ad4e; }
+
+        .badge-instock {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #389e0d;
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            white-space: nowrap;
+        }
 
         .ops {
             display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
+            gap: 4px;
+            flex-wrap: nowrap;
+            align-items: center;
         }
 
         .alert {
@@ -183,7 +197,15 @@
 <div class="page-wrap">
     <div class="table-card">
         <div class="card-head">
-            <h3 class="card-title">全部图书</h3>
+            <h3 class="card-title">
+                <c:choose>
+                    <c:when test="${mode == 'reserve'}">
+                        <a href="${pageContext.request.contextPath}/reservation/list.html" style="text-decoration:none;color:#666;margin-right:8px;">←</a>
+                        查找可预约图书
+                    </c:when>
+                    <c:otherwise>全部图书</c:otherwise>
+                </c:choose>
+            </h3>
             <form method="post" action="reader_querybook_do.html" id="searchform" class="tool-form">
                 <select class="tool-input" id="classId" name="classId">
                     <option value="">全部种类</option>
@@ -212,6 +234,7 @@
                 </select>
                 <input type="text" class="tool-input" placeholder="作者" id="author" name="author" value="${author}">
                 <input type="text" class="tool-input" placeholder="书名" id="bookName" name="bookName" value="${bookName}">
+                <c:if test="${mode == 'reserve'}"><input type="hidden" name="mode" value="reserve"></c:if>
                 <button type="submit" class="btn-solid">搜索</button>
             </form>
         </div>
@@ -222,6 +245,14 @@
             </c:if>
             <c:if test="${!empty error}">
                 <div class="alert alert-danger">${error}</div>
+            </c:if>
+
+            <c:if test="${mode == 'reserve'}">
+                <div style="background:#fffbe6;border:1px solid #ffe58f;border-radius:8px;padding:10px 16px;margin-bottom:16px;font-size:13px;color:#666;">
+                    📌 图书借出时可点击 <span style="display:inline-block;background:#f0ad4e;color:#fff;border-radius:4px;padding:0 8px;font-size:11px;font-weight:500;">预约</span> 排队等候；
+                    有在馆副本的图书可直接借阅。
+                    <a href="${pageContext.request.contextPath}/reservation/list.html" style="margin-left:8px;">我的预约 →</a>
+                </div>
             </c:if>
 
             <div class="table-shell table-responsive">
@@ -275,24 +306,29 @@
                             <td><c:out value="${book.isbn}"/></td>
                             <td>￥<c:out value="${book.price}"/></td>
                             <td><c:out value="${book.number}"/></td>
-                            <c:set var="flag" value="false"/>
+                            <c:set var="hasLend" value="false"/>
                             <c:forEach var="lend" items="${myLendList}">
                                 <c:if test="${lend eq book.bookId}">
-                                    <c:set var="flag" value="true"/>
+                                    <c:set var="hasLend" value="true"/>
                                 </c:if>
                             </c:forEach>
                             <td>
                                 <div class="ops">
-                                    <c:if test="${flag}">
+                                    <c:if test="${hasLend}">
                                         <a href="returnbook.html?serNum=<c:out value='${myActiveLends[book.bookId]}'/>" class="btn-mini btn-return">归还</a>
                                     </c:if>
-                                    <c:if test="${not flag}">
-                                        <c:if test="${book.number > 0}">
-                                            <a href="lendbook.html?bookId=<c:out value='${book.bookId}'/>" class="btn-mini btn-lend">借阅</a>
-                                        </c:if>
-                                        <c:if test="${book.number == 0}">
-                                            <button type="button" class="btn-mini btn-reserve" data-book-id="${book.bookId}" data-book-name="${book.name}">预约</button>
-                                        </c:if>
+                                    <c:if test="${book.number > 0}">
+                                        <c:choose>
+                                            <c:when test="${mode == 'reserve'}">
+                                                <span class="badge-instock">在馆</span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <a href="lendbook.html?bookId=<c:out value='${book.bookId}'/>" class="btn-mini btn-lend">借阅</a>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </c:if>
+                                    <c:if test="${book.number == 0}">
+                                        <button type="button" class="btn-mini btn-reserve" data-book-id="${book.bookId}" data-book-name="${book.name}">预约</button>
                                     </c:if>
                                 </div>
                             </td>

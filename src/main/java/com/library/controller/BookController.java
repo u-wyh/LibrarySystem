@@ -74,10 +74,12 @@ public class BookController {
     @RequestMapping("/reader_querybook_do.html")
     /**
      * 按分类、作者和书名查询图书，并返回读者端图书列表页面。
+     * 支持 mode=reserve 参数，在页面上切换为"预约"上下文（标题/操作列/提示）。
      */
     public ModelAndView readerQueryBookDo(@RequestParam(value = "classId", required = false) Integer classId,
                                           @RequestParam(value = "author", required = false) String author,
                                           @RequestParam(value = "bookName", required = false) String bookName,
+                                          @RequestParam(value = "mode", required = false) String mode,
                                           HttpServletRequest request) {
         ModelAndView modelAndView = new ModelAndView("reader_books");
         if (classId != null && classId <= 0) {
@@ -86,6 +88,9 @@ public class BookController {
         modelAndView.addObject("classId", classId);
         modelAndView.addObject("author", author);
         modelAndView.addObject("bookName", bookName);
+        if ("reserve".equals(mode)) {
+            modelAndView.addObject("mode", "reserve");
+        }
 
         if (bookService.matchBooksByConditions(classId, author, bookName)) {
             ArrayList<Book> books = bookService.queryBooksByConditions(classId, author, bookName);
@@ -223,11 +228,16 @@ public class BookController {
     @RequestMapping("/reader_books.html")
     /**
      * 加载读者端图书列表并标记当前已借未还图书。
+     * 支持 mode=reserve 参数，在页面上切换为"预约"上下文（标题/操作列/提示）。
      */
-    public ModelAndView readerBooks(HttpServletRequest request) {
+    public ModelAndView readerBooks(HttpServletRequest request,
+                                    @RequestParam(value = "mode", required = false) String mode) {
         ArrayList<Book> books = bookService.getAllBooks();
         ModelAndView modelAndView = new ModelAndView("reader_books");
         modelAndView.addObject("books", books);
+        if ("reserve".equals(mode)) {
+            modelAndView.addObject("mode", "reserve");
+        }
         appendMyLendList(modelAndView, request);
         return modelAndView;
     }
