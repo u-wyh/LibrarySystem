@@ -24,12 +24,82 @@
     }
     .header-center {
         flex: 1;
-        text-align: center;
+        display: flex;
+        justify-content: center;
+        position: relative;
+        margin: 0 20px;
+        max-width: calc(100% - 550px);
+        min-width: 0;
+    }
+    .menu-scroll-container {
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+        overflow: hidden;
+    }
+    .menu-scroll-container::before,
+    .menu-scroll-container::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 30px;
+        z-index: 10;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .menu-scroll-container::before {
+        left: 0;
+        background: linear-gradient(to right, rgba(255,255,255,0.95), transparent);
+    }
+    .menu-scroll-container::after {
+        right: 0;
+        background: linear-gradient(to left, rgba(255,255,255,0.95), transparent);
+    }
+    .menu-scroll-container.show-left-shadow::before {
+        opacity: 1;
+    }
+    .menu-scroll-container.show-right-shadow::after {
+        opacity: 1;
+    }
+    .header-menu {
+        list-style: none;
+        margin: 0;
+        padding: 10px 0;
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        white-space: nowrap;
+    }
+    .header-menu::-webkit-scrollbar {
+        display: none;
+    }
+    .header-menu li {
+        flex-shrink: 0;
+    }
+    .header-menu a {
+        color: #666;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 10px 18px;
+        border-radius: 25px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        white-space: nowrap;
     }
     .header-right {
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 15px;
+        flex-shrink: 0;
     }
     .header-logo {
         height: 55px;
@@ -53,27 +123,6 @@
     .header-title:hover {
         color: #1aa0d6;
         text-decoration: none;
-    }
-    .header-menu {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: inline-block;
-    }
-    .header-menu li {
-        display: inline-block;
-        margin: 0 8px;
-    }
-    .header-menu a {
-        color: #666;
-        text-decoration: none;
-        font-size: 15px;
-        font-weight: 500;
-        padding: 10px 20px;
-        border-radius: 25px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-        overflow: hidden;
     }
     .header-menu a::before {
         content: '';
@@ -110,10 +159,12 @@
         text-decoration: none;
         font-size: 14px;
         font-weight: 500;
-        padding: 8px 16px;
+        padding: 8px 12px;
         border-radius: 20px;
         transition: all 0.3s ease;
         background: rgba(37,198,252,0.08);
+        white-space: nowrap;
+        flex-shrink: 0;
     }
     .header-user:hover {
         background: rgba(37,198,252,0.15);
@@ -124,13 +175,15 @@
         color: white;
         background: #25c6fc;
         border: none;
-        padding: 8px 20px;
+        padding: 8px 16px;
         border-radius: 25px;
         cursor: pointer;
         font-size: 14px;
         font-weight: 500;
         text-decoration: none;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        white-space: nowrap;
+        flex-shrink: 0;
     }
     .header-btn:hover {
         background: #1aa0d6;
@@ -147,16 +200,18 @@
         <a href="reader_main.html" class="header-title">上海大学图书管理系统</a>
     </div>
     <div class="header-center">
-        <ul class="header-menu">
-            <li><a href="reader_books.html">图书查询</a></li>
-            <li><a href="mylend.html">我的借还</a></li>
-            <li><a href="myLendHistory.html">历史查询</a></li>
-            <li><a href="reservation/list.html">我的预约</a></li>
-            <li><a href="reader_credit.html">我的信用</a></li>
-            <li><a href="reader_annual_report.html">年度报告</a></li>
-            <li><a href="reader_info.html">个人信息</a></li>
-            <li><a href="reader_repasswd.html">密码修改</a></li>
-        </ul>
+        <div class="menu-scroll-container" id="menuScrollContainer">
+            <ul class="header-menu" id="headerMenu">
+                <li><a href="reader_books.html">图书查询</a></li>
+                <li><a href="mylend.html">我的借还</a></li>
+                <li><a href="myLendHistory.html">历史查询</a></li>
+                <li><a href="reservation/list.html">我的预约</a></li>
+                <li><a href="reader_credit.html">我的信用</a></li>
+                <li><a href="reader_annual_report.html">年度报告</a></li>
+                <li><a href="reader_info.html">个人信息</a></li>
+                <li><a href="reader_repasswd.html">密码修改</a></li>
+            </ul>
+        </div>
     </div>
     <div class="header-right">
         <a href="reader_messages.html" class="header-user" style="position:relative;">
@@ -173,11 +228,15 @@
     $(function () {
         var currentPath = window.location.pathname;
         var currentFile = currentPath.substring(currentPath.lastIndexOf('/') + 1);
+        var $menu = $('#headerMenu');
+        var $container = $('#menuScrollContainer');
+        var $activeItem = null;
 
         $('.header-menu a').each(function () {
             var href = $(this).attr('href');
             if (currentFile === href || currentFile.indexOf(href) !== -1) {
                 $(this).addClass('active');
+                $activeItem = $(this).parent();
             }
         });
 
@@ -186,6 +245,74 @@
             if (res && res.loggedIn && res.count > 0) {
                 $('#unreadBadge').text(res.count).show();
             }
+        });
+
+        // 更新滚动阴影效果
+        function updateScrollShadows() {
+            var scrollLeft = $menu.scrollLeft();
+            var maxScroll = $menu[0].scrollWidth - $menu[0].clientWidth;
+
+            $container.toggleClass('show-left-shadow', scrollLeft > 5);
+            $container.toggleClass('show-right-shadow', scrollLeft < maxScroll - 5);
+        }
+
+        // 将当前选中的菜单项滚动到可视区域中央
+        function scrollActiveToCenter() {
+            if (!$activeItem || !$activeItem.length) return;
+
+            var containerWidth = $menu.width();
+            var itemLeft = $activeItem.position().left;
+            var itemWidth = $activeItem.outerWidth();
+            var scrollLeft = $menu.scrollLeft();
+
+            // 计算目标滚动位置，使活动项居中
+            var targetScroll = scrollLeft + itemLeft - (containerWidth - itemWidth) / 2;
+
+            $menu.animate({
+                scrollLeft: targetScroll
+            }, 300);
+        }
+
+        // 监听滚动事件更新阴影
+        $menu.on('scroll', function() {
+            updateScrollShadows();
+        });
+
+        // 支持鼠标拖拽滚动
+        var isDown = false;
+        var startX;
+        var scrollLeft;
+
+        $menu.on('mousedown', function(e) {
+            isDown = true;
+            $menu.css('cursor', 'grabbing');
+            startX = e.pageX - $menu.offset().left;
+            scrollLeft = $menu.scrollLeft();
+        });
+
+        $menu.on('mouseleave mouseup', function() {
+            isDown = false;
+            $menu.css('cursor', 'grab');
+        });
+
+        $menu.on('mousemove', function(e) {
+            if (!isDown) return;
+            e.preventDefault();
+            var x = e.pageX - $menu.offset().left;
+            var walk = (x - startX) * 2;
+            $menu.scrollLeft(scrollLeft - walk);
+        });
+
+        // 初始化
+        $menu.css('cursor', 'grab');
+        updateScrollShadows();
+
+        // 延迟滚动选中项到中央
+        setTimeout(scrollActiveToCenter, 100);
+
+        // 窗口大小改变时更新
+        $(window).on('resize', function() {
+            updateScrollShadows();
         });
     });
 </script>
