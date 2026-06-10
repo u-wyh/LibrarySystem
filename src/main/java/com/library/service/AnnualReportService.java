@@ -70,9 +70,14 @@ public class AnnualReportService {
     }
 
     /**
-     * 获取报告（不存在则即时生成）。
+     * 获取报告（不存在则即时生成；当前年份每次重新生成以确保数据最新）。
      */
     public AnnualReport getOrGenerate(long readerId, int year) {
+        int curYear = currentYear();
+        // 当前年份：每次都重新生成（借阅数据可能变化）；历史年份：有缓存则用缓存
+        if (year == curYear) {
+            return generate(readerId, year);
+        }
         AnnualReport r = reportDao.getByReaderYear(readerId, year);
         if (r == null) {
             r = generate(readerId, year);

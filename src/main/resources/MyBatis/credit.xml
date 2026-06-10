@@ -3,7 +3,18 @@
 <!-- 作用：信用分 MyBatis 映射文件 -->
 <mapper namespace="com.library.dao.CreditDao">
     <select id="getCreditInfo" resultType="map" parameterType="long">
-        select rc.*,
+        select rc.reader_id,
+               rc.credit_score,
+               rc.credit_score as "creditScore",
+               rc.credit_level,
+               rc.credit_level as "creditLevel",
+               rc.total_fined,
+               rc.total_fined as "totalFined",
+               rc.update_time,
+               coalesce((select count(*) from lend_list l where l.reader_id = rc.reader_id), 0) as total_borrowed,
+               coalesce((select count(*) from lend_list l where l.reader_id = rc.reader_id), 0) as "totalBorrowed",
+               coalesce((select count(*) from lend_list l where l.reader_id = rc.reader_id and l.back_date is not null), 0) as total_returned,
+               coalesce((select count(*) from lend_list l where l.reader_id = rc.reader_id and l.back_date is not null), 0) as "totalReturned",
                r.name as reader_name,
                r.reader_no,
                r.reader_type,
@@ -64,7 +75,12 @@
     </update>
 
     <select id="getAllCredits" resultType="map">
-        select rc.*,
+        select rc.reader_id,
+               rc.credit_score,
+               rc.credit_level,
+               rc.total_fined,
+               coalesce((select count(*) from lend_list l where l.reader_id = rc.reader_id), 0) as total_borrowed,
+               coalesce((select count(*) from lend_list l where l.reader_id = rc.reader_id and l.back_date is not null), 0) as total_returned,
                r.name as reader_name,
                r.reader_no,
                r.reader_type

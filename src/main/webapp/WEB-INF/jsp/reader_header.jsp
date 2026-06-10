@@ -204,7 +204,6 @@
             <ul class="header-menu" id="headerMenu">
                 <li><a href="reader_books.html">图书查询</a></li>
                 <li><a href="mylend.html">我的借还</a></li>
-                <li><a href="myLendHistory.html">历史查询</a></li>
                 <li><a href="reservation/list.html">我的预约</a></li>
                 <li><a href="reader_credit.html">我的信用</a></li>
                 <li><a href="reader_annual_report.html">年度报告</a></li>

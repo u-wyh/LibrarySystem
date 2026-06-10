@@ -22,6 +22,23 @@ public class LendDao {
     private final static String NAMESPACE = "com.library.dao.LendDao.";
 
     /**
+     * 获取读者当前未归还的借阅记录（用于计算逾期天数）
+     */
+    public Lend getActiveLend(final long book_id, final long reader_id) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("book_id", book_id);
+        map.put("reader_id", reader_id);
+        return sqlSessionTemplate.selectOne(NAMESPACE + "getActiveLend", map);
+    }
+
+    /**
+     * 根据流水号获取借阅记录
+     */
+    public Lend getLendBySerNum(final long ser_num) {
+        return sqlSessionTemplate.selectOne(NAMESPACE + "getLendBySerNum", ser_num);
+    }
+
+    /**
      * 将指定图书库存加一，处理还书库存回补。
      */
     public int returnBookOne(final long book_id, long reader_id) {
@@ -69,6 +86,14 @@ public class LendDao {
      */
     public int deleteLend(final long ser_num) {
         return sqlSessionTemplate.delete(NAMESPACE + "deleteLend", ser_num);
+    }
+
+    /**
+     * 统计读者当前在借数量（back_date is null）
+     */
+    public int countActiveBorrows(final long readerId) {
+        Integer cnt = sqlSessionTemplate.selectOne(NAMESPACE + "countActiveBorrows", readerId);
+        return cnt == null ? 0 : cnt;
     }
 
     /**

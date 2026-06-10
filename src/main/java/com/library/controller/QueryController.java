@@ -36,65 +36,19 @@ public class QueryController {
     private LendDao lendDao;
 
     /**
-     * 3.3 借阅历史多维查询。
+     * 历史查询与我的借还功能重复，重定向到 mylend.html
      */
     @RequestMapping("/myLendHistory.html")
-    public ModelAndView myLendHistory(@RequestParam(value = "keyword", required = false) String keyword,
-                                      @RequestParam(value = "startDate", required = false) String startDate,
-                                      @RequestParam(value = "endDate", required = false) String endDate,
-                                      @RequestParam(value = "status", required = false) String status,
-                                      HttpSession session) {
-        ModelAndView mv = new ModelAndView("myLendHistory");
-        ReaderCard rc = (ReaderCard) session.getAttribute("readercard");
-        if (rc == null) {
-            return new ModelAndView("redirect:/login.html");
-        }
-        ArrayList<com.library.bean.Lend> lends = lendService.searchMyLend(rc.getReaderId(), keyword, startDate, endDate, status);
-        mv.addObject("lends", lends);
-        mv.addObject("keyword", keyword == null ? "" : keyword);
-        mv.addObject("startDate", startDate == null ? "" : startDate);
-        mv.addObject("endDate", endDate == null ? "" : endDate);
-        mv.addObject("status", status == null ? "all" : status);
-        mv.addObject("nowMillis", System.currentTimeMillis());
-        return mv;
+    public String myLendHistory() {
+        return "redirect:/mylend.html";
     }
 
     /**
-     * 3.3 导出借阅历史。
+     * 历史查询导出，对应的查询功能已删除，重定向到 mylend.html
      */
     @RequestMapping("/myLendHistoryExport.html")
-    public void exportLendHistory(@RequestParam(value = "keyword", required = false) String keyword,
-                                  @RequestParam(value = "startDate", required = false) String startDate,
-                                  @RequestParam(value = "endDate", required = false) String endDate,
-                                  @RequestParam(value = "status", required = false) String status,
-                                  HttpSession session, HttpServletResponse response) throws IOException {
-        ReaderCard rc = (ReaderCard) session.getAttribute("readercard");
-        if (rc == null) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
-        }
-        ArrayList<com.library.bean.Lend> lends = lendService.searchMyLend(rc.getReaderId(), keyword, startDate, endDate, status);
-        ExcelExportUtil util = new ExcelExportUtil("我的借阅历史");
-        util.addHeader(new String[]{"借阅流水号", "图书名", "作者", "借出日期", "归还日期", "状态"});
-        for (com.library.bean.Lend l : lends) {
-            String st;
-            if (l.getBackDate() != null) {
-                st = "已归还";
-            } else if (l.getLendDate() != null && (System.currentTimeMillis() - l.getLendDate().getTime() > 30L * 86400000)) {
-                st = "逾期未还";
-            } else {
-                st = "借出中";
-            }
-            util.addRow(new Object[]{
-                    l.getSer_num(),
-                    l.getBookName(),
-                    null,
-                    l.getLendDate(),
-                    l.getBackDate(),
-                    st
-            });
-        }
-        util.write(response, "my_lend_history.xlsx");
+    public String exportLendHistory() {
+        return "redirect:/mylend.html";
     }
 
     /**

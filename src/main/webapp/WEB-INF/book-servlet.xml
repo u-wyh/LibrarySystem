@@ -59,7 +59,9 @@
             <!-- 拦截借书和预约请求 -->
             <mvc:mapping path="/lendbook.html"/>
             <mvc:mapping path="/reservation/**"/>
-            <bean class="com.library.interceptor.CreditInterceptor"/>
+            <bean class="com.library.interceptor.CreditInterceptor">
+                <property name="creditService" ref="creditService"/>
+            </bean>
         </mvc:interceptor>
     </mvc:interceptors>
 </beans>

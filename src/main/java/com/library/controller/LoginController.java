@@ -7,6 +7,7 @@ import com.library.bean.Admin;
 import com.library.bean.ReaderCard;
 import com.library.bean.ReaderInfo;
 import com.library.bean.RegisterQualification;
+import com.library.service.CreditService;
 import com.library.service.LoginService;
 import com.library.service.ReaderCardService;
 import com.library.service.ReaderInfoService;
@@ -33,6 +34,7 @@ public class LoginController {
     private ReaderInfoService readerInfoService;
     private ReaderCardService readerCardService;
     private RegisterQualificationService registerQualificationService;
+    private CreditService creditService;
 
 
     @Autowired
@@ -65,6 +67,14 @@ public class LoginController {
      */
     public void setRegisterQualificationService(RegisterQualificationService registerQualificationService) {
         this.registerQualificationService = registerQualificationService;
+    }
+
+    @Autowired
+    /**
+     * 注入信用分业务服务。
+     */
+    public void setCreditService(CreditService creditService) {
+        this.creditService = creditService;
     }
 
 
@@ -118,6 +128,14 @@ public class LoginController {
             if (readerInfo.getRoleId() != null) {
                 request.getSession().setAttribute("roleId", readerInfo.getRoleId());
                 request.getSession().setAttribute("roleName", readerInfo.getRoleName());
+            }
+            // 设置信用分到session，供 CreditInterceptor 使用
+            java.util.Map<String, Object> creditInfo = creditService.getCreditInfo(id);
+            if (creditInfo != null) {
+                Object cs = creditInfo.getOrDefault("creditScore", creditInfo.get("credit_score"));
+                if (cs instanceof Number) {
+                    request.getSession().setAttribute("creditScore", ((Number) cs).intValue());
+                }
             }
             res.put("stateCode", "2");
             res.put("msg", "读者登陆成功！");

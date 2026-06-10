@@ -104,10 +104,14 @@ public class LendController {
         }
         long bookId = Long.parseLong(request.getParameter("bookId"));
         long readerId = readerCard.getReaderId();
-        if (lendService.lendBook(bookId, readerId)) {
-            redirectAttributes.addFlashAttribute("succ", "图书借阅成功！");
-        } else {
-            redirectAttributes.addFlashAttribute("error", "图书借阅失败！");
+        try {
+            if (lendService.lendBook(bookId, readerId)) {
+                redirectAttributes.addFlashAttribute("succ", "图书借阅成功！");
+            } else {
+                redirectAttributes.addFlashAttribute("error", "图书借阅失败！");
+            }
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/reader_books.html";
     }

@@ -3,6 +3,8 @@
  */
 package com.library.interceptor;
 
+import com.library.service.CreditService;
+
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import javax.servlet.http.HttpServletRequest;
@@ -10,6 +12,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 public class CreditInterceptor implements HandlerInterceptor {
 
@@ -20,6 +23,12 @@ public class CreditInterceptor implements HandlerInterceptor {
         "/lendbook.html",        // 借书
         "/reservation/add.html"  // 预约
     );
+
+    private CreditService creditService;
+
+    public void setCreditService(CreditService creditService) {
+        this.creditService = creditService;
+    }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -33,9 +42,31 @@ public class CreditInterceptor implements HandlerInterceptor {
         }
 
         HttpSession session = request.getSession();
-        Integer creditScore = (Integer) session.getAttribute("creditScore");
+        Long readerId = null;
+        Object readerCard = session.getAttribute("readercard");
+        if (readerCard instanceof com.library.bean.ReaderCard) {
+            readerId = ((com.library.bean.ReaderCard) readerCard).getReaderId();
+        }
 
-        // 没有信用分信息，放行（可能是管理员或馆员）
+        // 无法获取读者ID，放行
+        if (readerId == null) {
+            return true;
+        }
+
+        // 优先从session获取信用分（登录时设置），如果不存在则实时查询
+        Integer creditScore = (Integer) session.getAttribute("creditScore");
+        if (creditScore == null && creditService != null) {
+            Map<String, Object> creditInfo = creditService.getCreditInfo(readerId);
+            if (creditInfo != null) {
+                Object cs = creditInfo.getOrDefault("creditScore", creditInfo.get("credit_score"));
+                if (cs instanceof Number) {
+                    creditScore = ((Number) cs).intValue();
+                    session.setAttribute("creditScore", creditScore);
+                }
+            }
+        }
+
+        // 仍无法获取信用分，放行
         if (creditScore == null) {
             return true;
         }
