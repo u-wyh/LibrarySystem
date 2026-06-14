@@ -7,6 +7,7 @@ import com.library.bean.ReaderCard;
 import com.library.service.BatchDataService;
 import com.library.service.BookService;
 import com.library.service.LendService;
+import com.library.service.SystemLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,6 +29,9 @@ public class LendController {
 
     @Autowired
     private BatchDataService batchDataService;
+
+    @Autowired
+    private SystemLogService systemLogService;
 
     @RequestMapping("/deletebook.html")
     /**
@@ -104,14 +108,23 @@ public class LendController {
         }
         long bookId = Long.parseLong(request.getParameter("bookId"));
         long readerId = readerCard.getReaderId();
+        com.library.bean.Book book = bookService.getBook(bookId);
+        String bookName = book != null ? book.getName() : "";
         try {
             if (lendService.lendBook(bookId, readerId)) {
                 redirectAttributes.addFlashAttribute("succ", "图书借阅成功！");
+                systemLogService.recordLog("BORROW", "READER", readerId, readerCard.getName(),
+                        "借阅图书", "BOOK", bookId,
+                        "读者【" + readerCard.getName() + "】借阅《" + bookName + "》", request);
             } else {
                 redirectAttributes.addFlashAttribute("error", "图书借阅失败！");
+                systemLogService.recordFail("BORROW", "READER", readerId, readerCard.getName(),
+                        "借阅图书", "图书借阅失败", request);
             }
         } catch (IllegalStateException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
+            systemLogService.recordFail("BORROW", "READER", readerId, readerCard.getName(),
+                    "借阅图书", e.getMessage(), request);
         }
         return "redirect:/reader_books.html";
     }
@@ -129,16 +142,27 @@ public class LendController {
         long readerId = readerCard.getReaderId();
         String serNumParam = request.getParameter("serNum");
         String bookIdParam = request.getParameter("bookId");
+        Long targetBookId = null;
         boolean ok = false;
         if (serNumParam != null && !serNumParam.trim().isEmpty()) {
             ok = lendService.returnBookBySerNum(Long.parseLong(serNumParam), readerId);
         } else if (bookIdParam != null && !bookIdParam.trim().isEmpty()) {
-            ok = lendService.returnBook(Long.parseLong(bookIdParam), readerId);
+            targetBookId = Long.parseLong(bookIdParam);
+            ok = lendService.returnBook(targetBookId, readerId);
+        }
+        String bookName = "";
+        if (targetBookId != null && bookService.getBook(targetBookId) != null) {
+            bookName = bookService.getBook(targetBookId).getName();
         }
         if (ok) {
             redirectAttributes.addFlashAttribute("succ", "图书归还成功！");
+            systemLogService.recordLog("RETURN", "READER", readerId, readerCard.getName(),
+                    "归还图书", "BOOK", targetBookId,
+                    "读者【" + readerCard.getName() + "】归还《" + bookName + "》", request);
         } else {
             redirectAttributes.addFlashAttribute("error", "图书归还失败！");
+            systemLogService.recordFail("RETURN", "READER", readerId, readerCard.getName(),
+                    "归还图书", "图书归还失败", request);
         }
         return "redirect:/reader_books.html";
     }
