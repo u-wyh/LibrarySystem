@@ -23,9 +23,19 @@ public class CreditService {
     public Map<String, Object> getCreditInfo(long readerId) {
         Map<String, Object> creditInfo = creditDao.getCreditInfo(readerId);
         if (creditInfo == null) {
-            // 初始化信用分
+            // 初始化信用分，并确保等级与初始分数一致
             creditDao.initCredit(readerId);
+            creditDao.updateCreditLevel(readerId);
             creditInfo = creditDao.getCreditInfo(readerId);
+        } else {
+            // 修复：修正已有用户的信用等级，确保与当前分数一致
+            int score = ((Number) creditInfo.getOrDefault("creditScore", 100)).intValue();
+            String level = (String) creditInfo.get("creditLevel");
+            String expected = score >= 90 ? "特权" : (score < 60 ? "冻结" : "正常");
+            if (!expected.equals(level)) {
+                creditDao.updateCreditLevel(readerId);
+                creditInfo = creditDao.getCreditInfo(readerId);
+            }
         }
         return creditInfo;
     }

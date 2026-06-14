@@ -26,7 +26,11 @@
 
     <insert id="initCredit" parameterType="map">
         insert into reader_credit(reader_id, credit_score, total_borrowed, total_returned, total_fined, credit_level)
-        select #{readerId}, 100, 0, 0, 0, '正常'
+        select #{readerId}, 100, 0, 0, 0,
+               CASE WHEN 100 &gt;= 90 THEN '特权'
+                    WHEN 100 &lt; 60 THEN '冻结'
+                    ELSE '正常'
+               END
         where not exists (
             select 1 from reader_credit where reader_id = #{readerId}
         )
