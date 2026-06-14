@@ -6,8 +6,16 @@
         select rc.reader_id,
                rc.credit_score,
                rc.credit_score as "creditScore",
-               rc.credit_level,
-               rc.credit_level as "creditLevel",
+               CASE
+                   WHEN rc.credit_score &lt; 60 THEN '冻结'
+                   WHEN rc.credit_score &gt;= 90 THEN '特权'
+                   ELSE '正常'
+               END as credit_level,
+               CASE
+                   WHEN rc.credit_score &lt; 60 THEN '冻结'
+                   WHEN rc.credit_score &gt;= 90 THEN '特权'
+                   ELSE '正常'
+               END as "creditLevel",
                rc.total_fined,
                rc.total_fined as "totalFined",
                rc.update_time,
@@ -81,7 +89,11 @@
     <select id="getAllCredits" resultType="map">
         select rc.reader_id,
                rc.credit_score,
-               rc.credit_level,
+               CASE
+                   WHEN rc.credit_score &lt; 60 THEN '冻结'
+                   WHEN rc.credit_score &gt;= 90 THEN '特权'
+                   ELSE '正常'
+               END as credit_level,
                rc.total_fined,
                coalesce((select count(*) from lend_list l where l.reader_id = rc.reader_id), 0) as total_borrowed,
                coalesce((select count(*) from lend_list l where l.reader_id = rc.reader_id and l.back_date is not null), 0) as total_returned,
