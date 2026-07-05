@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：图书预约排队 MyBatis 映射 -->
+<mapper namespace="com.library.dao.ReservationDao">
+
+    <resultMap id="ResvMap" type="com.library.bean.BookReservation">
+        <id property="resvId" column="resv_id"/>
+        <result property="bookId" column="book_id"/>
+        <result property="readerId" column="reader_id"/>
+        <result property="resvDate" column="resv_date"/>
+        <result property="status" column="status"/>
+        <result property="queueNo" column="queue_no"/>
+        <result property="lockExpire" column="lock_expire"/>
+        <result property="finishDate" column="finish_date"/>
+        <result property="bookName" column="book_name"/>
+        <result property="readerName" column="reader_name"/>
+        <result property="readerNo" column="reader_no"/>
+    </resultMap>
+
+    <insert id="addReservation" parameterType="com.library.bean.BookReservation" useGeneratedKeys="true" keyProperty="resvId">
+        insert into book_reservation(book_id, reader_id, resv_date, status, queue_no)
+        values(#{bookId}, #{readerId}, now(), #{status}, #{queueNo})
+    </insert>
+
+    <select id="listByReader" parameterType="long" resultMap="ResvMap">
+        select r.*, b.name as book_name, ri.name as reader_name, ri.reader_no
+        from book_reservation r
+        left join book_info b on r.book_id = b.book_id
+        left join reader_info ri on r.reader_id = ri.reader_id
+        where r.reader_id = #{readerId}
+        order by r.resv_date desc
+    </select>
+
+    <select id="listByStatus" parameterType="string" resultMap="ResvMap">
+        select r.*, b.name as book_name, ri.name as reader_name, ri.reader_no
+        from book_reservation r
+        left join book_info b on r.book_id = b.book_id
+        left join reader_info ri on r.reader_id = ri.reader_id
+        where r.status = #{status}
+        order by r.resv_date asc
+    </select>
+
+    <select id="listAll" resultMap="ResvMap">
+        select r.*, b.name as book_name, ri.name as reader_name, ri.reader_no
+        from book_reservation r
+        left join book_info b on r.book_id = b.book_id
+        left join reader_info ri on r.reader_id = ri.reader_id
+        order by r.resv_date desc
+    </select>
+
+    <select id="getById" parameterType="long" resultMap="ResvMap">
+        select r.*, b.name as book_name, ri.name as reader_name, ri.reader_no
+        from book_reservation r
+        left join book_info b on r.book_id = b.book_id
+        left join reader_info ri on r.reader_id = ri.reader_id
+        where r.resv_id = #{resvId}
+    </select>
+
+    <select id="firstInQueue" parameterType="long" resultMap="ResvMap">
+        select r.*, b.name as book_name, ri.name as reader_name, ri.reader_no
+        from book_reservation r
+        left join book_info b on r.book_id = b.book_id
+        left join reader_info ri on r.reader_id = ri.reader_id
+        where r.book_id = #{bookId} and r.status = '排队中'
+        order by r.queue_no asc limit 1
+    </select>
+
+    <select id="nextQueueNo" parameterType="long" resultType="int">
+        select coalesce(max(queue_no), 0) from book_reservation where book_id = #{bookId}
+    </select>
+
+    <update id="cancel" parameterType="long">
+        update book_reservation set status = '已取消' where resv_id = #{resvId} and status in ('排队中','已锁定')
+    </update>
+
+    <update id="updateStatus" parameterType="map">
+        update book_reservation
+        set status = #{status},
+            lock_expire = #{lockExpire,jdbcType=TIMESTAMP},
+            finish_date = #{finishDate,jdbcType=TIMESTAMP}
+        where resv_id = #{resvId}
+    </update>
+
+    <update id="expireOverdueReservations">
+        update book_reservation
+        set status = '已过期', finish_date = now()
+        where status = '已锁定' and lock_expire is not null and lock_expire &lt; now()
+    </update>
+
+    <select id="reservationStats" resultType="map">
+        select
+            sum(case when status='排队中' then 1 else 0 end) as queue,
+            sum(case when status='已锁定' then 1 else 0 end) as locked,
+            sum(case when status='已完成' then 1 else 0 end) as done,
+            sum(case when status='已取消' then 1 else 0 end) as cancelled,
+            sum(case when status='已过期' then 1 else 0 end) as expired
+        from book_reservation
+    </select>
+
+    <select id="callConfirmPickup" parameterType="long" resultType="map">
+        select * from sp_confirm_pickup(#{resvId})
+    </select>
+</mapper>

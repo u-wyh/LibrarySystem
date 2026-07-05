@@ -1,0 +1,4 @@
+﻿name,author,publish,isbn,introduction,language,price,pubDate,classId,number
+Computer Systems: A Programmer's Perspective,Randal E. Bryant,China Machine Press,9787111544937,Classic systems textbook,Chinese,139.00,2016-11-01,18,5
+Clean Code,Robert C. Martin,Prentice Hall,9780132350884,Classic software engineering book,English,99.00,2008-01-01,18,3
+The Pragmatic Programmer,Andrew Hunt,Addison-Wesley,9780135957059,Practical development guide,English,88.00,2019-09-13,18,4

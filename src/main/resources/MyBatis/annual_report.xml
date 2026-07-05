@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：年度阅读报告 MyBatis 映射 -->
+<mapper namespace="com.library.dao.AnnualReportDao">
+
+    <resultMap id="ReportMap" type="com.library.bean.AnnualReport">
+        <id property="reportId" column="report_id"/>
+        <result property="readerId" column="reader_id"/>
+        <result property="year" column="year"/>
+        <result property="totalBorrowed" column="total_borrowed"/>
+        <result property="categoryStatsJson" column="category_stats_json"/>
+        <result property="monthlyStatsJson" column="monthly_stats_json"/>
+        <result property="radarDataJson" column="radar_data_json"/>
+        <result property="recommendBooksJson" column="recommend_books_json"/>
+        <result property="generateDate" column="create_date"/>
+    </resultMap>
+
+    <insert id="upsert" parameterType="com.library.bean.AnnualReport">
+        insert into reader_annual_report
+            (reader_id, year, total_borrowed, category_stats_json, monthly_stats_json, radar_data_json, recommend_books_json, create_date)
+        select #{readerId}, #{year}, #{totalBorrowed}, #{categoryStatsJson}, #{monthlyStatsJson}, #{radarDataJson}, #{recommendBooksJson}, now()
+        where not exists (
+            select 1 from reader_annual_report
+            where reader_id = #{readerId} and year = #{year}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.library.bean.AnnualReport">
+        update reader_annual_report
+        set total_borrowed = #{totalBorrowed},
+            category_stats_json = #{categoryStatsJson},
+            monthly_stats_json = #{monthlyStatsJson},
+            radar_data_json = #{radarDataJson},
+            recommend_books_json = #{recommendBooksJson},
+            create_date = now()
+        where reader_id = #{readerId} and year = #{year}
+    </update>
+
+    <select id="getByReaderYear" parameterType="map" resultMap="ReportMap">
+        select * from reader_annual_report
+        where reader_id = #{readerId} and year = #{year}
+    </select>
+
+    <select id="listByReader" parameterType="long" resultMap="ReportMap">
+        select * from reader_annual_report where reader_id = #{readerId} order by year desc
+    </select>
+
+    <select id="categoryStats" parameterType="map" resultType="map">
+        select c.class_name as name, count(*) as cnt
+        from lend_list l
+            join book_info b on l.book_id = b.book_id
+            left join class_info c on b.class_id = c.class_id
+        where l.reader_id = #{readerId}
+          and extract(year from l.lend_date) = #{year}
+        group by c.class_name
+        order by cnt desc
+    </select>
+
+    <select id="monthlyStats" parameterType="map" resultType="map">
+        select extract(month from l.lend_date)::int as month, count(*) as cnt
+        from lend_list l
+        where l.reader_id = #{readerId}
+          and extract(year from l.lend_date) = #{year}
+        group by extract(month from l.lend_date)
+        order by month
+    </select>
+
+    <select id="recommendBooks" parameterType="map" resultType="map">
+        select b.book_id, b.name, b.author, c.class_name, count(*) as score
+        from book_info b
+            left join class_info c on b.class_id = c.class_id
+        where b.class_id in (
+            select distinct b2.class_id
+            from lend_list l2
+                join book_info b2 on l2.book_id = b2.book_id
+            where l2.reader_id = #{readerId}
+              and extract(year from l2.lend_date) = #{year}
+        )
+        and b.book_id not in (
+            select book_id from lend_list where reader_id = #{readerId}
+        )
+        group by b.book_id, b.name, b.author, c.class_name
+        order by score desc
+        limit 8
+    </select>
+</mapper>

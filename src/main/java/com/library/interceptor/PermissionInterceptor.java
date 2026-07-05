@@ -1,0 +1,258 @@
+/**
+ * 作用：权限拦截器，基于角色ID验证用户是否有访问特定URL的权限
+ */
+package com.library.interceptor;
+
+import com.library.service.RoleService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.ModelAndView;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import java.util.*;
+
+public class PermissionInterceptor implements HandlerInterceptor {
+
+    @Autowired
+    private RoleService roleService;
+
+    /**
+     * URL-权限映射配置
+     */
+    private static final Map<String, List<String>> URL_PERMISSION_MAP = new HashMap<>();
+
+    static {
+        // 公开URL（无需登录）
+        URL_PERMISSION_MAP.put("public", Arrays.asList(
+            "/login.html",
+            "/index.jsp",
+            "/",
+            "/static/",
+            "/css/",
+            "/js/",
+            "/img/"
+        ));
+
+        // 图书管理相关
+        URL_PERMISSION_MAP.put("book:view", Arrays.asList(
+            "/admin_books.html",
+            "/reader_books.html",
+            "/reader_querybook_do.html",
+            "/admin_book_detail.html",
+            "/reader_book_detail.html"
+        ));
+
+        // 图书增删改
+        URL_PERMISSION_MAP.put("book:create", Arrays.asList(
+            "/book_add.html",
+            "/book_add_do.html",
+            "/book_import.html"
+        ));
+
+        URL_PERMISSION_MAP.put("book:edit", Arrays.asList(
+            "/updatebook.html",
+            "/book_edit_do.html"
+        ));
+
+        URL_PERMISSION_MAP.put("book:delete", Arrays.asList(
+            "/deletebook.html"
+        ));
+
+        // 读者管理
+        URL_PERMISSION_MAP.put("reader:manage", Arrays.asList(
+            "/allreaders.html",
+            "/reader_delete.html"
+        ));
+
+        URL_PERMISSION_MAP.put("reader:view_self", Arrays.asList(
+            "/reader_info.html"
+        ));
+
+        URL_PERMISSION_MAP.put("reader:edit_self", Arrays.asList(
+            "/reader_info_edit.html",
+            "/reader_edit_do_r.html"
+        ));
+
+        // 借阅管理
+        URL_PERMISSION_MAP.put("lend:view_all", Arrays.asList(
+            "/lendlist.html",
+            "/lend_export.html"
+        ));
+
+        URL_PERMISSION_MAP.put("lend:create", Arrays.asList(
+            "/lendbook.html"
+        ));
+
+        URL_PERMISSION_MAP.put("lend:return", Arrays.asList(
+            "/returnbook.html"
+        ));
+
+        URL_PERMISSION_MAP.put("lend:view_self", Arrays.asList(
+            "/mylend.html"
+        ));
+
+        // 预约管理
+        URL_PERMISSION_MAP.put("reserve:create", Arrays.asList(
+            "/reservation/add.html"
+        ));
+
+        URL_PERMISSION_MAP.put("reserve:view_self", Arrays.asList(
+            "/reservation/list.html"
+        ));
+
+        URL_PERMISSION_MAP.put("reserve:manage", Arrays.asList(
+            "/lib/reservations.html",
+            "/lib/pickup_confirm.html",
+            "/lib/reservation_cancel.html"
+        ));
+
+        // 罚金处理
+        URL_PERMISSION_MAP.put("fine:process", Arrays.asList(
+            "/lib/fine_process.html"
+        ));
+
+        URL_PERMISSION_MAP.put("fine:view_self", Arrays.asList(
+            "/reader_fines.html"
+        ));
+
+        // 荐购
+        URL_PERMISSION_MAP.put("purchase:approve", Arrays.asList(
+            "/lib_suggestions.html"
+        ));
+
+        // 消息
+        URL_PERMISSION_MAP.put("message:view", Arrays.asList(
+            "/reader_messages.html"
+        ));
+
+        // 信用分
+        URL_PERMISSION_MAP.put("credit:view_self", Arrays.asList(
+            "/reader_credit.html",
+            "/reader_credit_history.html"
+        ));
+
+        // 系统管理
+        URL_PERMISSION_MAP.put("sys:role_manage", Arrays.asList(
+            "/admin_role_mgmt.html",
+            "/admin_role_add.html",
+            "/admin_role_edit.html",
+            "/admin_role_delete.html",
+            "/admin_role_granted.html"
+        ));
+
+        URL_PERMISSION_MAP.put("sys:librarian_manage", Arrays.asList(
+            "/admin_librarian_mgmt.html",
+            "/admin_librarian_add.html",
+            "/admin_librarian_edit.html",
+            "/admin_librarian_delete.html",
+            "/admin_librarian_get.html",
+            "/admin_librarian_status.html"
+        ));
+
+        URL_PERMISSION_MAP.put("sys:log_view", Arrays.asList(
+            "/admin_system_log.html"
+        ));
+
+        URL_PERMISSION_MAP.put("sys:backup", Arrays.asList(
+            "/admin_data_backup.html",
+            "/admin_data_backup_do.html",
+            "/admin_data_restore_do.html",
+            "/admin_data_backup_download.html",
+            "/admin_data_backup_delete.html"
+        ));
+
+        // 报告
+        URL_PERMISSION_MAP.put("report:view_all", Arrays.asList(
+            "/admin_main.html"
+        ));
+
+        URL_PERMISSION_MAP.put("report:view_self", Arrays.asList(
+            "/reader_main.html",
+            "/reader_annual_report.html"
+        ));
+
+        // 密码修改
+        URL_PERMISSION_MAP.put("password:change", Arrays.asList(
+            "/admin_repasswd.html",
+            "/reader_repasswd.html",
+            "/repasswd_do.html"
+        ));
+    }
+
+    /**
+     * 预处理：检查用户权限
+     */
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        String uri = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        String path = uri.substring(contextPath.length());
+
+        // 检查是否是公开URL
+        for (String publicPath : URL_PERMISSION_MAP.get("public")) {
+            if (path.equals(publicPath) || path.startsWith(publicPath)) {
+                return true;
+            }
+        }
+
+        HttpSession session = request.getSession();
+        Integer roleId = (Integer) session.getAttribute("roleId");
+
+        // 未登录，跳转到登录页
+        if (roleId == null) {
+            response.sendRedirect(contextPath + "/login.html");
+            return false;
+        }
+
+        // 检查URL需要的权限
+        List<String> requiredPerms = findPermissionsByUrl(path);
+
+        if (requiredPerms.isEmpty()) {
+            // URL不在权限映射中，允许访问（兼容旧代码）
+            return true;
+        }
+
+        // 检查角色是否有任一所需权限
+        for (String perm : requiredPerms) {
+            if (roleService.hasPermission(roleId, perm)) {
+                return true;
+            }
+        }
+
+        // 无权限，返回403
+        request.getRequestDispatcher("/WEB-INF/jsp/403.jsp").forward(request, response);
+        return false;
+    }
+
+    /**
+     * 根据URL查找所需权限
+     */
+    private List<String> findPermissionsByUrl(String path) {
+        List<String> result = new ArrayList<>();
+
+        for (Map.Entry<String, List<String>> entry : URL_PERMISSION_MAP.entrySet()) {
+            String permCode = entry.getKey();
+            if ("public".equals(permCode)) continue;
+
+            for (String urlPattern : entry.getValue()) {
+                if (path.equals(urlPattern)) {
+                    result.add(permCode);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    @Override
+    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+        // 不需要特殊处理
+    }
+
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+        // 不需要特殊处理
+    }
+}

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：RegisterQualificationDao 的 MyBatis 映射文件，编写资格名单与校验 SQL。 -->
+<mapper namespace="com.library.dao.RegisterQualificationDao">
+
+    <select id="getAllQualifications" resultType="com.library.bean.RegisterQualification">
+        select * from register_qualification order by id desc
+    </select>
+
+    <select id="findByNameAndReaderNo" resultType="com.library.bean.RegisterQualification">
+        select * from register_qualification where name = #{name} and reader_no = #{readerNo} fetch first 1 row only
+    </select>
+
+    <insert id="addQualification">
+        <selectKey keyProperty="id" resultType="long" order="AFTER">
+            select currval(pg_get_serial_sequence('register_qualification', 'id'))
+        </selectKey>
+        insert into register_qualification (name, reader_no, reader_type, status)
+        values (#{name}, #{readerNo}, #{readerType}, #{status})
+    </insert>
+
+    <delete id="deleteQualification" parameterType="long">
+        delete from register_qualification where id = #{id}
+    </delete>
+
+    <update id="updateStatus">
+        update register_qualification set status = #{status} where id = #{id}
+    </update>
+
+    <select id="getQualification" resultType="com.library.bean.RegisterQualification" parameterType="long">
+        select * from register_qualification where id = #{id}
+    </select>
+
+</mapper>

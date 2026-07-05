@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：馆员 MyBatis 映射文件 -->
+<mapper namespace="com.library.dao.LibrarianDao">
+    <select id="login" resultType="com.library.bean.Librarian">
+        select l.lib_id as libId, l.name, l.employee_no as employeeNo, l.password,
+               l.role_id as roleId, l.phone, l.email, l.status, l.create_time as createTime,
+               r.role_name as roleName
+        from librarian l
+        left join sys_role r on l.role_id = r.role_id
+        where l.employee_no = #{employeeNo} and l.password = md5(#{password}) and l.status = 1
+    </select>
+
+    <select id="getLibrarianById" resultType="com.library.bean.Librarian" parameterType="long">
+        select l.lib_id as libId, l.name, l.employee_no as employeeNo, l.password,
+               l.role_id as roleId, l.phone, l.email, l.status, l.create_time as createTime,
+               r.role_name as roleName
+        from librarian l
+        left join sys_role r on l.role_id = r.role_id
+        where l.lib_id = #{libId}
+    </select>
+
+    <select id="getAllLibrarians" resultType="com.library.bean.Librarian">
+        select l.lib_id as libId, l.name, l.employee_no as employeeNo, l.password,
+               l.role_id as roleId, l.phone, l.email, l.status, l.create_time as createTime,
+               r.role_name as roleName
+        from librarian l
+        left join sys_role r on l.role_id = r.role_id
+        order by l.lib_id
+    </select>
+
+    <insert id="addLibrarian" parameterType="com.library.bean.Librarian">
+        <selectKey keyProperty="libId" resultType="long" order="AFTER">
+            select currval(pg_get_serial_sequence('librarian', 'lib_id'))
+        </selectKey>
+        insert into librarian(name, employee_no, password, role_id, phone, email, status)
+        values (#{name}, #{employeeNo}, md5(#{password}), #{roleId}, #{phone}, #{email}, #{status})
+    </insert>
+
+    <update id="updateLibrarian" parameterType="com.library.bean.Librarian">
+        update librarian
+        set name = #{name}, employee_no = #{employeeNo}, role_id = #{roleId},
+            phone = #{phone}, email = #{email}
+        <if test="password != null and password != ''">
+            , password = md5(#{password})
+        </if>
+        where lib_id = #{libId}
+    </update>
+
+    <delete id="deleteLibrarian" parameterType="long">
+        delete from librarian where lib_id = #{libId}
+    </delete>
+
+    <update id="updateStatus" parameterType="map">
+        update librarian set status = #{status} where lib_id = #{libId}
+    </update>
+
+    <select id="existsEmployeeNo" resultType="int" parameterType="string">
+        select count(*) from librarian where employee_no = #{employeeNo}
+    </select>
+</mapper>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：AdminDao 的 MyBatis 映射文件，编写管理员查询与密码更新 SQL。 -->
+<mapper namespace="com.library.dao.AdminDao">
+    <select id="getMatchCount" resultType="int">
+        select count(*) from admin
+        where admin_id = #{admin_id}
+        and password = #{password}
+    </select>
+    <update id="resetPassword">
+        update admin set password = #{password}
+        where admin_id = #{admin_id}
+    </update>
+    <select id="getPassword" resultType="String" parameterType="long">
+        select password from admin where admin_id = #{admin_id}
+    </select>
+    <select id="getUsername" resultType="String" parameterType="long">
+        select username from admin where admin_id = #{admin_id}
+    </select>
+    <select id="getAdminById" resultType="com.library.bean.Admin" parameterType="long">
+        select a.admin_id as adminId,
+               a.password,
+               a.username,
+               a.role_id as roleId,
+               r.role_name as roleName
+        from admin a
+        left join sys_role r on a.role_id = r.role_id
+        where a.admin_id = #{admin_id}
+    </select>
+    <update id="updateAdminRole">
+        update admin set role_id = #{roleId}
+        where admin_id = #{admin_id}
+    </update>
+</mapper>

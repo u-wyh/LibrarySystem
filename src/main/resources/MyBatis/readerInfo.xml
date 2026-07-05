@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：ReaderInfoDao 的 MyBatis 映射文件，编写读者档案管理 SQL。 -->
+<mapper namespace="com.library.dao.ReaderInfoDao">
+    <select id="getAllReaderInfo" resultType="com.library.bean.ReaderInfo">
+        select * from reader_info
+    </select>
+    <select id="findReaderInfoByReaderId" resultType="com.library.bean.ReaderInfo" parameterType="long">
+        select * from reader_info where reader_id = #{reader_id}
+    </select>
+    <delete id="deleteReaderInfo" parameterType="long">
+        delete from reader_info where reader_id = #{reader_id}
+    </delete>
+    <update id="editReaderInfo" parameterType="com.library.bean.ReaderInfo">
+        update reader_info set name = #{name} , sex = #{sex},
+        birth = #{birth} ,address = #{address} ,reader_no = #{readerNo}, reader_type = #{readerType},
+        role_id = #{roleId}
+        where reader_id = #{reader_id}
+    </update>
+    <update id="editReaderCard" parameterType="com.library.bean.ReaderInfo">
+        update reader_card set username = #{name}
+        where reader_id = #{reader_id}
+    </update>
+    <insert id="addReaderInfo" parameterType="com.library.bean.ReaderInfo">
+        <selectKey keyProperty="reader_id" resultType="long" order="AFTER">
+            select currval(pg_get_serial_sequence('reader_info', 'reader_id'))
+        </selectKey>
+        insert into reader_info(name, sex, birth, address, reader_no, reader_type, role_id) values
+        (#{name},#{sex},#{birth},#{address},#{readerNo},#{readerType},
+        CASE WHEN #{readerType} = '老师' THEN 3 ELSE 4 END)
+    </insert>
+</mapper>

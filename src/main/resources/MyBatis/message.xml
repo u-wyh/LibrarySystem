@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：消息盒子 MyBatis 映射 -->
+<mapper namespace="com.library.dao.MessageDao">
+
+    <resultMap id="MsgMap" type="com.library.bean.Message">
+        <id property="msgId" column="msg_id"/>
+        <result property="readerId" column="reader_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="msgType" column="msg_type"/>
+        <result property="isRead" column="is_read"/>
+        <result property="createDate" column="create_date"/>
+    </resultMap>
+
+    <insert id="addMessage" parameterType="com.library.bean.Message" useGeneratedKeys="true" keyProperty="msgId">
+        insert into message_box(reader_id, title, content, msg_type, is_read, create_date)
+        values(#{readerId}, #{title}, #{content}, #{msgType}, 0, now())
+    </insert>
+
+    <insert id="addBatchMessages" parameterType="list">
+        insert into message_box(reader_id, title, content, msg_type, is_read, create_date) values
+        <foreach collection="list" item="m" separator=",">
+            (#{m.readerId}, #{m.title}, #{m.content}, #{m.msgType}, 0, now())
+        </foreach>
+    </insert>
+
+    <select id="listByReader" parameterType="map" resultMap="MsgMap">
+        select * from message_box
+        <where>
+            reader_id = #{readerId}
+            <if test="msgType != null and msgType != 'all'">
+                and msg_type = #{msgType}
+            </if>
+        </where>
+        order by is_read asc, create_date desc
+    </select>
+
+    <select id="countUnread" parameterType="long" resultType="int">
+        select count(*) from message_box where reader_id = #{readerId} and is_read = 0
+    </select>
+
+    <update id="markRead" parameterType="long">
+        update message_box set is_read = 1 where msg_id = #{msgId}
+    </update>
+
+    <update id="markAllRead" parameterType="long">
+        update message_box set is_read = 1 where reader_id = #{readerId} and is_read = 0
+    </update>
+
+    <delete id="deleteOne" parameterType="long">
+        delete from message_box where msg_id = #{msgId}
+    </delete>
+
+    <delete id="deleteAllRead" parameterType="long">
+        delete from message_box where reader_id = #{readerId} and is_read = 1
+    </delete>
+</mapper>
