@@ -42,6 +42,20 @@
     <!-- 配置权限拦截器 -->
     <mvc:interceptors>
         <mvc:interceptor>
+            <!-- 先做网段限制，避免未授权网络继续进入登录/业务流程 -->
+            <mvc:mapping path="/**"/>
+            <!-- 静态资源不做业务拦截，页面请求和接口请求都会被限制 -->
+            <mvc:exclude-mapping path="/static/**"/>
+            <mvc:exclude-mapping path="/css/**"/>
+            <mvc:exclude-mapping path="/js/**"/>
+            <mvc:exclude-mapping path="/img/**"/>
+            <bean class="com.library.interceptor.NetworkAccessInterceptor">
+                <property name="enabled" value="${access.control.enabled}"/>
+                <property name="allowedCidrs" value="${access.allowed.cidrs}"/>
+                <property name="trustProxyHeader" value="${access.trust.proxy.header}"/>
+            </bean>
+        </mvc:interceptor>
+        <mvc:interceptor>
             <!-- 拦截所有请求 -->
             <mvc:mapping path="/**"/>
             <!-- 排除静态资源 -->
