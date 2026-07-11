@@ -14,7 +14,8 @@ MIGRATION_FILE="${MIGRATION_DIR}/migration_v2.sql"
 GSQL_BIN="/usr/opengauss/bin/gsql"
 GAUSS_ENV="LD_LIBRARY_PATH=/usr/opengauss/lib:\$LD_LIBRARY_PATH"
 TMP_SQL="/tmp/library_opengauss.sql"
-TMP_MIGRATION="/tmp/migration_v2.sql"
+TMP_MIGRATION_DIR="/tmp/librarysystem_sql"
+TMP_MIGRATION="${TMP_MIGRATION_DIR}/migration_v2.sql"
 
 if [[ ! -f "${SQL_FILE}" ]]; then
   echo "openGauss init script not found: ${SQL_FILE}" >&2
@@ -29,13 +30,15 @@ fi
 cp "${SQL_FILE}" "${TMP_SQL}"
 chmod 644 "${TMP_SQL}"
 
-# 把迁移脚本也复制到 /tmp，避免 su opengauss 时无法访问 /root/...
-cp "${MIGRATION_FILE}" "${TMP_MIGRATION}"
-chmod 644 "${TMP_MIGRATION}"
+# 把迁移脚本目录复制到 /tmp，避免 su opengauss 时无法访问 /root/...
+rm -rf "${TMP_MIGRATION_DIR}"
+mkdir -p "${TMP_MIGRATION_DIR}"
+cp "${MIGRATION_DIR}"/*.sql "${TMP_MIGRATION_DIR}/"
+chmod 644 "${TMP_MIGRATION_DIR}"/*.sql
 
 ROLE_SQL="$(mktemp)"
 GRANT_SQL="$(mktemp)"
-trap 'rm -f "${ROLE_SQL}" "${GRANT_SQL}" "${TMP_SQL}" "${TMP_MIGRATION}"' EXIT
+trap 'rm -f "${ROLE_SQL}" "${GRANT_SQL}" "${TMP_SQL}"; rm -rf "${TMP_MIGRATION_DIR}"' EXIT
 chmod 644 "${ROLE_SQL}" "${GRANT_SQL}"
 
 cat > "${ROLE_SQL}" <<SQL
@@ -65,11 +68,9 @@ fi
 
 su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f '${TMP_SQL}'"
 
-# 迁移脚本内部用 \i 引用了同目录下的其他 .sql 文件，
-# 必须先 cd 到 SQL 目录（以 root 身份）再切换用户，
-# 用 su（不带 -）保留当前工作目录。
+# 迁移脚本内部用 \i 引用了同目录下的其他 .sql 文件，必须在 /tmp 副本目录执行。
 (
-  cd "${MIGRATION_DIR}"
+  cd "${TMP_MIGRATION_DIR}"
   su opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f '${TMP_MIGRATION}'"
 )
 

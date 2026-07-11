@@ -54,7 +54,7 @@ public class AdminDataBackupController {
     @Autowired
     private SystemLogService systemLogService;
 
-    /** 备份文件存放目录,优先 ${catalina.base}/backups,否则 ./backups */
+    /** 备份文件存放目录,优先 ${catalina.base}/webapps/backups,否则 ./backups */
     private Path backupDir;
 
     /** 文件名安全规则:library_yyyyMMdd_HHmmss.sql */
@@ -73,7 +73,7 @@ public class AdminDataBackupController {
         if (catalinaBase == null || catalinaBase.isEmpty()) {
             catalinaBase = System.getProperty("user.dir");
         }
-        backupDir = initBackupDir(Paths.get(catalinaBase, "backups"), Paths.get(catalinaBase, "webapps", "backups"));
+        backupDir = initBackupDir(Paths.get(catalinaBase, "webapps", "backups"), Paths.get(catalinaBase, "backups"));
     }
 
     /**

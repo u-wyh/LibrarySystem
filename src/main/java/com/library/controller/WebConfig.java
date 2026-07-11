@@ -24,6 +24,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
      */
     public ViewResolver viewResolver() {
         InternalResourceViewResolver resolver = new InternalResourceViewResolver();
+        resolver.setPrefix("/WEB-INF/jsp/");
         resolver.setSuffix(".jsp");
         return resolver;
     }
@@ -41,6 +42,8 @@ public class WebConfig extends WebMvcConfigurerAdapter {
      * 配置静态资源URL与目录映射。
      */
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/static/**")
+                .addResourceLocations("/static/");
         registry.addResourceHandler("/img/**")
                 .addResourceLocations("/static/img/");
         registry.addResourceHandler("/js/**").addResourceLocations("/static/js/");

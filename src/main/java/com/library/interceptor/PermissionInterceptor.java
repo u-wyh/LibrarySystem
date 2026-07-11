@@ -29,6 +29,10 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/login.html",
             "/index.jsp",
             "/",
+            "/api/loginCheck",
+            "/api/registerReader",
+            "/lib/login.html",
+            "/lib/loginCheck",
             "/static/",
             "/css/",
             "/js/",
@@ -41,7 +45,8 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/reader_books.html",
             "/reader_querybook_do.html",
             "/admin_book_detail.html",
-            "/reader_book_detail.html"
+            "/reader_book_detail.html",
+            "/lib/inventory.html"
         ));
 
         // 图书增删改
@@ -53,7 +58,9 @@ public class PermissionInterceptor implements HandlerInterceptor {
 
         URL_PERMISSION_MAP.put("book:edit", Arrays.asList(
             "/updatebook.html",
-            "/book_edit_do.html"
+            "/book_edit_do.html",
+            "/lib/damage_report.html",
+            "/lib/lost_report.html"
         ));
 
         URL_PERMISSION_MAP.put("book:delete", Arrays.asList(
@@ -63,6 +70,11 @@ public class PermissionInterceptor implements HandlerInterceptor {
         // 读者管理
         URL_PERMISSION_MAP.put("reader:manage", Arrays.asList(
             "/allreaders.html",
+            "/reader_add.html",
+            "/reader_add_do.html",
+            "/reader_import.html",
+            "/reader_edit.html",
+            "/reader_edit_do.html",
             "/reader_delete.html"
         ));
 
@@ -90,7 +102,10 @@ public class PermissionInterceptor implements HandlerInterceptor {
         ));
 
         URL_PERMISSION_MAP.put("lend:view_self", Arrays.asList(
-            "/mylend.html"
+            "/mylend.html",
+            "/myLendHistory.html",
+            "/myLendHistoryExport.html",
+            "/reader_overdue_detail.html"
         ));
 
         // 预约管理
@@ -113,24 +128,32 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/lib/fine_process.html"
         ));
 
-        URL_PERMISSION_MAP.put("fine:view_self", Arrays.asList(
-            "/reader_fines.html"
-        ));
-
         // 荐购
         URL_PERMISSION_MAP.put("purchase:approve", Arrays.asList(
-            "/lib_suggestions.html"
+            "/lib/suggestions.html",
+            "/lib/suggestion_approve.html",
+            "/lib/suggestion_reject.html"
         ));
 
         // 消息
         URL_PERMISSION_MAP.put("message:view", Arrays.asList(
-            "/reader_messages.html"
+            "/reader_messages.html",
+            "/reader_message_read.html",
+            "/reader_message_read_all.html",
+            "/reader_message_delete.html",
+            "/api/unread_count.html"
         ));
 
         // 信用分
         URL_PERMISSION_MAP.put("credit:view_self", Arrays.asList(
             "/reader_credit.html",
             "/reader_credit_history.html"
+        ));
+
+        URL_PERMISSION_MAP.put("credit:manage", Arrays.asList(
+            "/admin_credit_list.html",
+            "/admin_credit_detail.html",
+            "/lib/credit_list.html"
         ));
 
         // 系统管理
@@ -165,11 +188,16 @@ public class PermissionInterceptor implements HandlerInterceptor {
 
         // 报告
         URL_PERMISSION_MAP.put("report:view_all", Arrays.asList(
-            "/admin_main.html"
+            "/admin_main.html",
+            "/lib/main.html",
+            "/director_dashboard.html",
+            "/admin_asset_dashboard.html",
+            "/admin_run_expired_cleanup.html"
         ));
 
         URL_PERMISSION_MAP.put("report:view_self", Arrays.asList(
             "/reader_main.html",
+            "/reader_home.html",
             "/reader_annual_report.html"
         ));
 
@@ -177,7 +205,8 @@ public class PermissionInterceptor implements HandlerInterceptor {
         URL_PERMISSION_MAP.put("password:change", Arrays.asList(
             "/admin_repasswd.html",
             "/reader_repasswd.html",
-            "/repasswd_do.html"
+            "/admin_repasswd_do",
+            "/reader_repasswd_do"
         ));
     }
 
@@ -190,11 +219,8 @@ public class PermissionInterceptor implements HandlerInterceptor {
         String contextPath = request.getContextPath();
         String path = uri.substring(contextPath.length());
 
-        // 检查是否是公开URL
-        for (String publicPath : URL_PERMISSION_MAP.get("public")) {
-            if (path.equals(publicPath) || path.startsWith(publicPath)) {
-                return true;
-            }
+        if (isPublicPath(path)) {
+            return true;
         }
 
         HttpSession session = request.getSession();
@@ -244,6 +270,23 @@ public class PermissionInterceptor implements HandlerInterceptor {
         }
 
         return result;
+    }
+
+    private boolean isPublicPath(String path) {
+        for (String publicPath : URL_PERMISSION_MAP.get("public")) {
+            if ("/".equals(publicPath)) {
+                if ("/".equals(path)) {
+                    return true;
+                }
+            } else if (publicPath.endsWith("/")) {
+                if (path.startsWith(publicPath)) {
+                    return true;
+                }
+            } else if (path.equals(publicPath)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -59,9 +59,9 @@
                     </td>
                     <td>
                         <c:if test="${s.status == '待审核'}">
-                            <a href="lib/suggestion_approve.html?suggId=${s.suggId}" class="btn btn-xs btn-success"
+                            <a href="${pageContext.request.contextPath}/lib/suggestion_approve.html?suggId=${s.suggId}" class="btn btn-xs btn-success"
                                onclick="return confirm('确认通过？');">通过</a>
-                            <a href="lib/suggestion_reject.html?suggId=${s.suggId}" class="btn btn-xs btn-default"
+                            <a href="${pageContext.request.contextPath}/lib/suggestion_reject.html?suggId=${s.suggId}" class="btn btn-xs btn-default"
                                onclick="return confirm('确认驳回？');">驳回</a>
                         </c:if>
                     </td>

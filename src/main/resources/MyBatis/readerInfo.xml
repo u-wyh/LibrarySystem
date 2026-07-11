@@ -3,10 +3,29 @@
 <!-- 作用：ReaderInfoDao 的 MyBatis 映射文件，编写读者档案管理 SQL。 -->
 <mapper namespace="com.library.dao.ReaderInfoDao">
     <select id="getAllReaderInfo" resultType="com.library.bean.ReaderInfo">
-        select * from reader_info
+        select reader_id as readerId,
+               name,
+               sex,
+               birth,
+               address,
+               reader_no as readerNo,
+               reader_type as readerType,
+               role_id as roleId
+        from reader_info
     </select>
     <select id="findReaderInfoByReaderId" resultType="com.library.bean.ReaderInfo" parameterType="long">
-        select * from reader_info where reader_id = #{reader_id}
+        select ri.reader_id as readerId,
+               ri.name,
+               ri.sex,
+               ri.birth,
+               ri.address,
+               ri.reader_no as readerNo,
+               ri.reader_type as readerType,
+               ri.role_id as roleId,
+               sr.role_name as roleName
+        from reader_info ri
+        left join sys_role sr on ri.role_id = sr.role_id
+        where ri.reader_id = #{reader_id}
     </select>
     <delete id="deleteReaderInfo" parameterType="long">
         delete from reader_info where reader_id = #{reader_id}

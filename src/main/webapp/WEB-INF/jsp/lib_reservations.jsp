@@ -68,11 +68,11 @@
                     </td>
                     <td>
                         <c:if test="${r.status == '已锁定'}">
-                            <a href="lib/pickup_confirm.html?resvId=${r.resvId}" class="btn btn-xs btn-success"
+                            <a href="${pageContext.request.contextPath}/lib/pickup_confirm.html?resvId=${r.resvId}" class="btn btn-xs btn-success"
                                onclick="return confirm('确认该读者已到馆取书？');">确认取书</a>
                         </c:if>
                         <c:if test="${r.status == '排队中' || r.status == '已锁定'}">
-                            <a href="lib/reservation_cancel.html?resvId=${r.resvId}" class="btn btn-xs btn-default"
+                            <a href="${pageContext.request.contextPath}/lib/reservation_cancel.html?resvId=${r.resvId}" class="btn btn-xs btn-default"
                                onclick="return confirm('确认取消该预约？');">取消</a>
                         </c:if>
                     </td>

@@ -11,7 +11,12 @@
     <script src="js/bootstrap.min.js"></script>
     <script>
         $(function () {
-            $('#header').load('admin_header.html');
+            var headerType = '${headerType}';
+            if (headerType === 'librarian') {
+                $('#header').html($('#librarianHeaderTemplate').html());
+            } else {
+                $('#header').load('admin_header.html');
+            }
         });
         var ctx = '${pageContext.request.contextPath}';
 
@@ -47,6 +52,9 @@
     </script>
 </head>
 <body style="margin: 0; padding-top: 80px;">
+    <script type="text/template" id="librarianHeaderTemplate">
+        <%@ include file="librarian_header.jsp" %>
+    </script>
     <div id="header"></div>
 
     <div class="container">

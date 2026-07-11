@@ -19,43 +19,56 @@
 
     <insert id="addSuggestion" parameterType="com.library.bean.PurchaseSuggestion" useGeneratedKeys="true" keyProperty="suggId">
         insert into book_purchase_suggestion(reader_id, book_name, isbn, author, reason, status, create_date)
-        values(#{readerId}, #{bookName}, #{isbn}, #{author}, #{reason}, '待审核', now())
+        values(#{readerId}, #{bookName}, #{isbn}, #{author}, #{reason}, 0, now())
     </insert>
 
     <select id="listByReader" parameterType="long" resultMap="SuggMap">
-        select s.*, ri.name as reader_name
+        select s.sugg_id, s.reader_id, s.book_name, s.isbn, s.author, s.reason,
+               case s.status when 1 then '已通过' when 2 then '已驳回' else '待审核' end as status,
+               s.create_date, s.audit_date, ri.name as reader_name, a.username as auditor_name
         from book_purchase_suggestion s
         left join reader_info ri on s.reader_id = ri.reader_id
+        left join admin a on s.auditor_id = a.admin_id
         where s.reader_id = #{readerId}
         order by s.create_date desc
     </select>
 
     <select id="listAll" resultMap="SuggMap">
-        select s.*, ri.name as reader_name
+        select s.sugg_id, s.reader_id, s.book_name, s.isbn, s.author, s.reason,
+               case s.status when 1 then '已通过' when 2 then '已驳回' else '待审核' end as status,
+               s.create_date, s.audit_date, ri.name as reader_name, a.username as auditor_name
         from book_purchase_suggestion s
         left join reader_info ri on s.reader_id = ri.reader_id
+        left join admin a on s.auditor_id = a.admin_id
         order by s.create_date desc
     </select>
 
     <select id="getById" parameterType="long" resultMap="SuggMap">
-        select s.*, ri.name as reader_name
+        select s.sugg_id, s.reader_id, s.book_name, s.isbn, s.author, s.reason,
+               case s.status when 1 then '已通过' when 2 then '已驳回' else '待审核' end as status,
+               s.create_date, s.audit_date, ri.name as reader_name, a.username as auditor_name
         from book_purchase_suggestion s
         left join reader_info ri on s.reader_id = ri.reader_id
+        left join admin a on s.auditor_id = a.admin_id
         where s.sugg_id = #{suggId}
     </select>
 
     <update id="auditSuggestion" parameterType="map">
         update book_purchase_suggestion
-        set status = #{status},
+        set status = case #{status}
+                when '已通过' then 1
+                when '已驳回' then 2
+                else status
+            end,
             audit_date = now()
         where sugg_id = #{suggId}
     </update>
 
     <select id="suggestionStats" resultType="map">
         select
-            count(*) filter (where status='待审核') as pending,
-            count(*) filter (where status='已通过') as approved,
-            count(*) filter (where status='已驳回') as rejected,
+            count(*) filter (where status=0) as pending,
+            count(*) filter (where status=1) as approved,
+            count(*) filter (where status=2) as rejected,
             count(*) as total
         from book_purchase_suggestion
     </select>

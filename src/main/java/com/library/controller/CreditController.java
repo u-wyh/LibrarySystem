@@ -48,18 +48,21 @@ public class CreditController {
         return modelAndView;
     }
 
-    @RequestMapping("/admin_credit_list.html")
+    @RequestMapping({"/admin_credit_list.html", "/lib/credit_list.html"})
     /**
      * 管理员端信用分列表页面
      */
     public ModelAndView adminCreditList(
             @RequestParam(value = "level", required = false) String level,
-            @RequestParam(value = "readerName", required = false) String readerName) {
+            @RequestParam(value = "readerName", required = false) String readerName,
+            HttpServletRequest request) {
         List<Map<String, Object>> credits = creditService.searchCredits(level, readerName);
         ModelAndView modelAndView = new ModelAndView("admin_credit_list");
         modelAndView.addObject("credits", credits);
         modelAndView.addObject("level", level == null ? "" : level);
         modelAndView.addObject("readerName", readerName == null ? "" : readerName);
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        modelAndView.addObject("headerType", path.startsWith("/lib/") ? "librarian" : "admin");
         return modelAndView;
     }
 

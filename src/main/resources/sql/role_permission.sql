@@ -151,6 +151,9 @@ FROM (
     SELECT 'message:view', '查看消息' UNION ALL
     -- 信用分相关权限
     SELECT 'credit:view_self', '查看个人信用分' UNION ALL
+    SELECT 'credit:manage', '管理读者信用分' UNION ALL
+    -- 通用账号权限
+    SELECT 'password:change', '修改本人密码' UNION ALL
     -- 系统管理权限
     SELECT 'sys:role_manage', '角色管理' UNION ALL
     SELECT 'sys:librarian_manage', '馆员管理' UNION ALL
@@ -183,7 +186,9 @@ WHERE perm_code IN (
     'fine:process',
     'report:view_all',
     'purchase:approve',
-    'message:view'
+    'message:view',
+    'credit:manage',
+    'password:change'
 )
 AND NOT EXISTS (
     SELECT 1 FROM sys_role_permission rp
@@ -200,7 +205,8 @@ WHERE perm_code IN (
     'reserve:create', 'reserve:view_self',
     'report:view_self',
     'message:view',
-    'credit:view_self', 'fine:view_self'
+    'credit:view_self', 'fine:view_self',
+    'password:change'
 )
 AND NOT EXISTS (
     SELECT 1 FROM sys_role_permission rp
@@ -217,7 +223,8 @@ WHERE perm_code IN (
     'reserve:create', 'reserve:view_self',
     'report:view_self',
     'message:view',
-    'credit:view_self', 'fine:view_self'
+    'credit:view_self', 'fine:view_self',
+    'password:change'
 )
 AND NOT EXISTS (
     SELECT 1 FROM sys_role_permission rp
