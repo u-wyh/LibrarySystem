@@ -25,12 +25,14 @@
         order by b.book_id asc
     </select>
     <select id="queryBook" resultType="com.library.bean.Book" parameterType="String">
-        select *, is_recommended as recommendFlag, recommend_time as recommendTime
-        from book_info
-        where name like #{search}
-           or author like #{search}
-           or introduction like #{search}
-        order by book_id asc
+        select b.*, c.class_name as className,
+               b.is_recommended as recommendFlag, b.recommend_time as recommendTime
+        from book_info b
+                 left join class_info c on b.class_id = c.class_id
+        where b.name like #{search}
+           or b.author like #{search}
+           or b.introduction like #{search}
+        order by b.book_id asc
     </select>
     <select id="matchBook" resultType="int" parameterType="String">
         select count(*) from book_info where name like #{search}

@@ -163,6 +163,17 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/reader_announcement_detail.html"
         ));
 
+        // AI 功能
+        URL_PERMISSION_MAP.put("ai:chat", Arrays.asList(
+            "/chat.html",
+            "/ai/chat"
+        ));
+
+        URL_PERMISSION_MAP.put("ai:search", Arrays.asList(
+            "/ai/search",
+            "/ai/initEmbedding"
+        ));
+
         // 信用分
         URL_PERMISSION_MAP.put("credit:view_self", Arrays.asList(
             "/reader_credit.html",

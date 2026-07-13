@@ -113,6 +113,44 @@ public class EmbeddingUtil {
     }
 
     /**
+     * 将 float[] 向量转为 JSON 字符串（供数据库 TEXT 字段存储）。
+     */
+    public String vectorToJson(float[] vector) {
+        if (vector == null) {
+            return "[]";
+        }
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < vector.length; i++) {
+            if (i > 0) sb.append(",");
+            sb.append(vector[i]);
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    /**
+     * 将 JSON 字符串解析为 float[] 向量。
+     */
+    public float[] jsonToVector(String json) {
+        if (json == null || json.trim().isEmpty() || json.equals("[]")) {
+            return null;
+        }
+        try {
+            com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            List<Double> list = mapper.readValue(json,
+                    new com.fasterxml.jackson.core.type.TypeReference<List<Double>>() {});
+            float[] result = new float[list.size()];
+            for (int i = 0; i < list.size(); i++) {
+                result[i] = list.get(i).floatValue();
+            }
+            return result;
+        } catch (Exception e) {
+            System.err.println("[EmbeddingUtil] 解析向量 JSON 失败: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
      * 执行 HTTP POST 请求。
      */
     private String doPost(String urlStr, String jsonBody) {
