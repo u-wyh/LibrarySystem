@@ -57,6 +57,21 @@
         .notice-list { margin-top:18px; border-top:1px solid rgba(0,0,0,0.08); padding-top:14px; }
         .notice-list a { display:block; color:#2c3e50; font-size:13px; line-height:1.7; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .notice-list .empty { color:#999; font-size:13px; margin:0; }
+        .recommend-panel {
+            position: fixed; left: 24px; top: 100px;
+            width: 280px;
+            background: rgba(255,255,255,0.88);
+            border-radius: 12px; padding: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        .recommend-panel h4 { margin-top:0; font-size:16px; color:#2c3e50; }
+        .recommend-item { display:block; padding:10px 0; border-top:1px solid rgba(0,0,0,0.08); color:#2c3e50; text-decoration:none; }
+        .recommend-item:first-of-type { border-top:none; }
+        .recommend-item:hover { color:#5563DE; text-decoration:none; }
+        .recommend-title { font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .recommend-meta { margin-top:3px; font-size:12px; color:#7a8494; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .book-tag { display:inline-block; margin-right:4px; padding:1px 6px; border-radius:8px; font-size:11px; font-weight:600; }
+        .book-tag-rec { background:#fff1f0; color:#cf1322; }
     </style>
 </head>
 <body>
@@ -76,6 +91,20 @@
         <a href="reader_overdue_detail.html">超期明细</a>
         <a href="reader_annual_report.html">年度报告</a>
     </div>
+</div>
+
+<div class="recommend-panel">
+    <h4>书籍推荐</h4>
+    <c:forEach var="b" items="${recommendedBooks}">
+        <a class="recommend-item" href="reader_book_detail.html?bookId=${b.bookId}">
+            <div class="recommend-title">${b.name}</div>
+            <div class="recommend-meta">
+                <c:if test="${b.recommendFlag == 1}"><span class="book-tag book-tag-rec">推荐</span></c:if>
+                ${b.author}
+            </div>
+        </a>
+    </c:forEach>
+    <c:if test="${empty recommendedBooks}"><p style="color:#999;font-size:13px;margin:0;">暂无书籍推荐</p></c:if>
 </div>
 
 <div class="feature-row">

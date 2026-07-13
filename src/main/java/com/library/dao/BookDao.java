@@ -58,6 +58,14 @@ public class BookDao {
     }
 
     /**
+     * 查询首页展示的推荐图书。
+     */
+    public ArrayList<Book> getRecommendedBooks(int limit) {
+        List<Book> result = sqlSessionTemplate.selectList(NAMESPACE + "getRecommendedBooks", limit);
+        return (ArrayList<Book>) result;
+    }
+
+    /**
      * 插入一条图书记录。
      */
     public int addBook(final Book book) {
@@ -94,6 +102,16 @@ public class BookDao {
      */
     public int deleteBook(final long bookId) {
         return sqlSessionTemplate.delete(NAMESPACE + "deleteBook", bookId);
+    }
+
+    /**
+     * 切换推荐标记。
+     */
+    public int updateRecommendFlag(long bookId, int recommendFlag) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("bookId", bookId);
+        params.put("recommendFlag", recommendFlag);
+        return sqlSessionTemplate.update(NAMESPACE + "updateRecommendFlag", params);
     }
 
     /**

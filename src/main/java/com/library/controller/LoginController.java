@@ -93,6 +93,31 @@ public class LoginController {
         return "redirect:/login.html";
     }
 
+    @RequestMapping("/api/sessionStatus")
+    @ResponseBody
+    public HashMap<String, Object> sessionStatus(HttpServletRequest request) {
+        HashMap<String, Object> res = new HashMap<>();
+        if (request.getSession(false) == null) {
+            res.put("loggedIn", false);
+            res.put("identity", "");
+            return res;
+        }
+        if (request.getSession().getAttribute("admin") != null) {
+            res.put("loggedIn", true);
+            res.put("identity", "ADMIN");
+        } else if (request.getSession().getAttribute("librarian") != null) {
+            res.put("loggedIn", true);
+            res.put("identity", "LIBRARIAN");
+        } else if (request.getSession().getAttribute("readercard") != null) {
+            res.put("loggedIn", true);
+            res.put("identity", "READER");
+        } else {
+            res.put("loggedIn", false);
+            res.put("identity", "");
+        }
+        return res;
+    }
+
 
     //负责处理loginCheck.html请求
     //请求参数会根据参数名称默认契约自动绑定到相应方法的入参中

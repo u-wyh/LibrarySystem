@@ -25,6 +25,8 @@ public class Book implements Serializable {
     private String location;
     private String shelf_no;
     private int total_stock;
+    private Integer recommendFlag;
+    private Date recommendTime;
 
     /**
      * 获取图书编号。
@@ -248,5 +250,33 @@ public class Book implements Serializable {
      */
     public void setTotalStock(int total_stock) {
         this.total_stock = total_stock;
+    }
+
+    /**
+     * 获取推荐标记：1-推荐，0-普通。
+     */
+    public Integer getRecommendFlag() {
+        return recommendFlag == null ? 0 : recommendFlag;
+    }
+
+    /**
+     * 设置推荐标记。
+     */
+    public void setRecommendFlag(Integer recommendFlag) {
+        this.recommendFlag = recommendFlag;
+    }
+
+    /**
+     * 获取推荐时间。
+     */
+    public Date getRecommendTime() {
+        return recommendTime;
+    }
+
+    /**
+     * 设置推荐时间。
+     */
+    public void setRecommendTime(Date recommendTime) {
+        this.recommendTime = recommendTime;
     }
 }

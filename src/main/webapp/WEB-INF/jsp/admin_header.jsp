@@ -1,6 +1,11 @@
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%-- 作用：管理员端公共头部模板，统一后台导航菜单与会话入口。 --%>
+<c:if test="${empty admin and empty librarian}">
+    <script>
+        window.top.location.href = '${pageContext.request.contextPath}/login.html';
+    </script>
+</c:if>
 <style>
     .custom-header {
         position: fixed;
@@ -148,3 +153,18 @@
         </c:choose>
     </div>
 </nav>
+<script>
+    (function () {
+        function checkSession() {
+            if (!window.jQuery) return;
+            $.getJSON('${pageContext.request.contextPath}/api/sessionStatus', function (res) {
+                if (!res || !res.loggedIn || (res.identity !== 'ADMIN' && res.identity !== 'LIBRARIAN')) {
+                    window.top.location.href = '${pageContext.request.contextPath}/login.html';
+                }
+            }).fail(function () {
+                window.top.location.href = '${pageContext.request.contextPath}/login.html';
+            });
+        }
+        setInterval(checkSession, 30000);
+    })();
+</script>

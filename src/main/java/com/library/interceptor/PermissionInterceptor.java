@@ -30,6 +30,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/index.jsp",
             "/",
             "/api/loginCheck",
+            "/api/sessionStatus",
             "/api/registerReader",
             "/lib/login.html",
             "/lib/loginCheck",
@@ -59,6 +60,7 @@ public class PermissionInterceptor implements HandlerInterceptor {
         URL_PERMISSION_MAP.put("book:edit", Arrays.asList(
             "/updatebook.html",
             "/book_edit_do.html",
+            "/book_recommend_flag.html",
             "/lib/damage_report.html",
             "/lib/lost_report.html"
         ));

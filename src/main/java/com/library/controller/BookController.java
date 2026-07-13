@@ -185,6 +185,21 @@ public class BookController {
         return "redirect:/admin_books.html";
     }
 
+    @RequestMapping("/book_recommend_flag.html")
+    /**
+     * 设置或取消图书推荐标记。
+     */
+    public String updateRecommendFlag(@RequestParam("bookId") long bookId,
+                                      @RequestParam("enabled") int enabled,
+                                      RedirectAttributes redirectAttributes) {
+        if (bookService.updateRecommendFlag(bookId, enabled == 1)) {
+            redirectAttributes.addFlashAttribute("succ", enabled == 1 ? "已加入首页推荐" : "已取消首页推荐");
+        } else {
+            redirectAttributes.addFlashAttribute("error", "推荐标记更新失败");
+        }
+        return "redirect:/admin_books.html";
+    }
+
     @RequestMapping("/admin_book_detail.html")
     /**
      * 根据图书编号加载管理员端图书详情页面。

@@ -8,6 +8,7 @@ import com.library.bean.AnnualReport;
 import com.library.bean.ReaderCard;
 import com.library.service.AnnualReportService;
 import com.library.service.AnnouncementService;
+import com.library.service.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +27,9 @@ public class ReaderHomeController {
 
     @Autowired
     private AnnouncementService announcementService;
+
+    @Autowired
+    private BookService bookService;
 
     @RequestMapping("/reader_home.html")
     public ModelAndView home(HttpSession session) {
@@ -54,6 +58,7 @@ public class ReaderHomeController {
             mv.addObject("recommends", new java.util.ArrayList<>());
         }
         mv.addObject("announcements", announcementService.listLatestPublishedForRole((String) session.getAttribute("roleName"), 4));
+        mv.addObject("recommendedBooks", bookService.getRecommendedBooks(6));
         return mv;
     }
 }

@@ -54,6 +54,10 @@
         .table-modern tbody tr:hover { background: #f8fbff; }
         .stock-badge { display: inline-block; min-width: 34px; text-align: center; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #ecf7ff; color: #2d8cf0; }
         .stock-badge.low { background: #fff3e6; color: #d48806; }
+        .flag-row { display: flex; gap: 4px; flex-wrap: wrap; }
+        .flag-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+        .flag-rec { background: #fff1f0; color: #cf1322; }
+        .flag-empty { color: #9aa4b2; font-size: 12px; }
         .ops { display: flex; gap: 6px; flex-wrap: wrap; }
         .alert { border-radius: 10px; border: none; }
     </style>
@@ -137,6 +141,7 @@
                         <th>ISBN</th>
                         <th>价格</th>
                         <th>状态</th>
+                        <th>首页推荐</th>
                         <th>可借/总库</th>
                         <th>操作</th>
                     </tr>
@@ -185,11 +190,25 @@
                                     <c:otherwise>${book.status}</c:otherwise>
                                 </c:choose>
                             </td>
+                            <td>
+                                <div class="flag-row">
+                                    <c:if test="${book.recommendFlag == 1}"><span class="flag-badge flag-rec">推荐</span></c:if>
+                                    <c:if test="${book.recommendFlag != 1}"><span class="flag-empty">未推荐</span></c:if>
+                                </div>
+                            </td>
                             <td><span class="stock-badge ${book.number <= 3 ? 'low' : ''}"><c:out value="${book.number}"/></span> / <c:out value="${book.totalStock}"/></td>
                             <td>
                                 <div class="ops">
                                     <a href="admin_book_detail.html?bookId=<c:out value='${book.bookId}'/>" class="btn-solid btn-info2 btn-mini">详情</a>
                                     <a href="updatebook.html?bookId=<c:out value='${book.bookId}'/>" class="btn-solid btn-warning2 btn-mini">编辑</a>
+                                    <c:choose>
+                                        <c:when test="${book.recommendFlag == 1}">
+                                            <a href="book_recommend_flag.html?bookId=<c:out value='${book.bookId}'/>&enabled=0" class="btn-solid btn-warning2 btn-mini">取消推荐</a>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <a href="book_recommend_flag.html?bookId=<c:out value='${book.bookId}'/>&enabled=1" class="btn-solid btn-success2 btn-mini">首页推荐</a>
+                                        </c:otherwise>
+                                    </c:choose>
                                     <a href="deletebook.html?bookId=<c:out value='${book.bookId}'/>" class="btn-solid btn-danger2 btn-mini">删除</a>
                                 </div>
                             </td>

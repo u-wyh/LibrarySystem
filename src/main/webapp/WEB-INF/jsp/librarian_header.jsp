@@ -1,5 +1,10 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<c:if test="${empty librarian}">
+    <script>
+        window.top.location.href = '${pageContext.request.contextPath}/login.html';
+    </script>
+</c:if>
 <nav class="navbar navbar-default navbar-fixed-top" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
     <div class="container">
         <div class="navbar-header">
@@ -69,3 +74,18 @@
         </div>
     </div>
 </nav>
+<script>
+    (function () {
+        function checkSession() {
+            if (!window.jQuery) return;
+            $.getJSON('${pageContext.request.contextPath}/api/sessionStatus', function (res) {
+                if (!res || !res.loggedIn || res.identity !== 'LIBRARIAN') {
+                    window.top.location.href = '${pageContext.request.contextPath}/login.html';
+                }
+            }).fail(function () {
+                window.top.location.href = '${pageContext.request.contextPath}/login.html';
+            });
+        }
+        setInterval(checkSession, 30000);
+    })();
+</script>

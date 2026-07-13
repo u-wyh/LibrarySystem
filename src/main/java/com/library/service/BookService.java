@@ -37,6 +37,13 @@ public class BookService {
     }
 
     /**
+     * 获取读者首页展示的推荐图书。
+     */
+    public ArrayList<Book> getRecommendedBooks(int limit) {
+        return bookDao.getRecommendedBooks(limit <= 0 ? 6 : limit);
+    }
+
+    /**
      * 判断是否存在匹配关键字的图书。
      */
     public boolean matchBook(String searchWord) {
@@ -76,6 +83,13 @@ public class BookService {
      */
     public boolean deleteBook(Long bookId) {
         return bookDao.deleteBook(bookId) > 0;
+    }
+
+    /**
+     * 设置或取消推荐标记。
+     */
+    public boolean updateRecommendFlag(Long bookId, boolean enabled) {
+        return bookDao.updateRecommendFlag(bookId, enabled ? 1 : 0) > 0;
     }
 
 }

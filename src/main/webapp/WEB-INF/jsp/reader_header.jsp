@@ -1,5 +1,11 @@
 <%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%-- 作用：读者端公共头部模板，统一读者侧导航与个人中心入口。 --%>
+<c:if test="${empty readercard}">
+    <script>
+        window.top.location.href = '${pageContext.request.contextPath}/login.html';
+    </script>
+</c:if>
 <style>
     .custom-header {
         position: fixed;
@@ -247,6 +253,16 @@
                 $('#unreadBadge').text(res.count).show();
             }
         });
+
+        setInterval(function () {
+            $.getJSON('${pageContext.request.contextPath}/api/sessionStatus', function (res) {
+                if (!res || !res.loggedIn || res.identity !== 'READER') {
+                    window.top.location.href = '${pageContext.request.contextPath}/login.html';
+                }
+            }).fail(function () {
+                window.top.location.href = '${pageContext.request.contextPath}/login.html';
+            });
+        }, 30000);
 
         // 更新滚动阴影效果
         function updateScrollShadows() {

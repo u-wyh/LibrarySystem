@@ -4,9 +4,9 @@
 <mapper namespace="com.library.dao.BookDao">
     <insert id="addBook" parameterType="com.library.bean.Book">
         insert into book_info
-        (name, author, publish, isbn, introduction, language, price, pub_date, class_id, number, status, location, shelf_no, total_stock)
+        (name, author, publish, isbn, introduction, language, price, pub_date, class_id, number, status, location, shelf_no, total_stock, is_recommended, recommend_time)
         values
-        (#{name}, #{author}, #{publish}, #{ISBN}, #{introduction}, #{language}, #{price}, #{pub_date}, #{class_id}, #{number}, #{status}, #{location}, #{shelfNo}, #{totalStock})
+        (#{name}, #{author}, #{publish}, #{ISBN}, #{introduction}, #{language}, #{price}, #{pub_date}, #{class_id}, #{number}, #{status}, #{location}, #{shelfNo}, #{totalStock}, 0, null)
     </insert>
     <update id="editBook" parameterType="com.library.bean.Book">
         update book_info set name=#{name}, author=#{author},
@@ -17,14 +17,19 @@
         where book_id=#{book_id}
     </update>
     <select id="getAllBooks" resultType="com.library.bean.Book">
-        select b.*, c.class_name as className
+        select b.*, c.class_name as className,
+               b.is_recommended as recommendFlag,
+               b.recommend_time as recommendTime
         from book_info b
                  left join class_info c on b.class_id = c.class_id
         order by b.book_id asc
     </select>
     <select id="queryBook" resultType="com.library.bean.Book" parameterType="String">
-        select * from book_info where name like #{search}
-        or author like #{search} or introduction like #{search}
+        select *, is_recommended as recommendFlag, recommend_time as recommendTime
+        from book_info
+        where name like #{search}
+           or author like #{search}
+           or introduction like #{search}
         order by book_id asc
     </select>
     <select id="matchBook" resultType="int" parameterType="String">
@@ -32,7 +37,9 @@
         or author like #{search} or introduction like #{search}
     </select>
     <select id="queryBooksByConditions" resultType="com.library.bean.Book" parameterType="map">
-        select b.*, c.class_name as className
+        select b.*, c.class_name as className,
+               b.is_recommended as recommendFlag,
+               b.recommend_time as recommendTime
         from book_info b
                  left join class_info c on b.class_id = c.class_id
         <where>
@@ -65,8 +72,26 @@
         </where>
     </select>
     <select id="getBook" resultType="com.library.bean.Book" parameterType="long">
-        select * from book_info where book_id = #{book_id}
+        select *, is_recommended as recommendFlag, recommend_time as recommendTime
+        from book_info
+        where book_id = #{book_id}
     </select>
+    <select id="getRecommendedBooks" resultType="com.library.bean.Book" parameterType="int">
+        select b.*, c.class_name as className,
+               b.is_recommended as recommendFlag,
+               b.recommend_time as recommendTime
+        from book_info b
+                 left join class_info c on b.class_id = c.class_id
+        where b.is_recommended = 1
+        order by coalesce(b.recommend_time, b.pub_date, current_timestamp) desc, b.book_id desc
+        limit #{_parameter}
+    </select>
+    <update id="updateRecommendFlag" parameterType="map">
+        update book_info
+        set is_recommended = #{recommendFlag},
+            recommend_time = case when #{recommendFlag} = 1 then current_timestamp else recommend_time end
+        where book_id = #{bookId}
+    </update>
     <delete id="deleteBook" parameterType="long">
         delete from book_info where book_id = #{book_id}
     </delete>
