@@ -23,6 +23,22 @@
         .chat-input-area button { padding: 10px 24px; background: #5563DE; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; transition: 0.2s; }
         .chat-input-area button:hover { background: #4452c9; }
         .chat-input-area button:disabled { background: #b0b0b0; cursor: not-allowed; }
+        .btn-voice {
+            width: 40px; height: 40px; border-radius: 50%; border: none;
+            background: #f0f0f0; color: #555; font-size: 18px;
+            cursor: pointer; transition: 0.2s; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-voice:hover { background: #e0e0e0; border-color: #5563DE; color: #5563DE; }
+        .btn-voice.listening {
+            background: #ff4d4f; color: #fff;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255,77,79,0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255,77,79,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,77,79,0); }
+        }
         .chat-actions { padding: 8px 30px 4px; display: flex; gap: 8px; }
         .chat-actions button { padding: 4px 12px; background: #f0f0f0; color: #555; border: 1px solid #d9d9d9; border-radius: 14px; font-size: 12px; cursor: pointer; transition: 0.2s; }
         .chat-actions button:hover { background: #e0e0e0; border-color: #5563DE; color: #5563DE; }
@@ -77,6 +93,7 @@
     <div class="chat-input-area">
         <input type="text" id="userInput" placeholder="搜书、借书、还书，直接跟我说..." maxlength="200"
                onkeydown="if(event.key==='Enter') sendMessage()">
+        <button id="voiceBtn" class="btn-voice" onclick="toggleVoice()" title="语音输入">🎤</button>
         <button id="sendBtn" onclick="sendMessage()">发送</button>
     </div>
 </div>
@@ -255,6 +272,83 @@
 
     function esc(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
     function escAttr(s) { return esc(s).replace(/'/g,'&#39;'); }
+
+    // ============================================================
+    // 语音输入
+    // ============================================================
+    var recognition = null;
+    var isListening = false;
+    var voiceBtn = document.getElementById('voiceBtn');
+
+    function toggleVoice() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            appendMessage('bot', '<span class="hint-text">你的浏览器不支持语音识别，请使用 Chrome 浏览器 🫣</span>');
+            return;
+        }
+
+        if (isListening) {
+            stopVoice();
+            return;
+        }
+
+        startVoice();
+    }
+
+    function startVoice() {
+        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.lang = 'zh-CN';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        isListening = true;
+        voiceBtn.textContent = '⏹';
+        voiceBtn.className = 'btn-voice listening';
+        voiceBtn.title = '点击停止';
+
+        appendMessage('bot', '<span class="hint-text">🎤 正在听你说话...</span>');
+
+        recognition.onresult = function (event) {
+            var transcript = event.results[0][0].transcript;
+            stopVoice();
+            // 填到输入框并自动发送
+            userInput.value = transcript;
+            appendMessage('bot', '<span class="hint-text">✅ 识别成功，正在处理...</span>');
+            sendMessage();
+        };
+
+        recognition.onerror = function (event) {
+            stopVoice();
+            var msg = '语音识别失败';
+            if (event.error === 'no-speech') msg = '没有检测到语音，请重试';
+            else if (event.error === 'audio-capture') msg = '找不到麦克风，请检查权限';
+            else if (event.error === 'not-allowed') msg = '麦克风权限被拒绝，请在浏览器中允许麦克风访问';
+            appendMessage('bot', '<span class="hint-text">' + msg + '</span>');
+        };
+
+        recognition.onend = function () {
+            stopVoice();
+        };
+
+        try {
+            recognition.start();
+        } catch (e) {
+            stopVoice();
+            appendMessage('bot', '<span class="hint-text">启动语音识别失败：' + e.message + '</span>');
+        }
+    }
+
+    function stopVoice() {
+        isListening = false;
+        voiceBtn.textContent = '🎤';
+        voiceBtn.className = 'btn-voice';
+        voiceBtn.title = '语音输入';
+        if (recognition) {
+            try { recognition.stop(); } catch (e) { /* ignore */ }
+            recognition = null;
+        }
+    }
 </script>
 </body>
 </html>
