@@ -155,6 +155,7 @@ FROM (
     -- 信用分相关权限
     SELECT 'credit:view_self', '查看个人信用分' UNION ALL
     SELECT 'credit:manage', '管理读者信用分' UNION ALL
+    SELECT 'borrow_rule:manage', '借阅规则配置' UNION ALL
     -- 通用账号权限
     SELECT 'password:change', '修改本人密码' UNION ALL
     -- 系统管理权限
@@ -192,6 +193,7 @@ WHERE perm_code IN (
     'message:view',
     'announcement:manage', 'announcement:view',
     'credit:manage',
+    'borrow_rule:manage',
     'password:change'
 )
 AND NOT EXISTS (

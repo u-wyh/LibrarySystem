@@ -22,7 +22,7 @@
     <h2>⚠️ 超期明细</h2>
     <div class="alert alert-warning">
         您当前信用分：<strong>${credit.creditScore}</strong>（等级：${credit.creditLevel}）<br>
-        请尽快归还以下图书以恢复借阅权限。每逾期 1 天产生 0.5 元滞纳金。
+        当前借阅期限为 <strong>${borrowDays}</strong> 天，每逾期 1 天产生 <strong>${finePerDay}</strong> 元滞纳金。
     </div>
 
     <div class="panel panel-default">
@@ -34,15 +34,14 @@
             <tbody>
             <c:set var="total" value="0" />
             <c:forEach var="l" items="${overdueList}">
-                <c:set var="days" value="${(now - l.lendDate.time - 30*86400000) / 86400000}" />
                 <tr>
                     <td>${l.ser_num}</td>
                     <td>${l.bookName}</td>
                     <td><fmt:formatDate value="${l.lendDate}" pattern="yyyy-MM-dd"/></td>
-                    <td><span class="label label-danger">${days > 0 ? days : 0} 天</span></td>
-                    <td>${(days > 0 ? days : 0) * 0.5} 元</td>
+                    <td><span class="label label-danger">${l.overdueDays} 天</span></td>
+                    <td>${l.fineAmount} 元</td>
                 </tr>
-                <c:set var="total" value="${total + (days > 0 ? days : 0) * 0.5}" />
+                <c:set var="total" value="${total + l.fineAmount}" />
             </c:forEach>
             <c:if test="${empty overdueList}">
                 <tr><td colspan="5" class="text-center" style="color:#999;padding:20px;">无逾期图书</td></tr>

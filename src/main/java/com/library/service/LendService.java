@@ -63,6 +63,9 @@ public class LendService {
         if (overdueDays <= 0) {
             creditService.onTimeReturn(readerId);
         } else {
+            java.math.BigDecimal fine = creditService.getFinePerDay(readerId)
+                    .multiply(new java.math.BigDecimal(overdueDays));
+            creditService.addFineAmount(readerId, fine.doubleValue());
             creditService.overdueReturn(readerId, overdueDays);
         }
     }
@@ -74,7 +77,7 @@ public class LendService {
     public boolean lendBook(long bookId,long readerId){
         // 检查借阅权限（信用分 >= 60）
         if (!creditService.hasBorrowPermission(readerId)) {
-            throw new IllegalStateException("您的借阅权限已被冻结（信用分低于60），请先缴纳罚款或归还逾期图书。");
+            throw new IllegalStateException("您的借阅权限已被冻结（信用分低于" + creditService.getMinCreditScore(readerId) + "），请先缴纳罚款或归还逾期图书。");
         }
         // 检查借阅上限
         int activeCount = lendDao.countActiveBorrows(readerId);
@@ -132,6 +135,13 @@ public class LendService {
 
     public ArrayList<Lend> allOverdue() {
         return lendDao.allOverdueLendList();
+    }
+
+    public java.math.BigDecimal calculateFine(Lend lend) {
+        if (lend == null) {
+            return java.math.BigDecimal.ZERO;
+        }
+        return lend.getFineAmount();
     }
 
     private java.util.Date parseDate(String s) {

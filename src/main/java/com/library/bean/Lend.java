@@ -4,6 +4,7 @@
 package com.library.bean;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class Lend implements Serializable {
@@ -17,6 +18,9 @@ public class Lend implements Serializable {
     private String reader_name;
     private String reader_no;
     private Integer overdue_days;
+    private Integer borrow_days;
+    private BigDecimal fine_amount;
+    private BigDecimal fine_per_day;
 
     /**
      * 获取读者编号。
@@ -130,5 +134,29 @@ public class Lend implements Serializable {
 
     public void setOverdueDays(Integer overdueDays) {
         this.overdue_days = overdueDays;
+    }
+
+    public Integer getBorrowDays() {
+        return borrow_days;
+    }
+
+    public void setBorrowDays(Integer borrowDays) {
+        this.borrow_days = borrowDays;
+    }
+
+    public BigDecimal getFineAmount() {
+        return fine_amount == null ? BigDecimal.ZERO : fine_amount;
+    }
+
+    public void setFineAmount(BigDecimal fineAmount) {
+        this.fine_amount = fineAmount;
+    }
+
+    public BigDecimal getFinePerDay() {
+        return fine_per_day == null ? BigDecimal.ZERO : fine_per_day;
+    }
+
+    public void setFinePerDay(BigDecimal finePerDay) {
+        this.fine_per_day = finePerDay;
     }
 }

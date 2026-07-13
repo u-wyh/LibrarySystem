@@ -50,7 +50,8 @@ public class LibrarianController {
     private MessageService messageService;
 
     @RequestMapping("/login.html")
-    public ModelAndView libLogin() {
+    public ModelAndView libLogin(HttpServletRequest request) {
+        clearSession(request);
         return new ModelAndView("librarian_login");
     }
 
@@ -75,11 +76,15 @@ public class LibrarianController {
     }
 
     private HttpSession resetSession(HttpServletRequest request) {
+        clearSession(request);
+        return request.getSession(true);
+    }
+
+    private void clearSession(HttpServletRequest request) {
         HttpSession oldSession = request.getSession(false);
         if (oldSession != null) {
             oldSession.invalidate();
         }
-        return request.getSession(true);
     }
 
     @RequestMapping("/main.html")
@@ -92,7 +97,7 @@ public class LibrarianController {
 
     @RequestMapping("/logout.html")
     public String libLogout(HttpServletRequest request) {
-        request.getSession().invalidate();
+        clearSession(request);
         return "redirect:/lib/login.html";
     }
 
@@ -222,11 +227,8 @@ public class LibrarianController {
             ra.addFlashAttribute("error", "未找到该借阅记录");
             return "redirect:/lib/overdue_list.html";
         }
-        long days = 0;
-        if (target.getLendDate() != null) {
-            days = Math.max(0, (System.currentTimeMillis() - target.getLendDate().getTime()) / 86400000 - 30);
-        }
-        double fine = days * 0.5;
+        int days = target.getOverdueDays() == null ? 0 : target.getOverdueDays();
+        java.math.BigDecimal fine = lendService.calculateFine(target);
         String title = "图书催还通知";
         String content = "您借阅的《" + target.getBookName() + "》已逾期 " + days + " 天，请尽快归还，滞纳金 " + fine + " 元。";
         boolean ok = messageService.send(target.getReaderId(), title, content, "OVERDUE_REMIND");
@@ -240,18 +242,14 @@ public class LibrarianController {
         ExcelExportUtil util = new ExcelExportUtil("全馆逾期催还名单");
         util.addHeader(new String[]{"借阅流水号", "读者学号", "读者姓名", "图书名", "借出日期", "逾期天数", "滞纳金"});
         for (Lend l : overdue) {
-            long days = 0;
-            if (l.getLendDate() != null) {
-                days = Math.max(0, (System.currentTimeMillis() - l.getLendDate().getTime()) / 86400000 - 30);
-            }
             util.addRow(new Object[]{
                     l.getSer_num(),
                     l.getReaderId(),
                     l.getReaderName(),
                     l.getBookName(),
                     l.getLendDate(),
-                    days,
-                    days * 0.5
+                    l.getOverdueDays(),
+                    l.getFineAmount()
             });
         }
         util.write(response, "overdue_reminder.xlsx");

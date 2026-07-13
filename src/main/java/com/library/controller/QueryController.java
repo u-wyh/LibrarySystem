@@ -62,13 +62,10 @@ public class QueryController {
             return new ModelAndView("redirect:/login.html");
         }
         ArrayList<com.library.bean.Lend> overdue = lendService.myOverdue(rc.getReaderId());
-        // 计算滞纳金（粗略：0.5 元/天）
-        double totalFine = 0;
-        for (com.library.bean.Lend l : overdue) {
-            // overdue_days 字段在 SQL 中计算
-        }
         mv.addObject("overdueList", overdue);
         mv.addObject("credit", creditService.getCreditInfo(rc.getReaderId()));
+        mv.addObject("borrowDays", creditService.getBorrowDays(rc.getReaderId()));
+        mv.addObject("finePerDay", creditService.getFinePerDay(rc.getReaderId()));
         return mv;
     }
 

@@ -131,7 +131,7 @@
                         <p style="color: #666; margin-top: 20px;">
                             <c:choose>
                                 <c:when test="${credit.creditLevel == '冻结'}">
-                                    您的借阅权限已被冻结，信用分低于60分。请先缴纳罚款或归还逾期图书。
+                                    您的借阅权限已被冻结，信用分低于${minCreditScore}分。请先缴纳罚款或归还逾期图书。
                                 </c:when>
                                 <c:when test="${credit.creditScore >= 90}">
                                     恭喜您成为特权用户，享受借阅数量和借阅期限的双重优惠！
@@ -186,7 +186,7 @@
                         </div>
                         <div class="row text-center" style="margin-top: 15px;">
                             <div class="col-xs-4">
-                                <span class="label label-danger">冻结 (&lt;60)</span>
+                                <span class="label label-danger">冻结 (&lt;${minCreditScore})</span>
                                 <p class="text-muted" style="font-size: 12px; margin-top: 5px;">暂停借阅</p>
                             </div>
                             <div class="col-xs-4">
@@ -212,7 +212,7 @@
                                         <span class="glyphicon glyphicon-book" style="font-size: 36px; color: #FF9800;"></span>
                                     </div>
                                     <strong>借阅数量加倍</strong>
-                                    <p class="text-muted" style="font-size: 13px; margin-top: 5px;">可同时借阅10本图书<br><small>普通用户仅5本</small></p>
+                                    <p class="text-muted" style="font-size: 13px; margin-top: 5px;">当前规则可借 ${borrowLimit} 本图书</p>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -221,7 +221,7 @@
                                         <span class="glyphicon glyphicon-time" style="font-size: 36px; color: #FF9800;"></span>
                                     </div>
                                     <strong>借阅期限延长</strong>
-                                    <p class="text-muted" style="font-size: 13px; margin-top: 5px;">借阅期限60天<br><small>普通用户仅30天</small></p>
+                                    <p class="text-muted" style="font-size: 13px; margin-top: 5px;">当前借阅期限 ${borrowDays} 天</p>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -255,7 +255,7 @@
                                 <td>新注册读者默认100分</td>
                             </tr>
                             <tr>
-                                <td>按时还书（≤30天）</td>
+                                <td>按时还书（≤${borrowDays}天）</td>
                                 <td><span class="label label-success">+2</span></td>
                                 <td>每次按时还书加2分，上限120分</td>
                             </tr>
@@ -285,9 +285,9 @@
                     <div style="margin-top: 20px;">
                         <h4>信用等级</h4>
                         <ul>
-                            <li><strong>冻结（<60分）</strong>：暂停借阅权限，需处理逾期罚款</li>
-                            <li><strong>正常（60-89分）</strong>：正常借阅，上限5本，期限30天</li>
-                            <li><strong>特权（≥90分）</strong>：享受加倍权益，上限10本，期限60天</li>
+                            <li><strong>冻结（低于${minCreditScore}分）</strong>：暂停借阅和预约权限，需处理逾期罚款</li>
+                            <li><strong>当前规则</strong>：最多可借/预约 ${borrowLimit} 本，借阅期限 ${borrowDays} 天，逾期罚金 ${finePerDay} 元/天</li>
+                            <li><strong>信用维护</strong>：按时还书可提升信用分，逾期还书会扣减信用分</li>
                         </ul>
                     </div>
                 </div>

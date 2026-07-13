@@ -13,9 +13,12 @@
         where lend_date &gt;= date_trunc('month', current_date)
     </select>
     <select id="monthlyOverdue" resultType="int">
-        select count(*) from lend_list
-        where back_date is null
-          and (lend_date + interval '30 day') &lt; current_timestamp
+        select count(*)
+        from lend_list l
+                 left join reader_info r on l.reader_id = r.reader_id
+                 left join borrow_rule br on br.reader_type = coalesce(r.reader_type, '学生') and br.enabled = 1
+        where l.back_date is null
+          and (l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')) &lt; current_timestamp
     </select>
     <select id="monthlyAddBook" resultType="int">
         select count(*) from book_info

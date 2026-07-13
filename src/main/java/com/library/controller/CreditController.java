@@ -40,7 +40,9 @@ public class CreditController {
 
         // 计算借阅权限和借阅上限
         int creditScore = ((Number) creditInfo.getOrDefault("creditScore", 100)).intValue();
-        modelAndView.addObject("hasPermission", creditScore >= 60);
+        modelAndView.addObject("minCreditScore", creditService.getMinCreditScore(readerId));
+        modelAndView.addObject("finePerDay", creditService.getFinePerDay(readerId));
+        modelAndView.addObject("hasPermission", creditScore >= creditService.getMinCreditScore(readerId));
         modelAndView.addObject("isPrivileged", creditScore >= 90);
         modelAndView.addObject("borrowLimit", creditService.getBorrowLimit(readerId));
         modelAndView.addObject("borrowDays", creditService.getBorrowDays(readerId));
@@ -83,6 +85,8 @@ public class CreditController {
         res.put("credit", info);
         res.put("borrowLimit", creditService.getBorrowLimit(readerId));
         res.put("borrowDays", creditService.getBorrowDays(readerId));
+        res.put("minCreditScore", creditService.getMinCreditScore(readerId));
+        res.put("finePerDay", creditService.getFinePerDay(readerId));
         return res;
     }
 }

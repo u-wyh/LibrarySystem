@@ -1,5 +1,5 @@
 /**
- * 作用：信用分拦截器，检查读者是否被冻结（信用分<60）
+ * 作用：信用分拦截器，检查读者是否达到借阅规则要求的最低信用分
  */
 package com.library.interceptor;
 
@@ -71,9 +71,19 @@ public class CreditInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        // 信用分<60，被冻结
-        if (creditScore < 60) {
-            request.setAttribute("error", "您的借阅权限已被冻结（信用分低于60），请先缴纳罚款或归还逾期图书。");
+        int minCreditScore = creditService == null ? 60 : creditService.getMinCreditScore(readerId);
+        if (creditScore < minCreditScore) {
+            request.setAttribute("error", "您的借阅权限已被冻结（信用分低于" + minCreditScore + "），请先缴纳罚款或归还逾期图书。");
+            if (creditService != null) {
+                Map<String, Object> creditInfo = creditService.getCreditInfo(readerId);
+                request.setAttribute("credit", creditInfo);
+                request.setAttribute("minCreditScore", minCreditScore);
+                request.setAttribute("finePerDay", creditService.getFinePerDay(readerId));
+                request.setAttribute("borrowLimit", creditService.getBorrowLimit(readerId));
+                request.setAttribute("borrowDays", creditService.getBorrowDays(readerId));
+                request.setAttribute("hasPermission", false);
+                request.setAttribute("isPrivileged", creditScore >= 90);
+            }
             request.getRequestDispatcher("/WEB-INF/jsp/reader_credit.jsp").forward(request, response);
             return false;
         }

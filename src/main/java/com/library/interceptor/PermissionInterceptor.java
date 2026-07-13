@@ -175,6 +175,11 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/lib/credit_list.html"
         ));
 
+        URL_PERMISSION_MAP.put("borrow_rule:manage", Arrays.asList(
+            "/admin_borrow_rules.html",
+            "/admin_borrow_rule_update.html"
+        ));
+
         // 系统管理
         URL_PERMISSION_MAP.put("sys:role_manage", Arrays.asList(
             "/admin_role_mgmt.html",

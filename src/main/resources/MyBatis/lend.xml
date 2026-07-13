@@ -81,7 +81,7 @@
             </if>
             <if test="status == 'overdue'">
                 and l.back_date is null
-                and (l.lend_date + (select case when rc.credit_score >= 90 then interval '60 day' else interval '30 day' end from reader_credit rc where rc.reader_id = l.reader_id)) &lt; current_timestamp
+                and (l.lend_date + (coalesce((select br.borrow_days from reader_info ri join borrow_rule br on br.reader_type = coalesce(ri.reader_type, '学生') and br.enabled = 1 where ri.reader_id = l.reader_id limit 1), 30) * interval '1 day')) &lt; current_timestamp
             </if>
         </where>
         order by l.lend_date desc, l.ser_num desc
@@ -90,25 +90,33 @@
     <!-- 读者当前逾期列表（用于超期明细） -->
     <select id="myOverdueLendList" parameterType="long" resultType="com.library.bean.Lend">
         select l.*, b.name as book_name, r.name as reader_name,
-               GREATEST(0, EXTRACT(DAY FROM (current_timestamp - l.lend_date - (select case when rc.credit_score >= 90 then interval '60 day' else interval '30 day' end from reader_credit rc where rc.reader_id = l.reader_id)))::int) as overdue_days
+               coalesce(br.borrow_days, 30) as borrow_days,
+               coalesce(br.fine_per_day, 0.50) as fine_per_day,
+               GREATEST(0, EXTRACT(DAY FROM (current_timestamp - l.lend_date - (coalesce(br.borrow_days, 30) * interval '1 day')))::int) as overdue_days,
+               (GREATEST(0, EXTRACT(DAY FROM (current_timestamp - l.lend_date - (coalesce(br.borrow_days, 30) * interval '1 day')))::int) * coalesce(br.fine_per_day, 0.50)) as fine_amount
         from lend_list l
                  left join book_info b on l.book_id = b.book_id
                  left join reader_info r on l.reader_id = r.reader_id
+                 left join borrow_rule br on br.reader_type = coalesce(r.reader_type, '学生') and br.enabled = 1
         where l.reader_id = #{readerId}
           and l.back_date is null
-          and (l.lend_date + (select case when rc.credit_score >= 90 then interval '60 day' else interval '30 day' end from reader_credit rc where rc.reader_id = l.reader_id)) &lt; current_timestamp
+          and (l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')) &lt; current_timestamp
         order by l.lend_date asc
     </select>
 
     <!-- 馆员端全馆逾期列表（含读者信息） -->
     <select id="allOverdueLendList" resultType="com.library.bean.Lend">
         select l.*, b.name as book_name, r.name as reader_name, r.reader_no,
-               GREATEST(0, EXTRACT(DAY FROM (current_timestamp - l.lend_date - (select case when rc.credit_score >= 90 then interval '60 day' else interval '30 day' end from reader_credit rc where rc.reader_id = l.reader_id)))::int) as overdue_days
+               coalesce(br.borrow_days, 30) as borrow_days,
+               coalesce(br.fine_per_day, 0.50) as fine_per_day,
+               GREATEST(0, EXTRACT(DAY FROM (current_timestamp - l.lend_date - (coalesce(br.borrow_days, 30) * interval '1 day')))::int) as overdue_days,
+               (GREATEST(0, EXTRACT(DAY FROM (current_timestamp - l.lend_date - (coalesce(br.borrow_days, 30) * interval '1 day')))::int) * coalesce(br.fine_per_day, 0.50)) as fine_amount
         from lend_list l
                  left join book_info b on l.book_id = b.book_id
                  left join reader_info r on l.reader_id = r.reader_id
+                 left join borrow_rule br on br.reader_type = coalesce(r.reader_type, '学生') and br.enabled = 1
         where l.back_date is null
-          and (l.lend_date + (select case when rc.credit_score >= 90 then interval '60 day' else interval '30 day' end from reader_credit rc where rc.reader_id = l.reader_id)) &lt; current_timestamp
+          and (l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')) &lt; current_timestamp
         order by overdue_days desc
     </select>
 </mapper>

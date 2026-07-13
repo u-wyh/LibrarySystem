@@ -17,6 +17,9 @@ public class CreditService {
     @Autowired
     private CreditDao creditDao;
 
+    @Autowired
+    private BorrowRuleService borrowRuleService;
+
     /**
      * 获取读者信用分信息
      */
@@ -186,29 +189,33 @@ public class CreditService {
     private String stringOf(Object o) { return o == null ? "" : o.toString(); }
 
     /**
-     * 检查读者是否有借阅权限（信用分>=60）
+     * 检查读者是否达到该类型规则要求的最低信用分。
      */
     public boolean hasBorrowPermission(long readerId) {
         Map<String, Object> creditInfo = getCreditInfo(readerId);
         int creditScore = ((Number) creditInfo.getOrDefault("creditScore", 100)).intValue();
-        return creditScore >= 60;
+        return creditScore >= getMinCreditScore(readerId);
     }
 
     /**
-     * 获取借阅上限（特权用户可借10本，普通5本）
+     * 获取借阅上限。
      */
     public int getBorrowLimit(long readerId) {
-        Map<String, Object> creditInfo = getCreditInfo(readerId);
-        int creditScore = ((Number) creditInfo.getOrDefault("creditScore", 100)).intValue();
-        return creditScore >= 90 ? 10 : 5;
+        return borrowRuleService.getMaxBorrowCount(readerId);
     }
 
     /**
-     * 获取借阅期限（特权用户60天，普通30天）
+     * 获取借阅期限。
      */
     public int getBorrowDays(long readerId) {
-        Map<String, Object> creditInfo = getCreditInfo(readerId);
-        int creditScore = ((Number) creditInfo.getOrDefault("creditScore", 100)).intValue();
-        return creditScore >= 90 ? 60 : 30;
+        return borrowRuleService.getBorrowDays(readerId);
+    }
+
+    public int getMinCreditScore(long readerId) {
+        return borrowRuleService.getMinCreditScore(readerId);
+    }
+
+    public java.math.BigDecimal getFinePerDay(long readerId) {
+        return borrowRuleService.getFinePerDay(readerId);
     }
 }

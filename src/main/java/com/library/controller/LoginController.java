@@ -78,20 +78,10 @@ public class LoginController {
 
     @RequestMapping(value = {"/", "/login.html"})
     /**
-     * 跳转到登录页面。若已有登录会话，则回到对应首页，避免误访问登录页时清空会话。
+     * 跳转到登录页面，并清理旧会话，适合多人共用同一浏览器演示。
      */
     public String toLogin(HttpServletRequest request) {
-        if (request.getSession(false) != null) {
-            if (request.getSession().getAttribute("admin") != null) {
-                return "redirect:/admin_main.html";
-            }
-            if (request.getSession().getAttribute("librarian") != null) {
-                return "redirect:/lib/main.html";
-            }
-            if (request.getSession().getAttribute("readercard") != null) {
-                return "redirect:/reader_main.html";
-            }
-        }
+        clearSession(request);
         return "index";
     }
 
@@ -100,7 +90,7 @@ public class LoginController {
      * 退出登录并销毁当前会话。
      */
     public String logout(HttpServletRequest request) {
-        request.getSession().invalidate();
+        clearSession(request);
         return "redirect:/login.html";
     }
 
@@ -191,11 +181,15 @@ public class LoginController {
     }
 
     private HttpSession resetSession(HttpServletRequest request) {
+        clearSession(request);
+        return request.getSession(true);
+    }
+
+    private void clearSession(HttpServletRequest request) {
         HttpSession oldSession = request.getSession(false);
         if (oldSession != null) {
             oldSession.invalidate();
         }
-        return request.getSession(true);
     }
 
     @RequestMapping(value = "/api/registerReader", method = RequestMethod.POST)

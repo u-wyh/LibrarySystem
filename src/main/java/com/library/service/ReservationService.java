@@ -27,6 +27,8 @@ public class ReservationService {
     @Autowired
     private CreditService creditService;
     @Autowired
+    private com.library.dao.LendDao lendDao;
+    @Autowired
     private MessageService messageService;
 
     /**
@@ -48,7 +50,7 @@ public class ReservationService {
             return res;
         }
         if (!creditService.hasBorrowPermission(readerId)) {
-            res.put("msg", "您的信用分已被冻结，无法预约");
+            res.put("msg", "您的信用分低于" + creditService.getMinCreditScore(readerId) + "，无法预约");
             return res;
         }
         // 校验是否已存在未结束的预约
@@ -60,13 +62,14 @@ public class ReservationService {
             }
         }
 
-        // 检查预约数量上限
+        // 检查借阅与预约合计数量上限
         long activeCount = reservationDao.listByReader(readerId).stream()
             .filter(r -> "排队中".equals(r.getStatus()) || "已锁定".equals(r.getStatus()))
             .count();
         int limit = creditService.getBorrowLimit(readerId);
-        if (activeCount >= limit) {
-            res.put("msg", "预约数量已达上限（" + limit + "本）");
+        int activeBorrows = lendDao.countActiveBorrows(readerId);
+        if (activeBorrows + activeCount >= limit) {
+            res.put("msg", "借阅和预约合计数量已达上限（" + limit + "本）");
             return res;
         }
 
