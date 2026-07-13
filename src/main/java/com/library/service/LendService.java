@@ -113,6 +113,13 @@ public class LendService {
     }
 
     /**
+     * 获取读者对某本书的未归还借阅记录。
+     */
+    public Lend getActiveLend(long bookId, long readerId) {
+        return lendDao.getActiveLend(bookId, readerId);
+    }
+
+    /**
      * 多维条件检索读者借阅历史。
      *
      * @param keyword  书名/作者关键字

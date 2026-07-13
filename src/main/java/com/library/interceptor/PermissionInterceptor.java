@@ -97,18 +97,21 @@ public class PermissionInterceptor implements HandlerInterceptor {
         ));
 
         URL_PERMISSION_MAP.put("lend:create", Arrays.asList(
-            "/lendbook.html"
+            "/lendbook.html",
+            "/ai/borrow"
         ));
 
         URL_PERMISSION_MAP.put("lend:return", Arrays.asList(
-            "/returnbook.html"
+            "/returnbook.html",
+            "/ai/return"
         ));
 
         URL_PERMISSION_MAP.put("lend:view_self", Arrays.asList(
             "/mylend.html",
             "/myLendHistory.html",
             "/myLendHistoryExport.html",
-            "/reader_overdue_detail.html"
+            "/reader_overdue_detail.html",
+            "/ai/myLends"
         ));
 
         // 预约管理

@@ -1,4 +1,4 @@
-<%-- 作用：AI 阅读助手页面，读者输入自然语言需求，AI 推荐图书。 --%>
+<%-- 作用：AI 阅读助手页面，支持搜书、借书、还书全语音交互。 --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <html>
@@ -8,9 +8,7 @@
     <script src="js/jquery-3.2.1.js"></script>
     <script src="js/bootstrap.min.js"></script>
     <script>
-        $(function () {
-            $('#header').load('reader_header.html');
-        });
+        $(function () { $('#header').load('reader_header.html'); });
     </script>
     <style>
         body { background: linear-gradient(135deg, #74ABE2 0%, #5563DE 100%); background-attachment: fixed; margin: 0; padding-top: 80px; }
@@ -25,10 +23,13 @@
         .chat-input-area button { padding: 10px 24px; background: #5563DE; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; transition: 0.2s; }
         .chat-input-area button:hover { background: #4452c9; }
         .chat-input-area button:disabled { background: #b0b0b0; cursor: not-allowed; }
+        .chat-actions { padding: 8px 30px 4px; display: flex; gap: 8px; }
+        .chat-actions button { padding: 4px 12px; background: #f0f0f0; color: #555; border: 1px solid #d9d9d9; border-radius: 14px; font-size: 12px; cursor: pointer; transition: 0.2s; }
+        .chat-actions button:hover { background: #e0e0e0; border-color: #5563DE; color: #5563DE; }
         .message-bubble { margin-bottom: 16px; display: flex; }
         .message-user { justify-content: flex-end; }
         .message-bot { justify-content: flex-start; }
-        .bubble { max-width: 75%; padding: 12px 18px; border-radius: 16px; font-size: 14px; line-height: 1.6; }
+        .bubble { max-width: 80%; padding: 12px 18px; border-radius: 16px; font-size: 14px; line-height: 1.6; }
         .bubble-user { background: #5563DE; color: #fff; border-bottom-right-radius: 4px; }
         .bubble-bot { background: #f0f0f0; color: #333; border-bottom-left-radius: 4px; }
         .bubble-bot .book-item { padding: 10px 0; border-top: 1px solid #e0e0e0; }
@@ -39,29 +40,42 @@
         .bubble-bot .book-meta { font-size: 12px; color: #7a8494; margin-top: 2px; }
         .bubble-bot .book-reason { font-size: 12px; color: #52c41a; margin-top: 2px; }
         .bubble-bot .hint-text { color: #999; font-size: 13px; }
+        .btn-borrow { display: inline-block; padding: 4px 14px; background: #52c41a; color: #fff; border: none; border-radius: 4px; font-size: 12px; cursor: pointer; }
+        .btn-borrow:hover { background: #389e0d; }
+        .btn-borrow:disabled { background: #b0b0b0; cursor: not-allowed; }
+        .btn-return { display: inline-block; padding: 4px 14px; background: #ff7a45; color: #fff; border: none; border-radius: 4px; font-size: 12px; cursor: pointer; }
+        .btn-return:hover { background: #d9534f; }
+        .btn-return:disabled { background: #b0b0b0; cursor: not-allowed; }
         .empty-state { text-align: center; padding: 60px 20px; color: #999; }
-        .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+        .empty-state .emoji { font-size: 48px; }
         .empty-state p { font-size: 14px; margin: 0; }
         .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #ccc; border-top-color: #5563DE; border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 6px; }
         @keyframes spin { to { transform: rotate(360deg); } }
+        .success-msg { color: #52c41a; font-weight: 600; }
+        .fail-msg { color: #ff4d4f; }
     </style>
 </head>
 <body>
 <div id="header"></div>
-
 <div class="chat-container">
     <div class="chat-header">
         <h3>AI 阅读助手</h3>
-        <p>告诉我你想学什么，我帮你找书</p>
+        <p>搜书 · 借书 · 还书 — 直接跟我说就行</p>
+    </div>
+    <div class="chat-actions">
+        <button onclick="showMyLends()">我的借阅</button>
+        <button onclick="clearChat()">清除对话</button>
     </div>
     <div class="chat-body" id="chatBody">
         <div class="empty-state" id="emptyState">
             <div class="emoji">&#x1F4DA;</div>
-            <p>输入你的学习需求或阅读兴趣<br>例如：<em>"我想学习操作系统"</em></p>
+            <p>直接跟我说你的需求<br>
+            例如：<em>"我想学习操作系统"</em><br>
+            或者：<em>"借操作系统导论"</em> / <em>"还计算机网络"</em></p>
         </div>
     </div>
     <div class="chat-input-area">
-        <input type="text" id="userInput" placeholder="输入你的阅读需求..." maxlength="200"
+        <input type="text" id="userInput" placeholder="搜书、借书、还书，直接跟我说..." maxlength="200"
                onkeydown="if(event.key==='Enter') sendMessage()">
         <button id="sendBtn" onclick="sendMessage()">发送</button>
     </div>
@@ -83,7 +97,7 @@
         sendBtn.disabled = true;
 
         var loaderId = 'ld' + Date.now();
-        appendMessage('bot', '<span id="' + loaderId + '"><span class="spinner"></span>查找中...</span>');
+        appendMessage('bot', '<span id="' + loaderId + '"><span class="spinner"></span>...</span>');
 
         $.ajax({
             url: '/ai/chat',
@@ -93,38 +107,67 @@
             timeout: 15000,
             success: function (res) {
                 removeLoader(loaderId);
-                if (res.success) {
-                    var html = '<div style="margin-bottom:4px;"><strong>为您找到 ' + res.books.length + ' 本相关图书</strong></div>';
-                    if (res.books.length === 0) {
-                        html += '<div class="hint-text">' + (res.hint || '暂未找到匹配的图书') + '</div>';
-                    } else {
-                        for (var i = 0; i < res.books.length; i++) {
-                            var b = res.books[i];
-                            html += '<div class="book-item">';
-                            html += '<div class="book-title"><a href="reader_book_detail.html?bookId=' + b.bookId + '" target="_blank">' + esc(b.name) + '</a></div>';
-                            html += '<div class="book-meta">' + esc(b.author || '') + (b.className ? ' - ' + esc(b.className) : '') + '</div>';
-                            if (b.reason) html += '<div class="book-reason">' + esc(b.reason) + '</div>';
-                            html += '</div>';
-                        }
-                    }
-                    appendMessage('bot', html);
-                } else {
-                    appendMessage('bot', '<span class="hint-text">' + (res.error || '出错了') + '</span>');
+
+                // intent=borrow/return → 自动操作完成，显示结果
+                if (res.intent === 'borrow' || res.intent === 'return') {
+                    var reply = res.reply || (res.borrowSuccess || res.returnSuccess ? '操作成功！' : '操作失败');
+                    var cls = (res.borrowSuccess || res.returnSuccess) ? 'success-msg' : 'fail-msg';
+                    appendMessage('bot', '<span class="' + cls + '">' + reply + '</span>');
+                    finish();
+                    return;
                 }
+
+                // intent=myLends → 自动展示我的借阅
+                if (res.intent === 'myLends') {
+                    appendMessage('bot', '<span>' + (res.reply || '') + '</span>');
+                    setTimeout(function() { showMyLends(); }, 300);
+                    finish();
+                    return;
+                }
+
+                // greeting → 显示问候
+                if (res.intent === 'greeting') {
+                    appendMessage('bot', '<span>' + (res.reply || '你好！') + '</span>');
+                    finish();
+                    return;
+                }
+
+                // search → 展示图书列表
+                var reply = res.reply || '为你找到 ' + res.books.length + ' 本相关图书';
+                var html = '<div style="margin-bottom:8px;">' + reply + '</div>';
+                if (res.books.length > 0) {
+                    for (var i = 0; i < res.books.length; i++) {
+                        var b = res.books[i];
+                        html += '<div class="book-item">';
+                        html += '<div class="book-title"><a href="reader_book_detail.html?bookId=' + b.bookId + '" target="_blank">' + esc(b.name) + '</a></div>';
+                        html += '<div class="book-meta">' + esc(b.author || '') + (b.className ? ' - ' + esc(b.className) : '') + '</div>';
+                        if (b.reason) html += '<div class="book-reason">' + esc(b.reason) + '</div>';
+                        if (b.isBorrowed) {
+                            html += '<div style="margin-top:4px;"><span style="color:#999;font-size:12px;">已借出</span></div>';
+                        } else {
+                            html += '<div style="margin-top:4px;"><button class="btn-borrow" onclick="borrowBook(' + b.bookId + ', \'' + escAttr(b.name) + '\', this)">借阅此书</button></div>';
+                        }
+                        html += '</div>';
+                    }
+                }
+                appendMessage('bot', html);
+                finish();
             },
             error: function (xhr, status) {
                 removeLoader(loaderId);
                 var msg = '请求失败';
                 if (status === 'timeout') msg = '请求超时，请稍后重试';
-                else if (xhr.status === 403) msg = '无权限，请重新登录';
+                else if (xhr.status === 403) msg = '无权限，请刷新页面重新登录';
                 else msg = '网络请求失败 (' + xhr.status + ')';
                 appendMessage('bot', '<span class="hint-text">' + msg + '</span>');
-            },
-            complete: function () {
-                sendBtn.disabled = false;
-                userInput.focus();
+                finish();
             }
         });
+    }
+
+    function finish() {
+        sendBtn.disabled = false;
+        userInput.focus();
     }
 
     function appendMessage(role, html) {
@@ -143,7 +186,75 @@
         if (el) { var b = el.closest('.message-bubble'); if (b) b.remove(); }
     }
 
+    function clearChat() {
+        chatBody.innerHTML = '';
+        chatBody.innerHTML = '<div class="empty-state" id="emptyState">'
+            + '<div class="emoji">&#x1F4DA;</div>'
+            + '<p>直接跟我说你的需求<br>例如：<em>"借操作系统导论"</em></p></div>';
+        emptyState = document.getElementById('emptyState');
+    }
+
+    function showMyLends() {
+        if (emptyState) emptyState.style.display = 'none';
+        var loaderId = 'ld' + Date.now();
+        appendMessage('bot', '<span id="' + loaderId + '"><span class="spinner"></span>查询中...</span>');
+
+        $.ajax({
+            url: '/ai/myLends', type: 'GET', dataType: 'json', timeout: 10000,
+            success: function (res) {
+                removeLoader(loaderId);
+                if (!res.success) { appendMessage('bot', '<span class="hint-text">' + (res.error || '查询失败') + '</span>'); return; }
+                var html = '<div style="margin-bottom:8px;">' + (res.reply || '') + '</div>';
+                if (res.books && res.books.length > 0) {
+                    for (var i = 0; i < res.books.length; i++) {
+                        var b = res.books[i];
+                        html += '<div class="book-item">';
+                        html += '<div class="book-title"><a href="reader_book_detail.html?bookId=' + b.bookId + '" target="_blank">' + esc(b.bookName) + '</a></div>';
+                        html += '<div class="book-meta">借阅日期: ' + esc(b.lendDate || '未知');
+                        if (b.overdueDays > 0) html += ' · <span style="color:#ff4d4f;">逾期 ' + b.overdueDays + ' 天</span>';
+                        html += '</div>';
+                        html += '<div style="margin-top:4px;"><button class="btn-return" onclick="returnBook(' + b.bookId + ', \'' + escAttr(b.bookName) + '\', this)">归还此书</button></div>';
+                        html += '</div>';
+                    }
+                }
+                appendMessage('bot', html);
+            },
+            error: function () { removeLoader(loaderId); appendMessage('bot', '<span class="hint-text">查询失败</span>'); }
+        });
+    }
+
+    function borrowBook(bookId, bookName, btn) {
+        if (btn.disabled) return;
+        btn.disabled = true; btn.textContent = '借阅中...';
+        $.ajax({
+            url: '/ai/borrow', type: 'POST', data: { bookId: bookId }, dataType: 'json', timeout: 10000,
+            success: function (res) {
+                if (res.success) { btn.textContent = '已借阅'; btn.disabled = true;
+                    appendMessage('bot', '<span class="success-msg">✅ ' + esc(res.message) + '</span>'); }
+                else { btn.textContent = '借阅此书'; btn.disabled = false;
+                    appendMessage('bot', '<span class="fail-msg">借阅失败: ' + esc(res.error || '') + '</span>'); }
+            },
+            error: function () { btn.textContent = '借阅此书'; btn.disabled = false; }
+        });
+    }
+
+    function returnBook(bookId, bookName, btn) {
+        if (btn.disabled) return;
+        btn.disabled = true; btn.textContent = '归还中...';
+        $.ajax({
+            url: '/ai/return', type: 'POST', data: { bookId: bookId }, dataType: 'json', timeout: 10000,
+            success: function (res) {
+                if (res.success) { btn.textContent = '已归还'; btn.disabled = true;
+                    appendMessage('bot', '<span class="success-msg">✅ ' + esc(res.message) + '</span>'); }
+                else { btn.textContent = '归还此书'; btn.disabled = false;
+                    appendMessage('bot', '<span class="fail-msg">归还失败: ' + esc(res.error || '') + '</span>'); }
+            },
+            error: function () { btn.textContent = '归还此书'; btn.disabled = false; }
+        });
+    }
+
     function esc(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function escAttr(s) { return esc(s).replace(/'/g,'&#39;'); }
 </script>
 </body>
 </html>
