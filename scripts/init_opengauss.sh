@@ -13,6 +13,7 @@ MIGRATION_DIR="${PROJECT_ROOT}/src/main/resources/sql"
 MIGRATION_FILE="${MIGRATION_DIR}/migration_v2.sql"
 GSQL_BIN="/usr/opengauss/bin/gsql"
 GAUSS_ENV="LD_LIBRARY_PATH=/usr/opengauss/lib:\$LD_LIBRARY_PATH"
+GSQL_CMD="sudo -u opengauss ${GAUSS_ENV} ${GSQL_BIN}"
 TMP_SQL="/tmp/library_opengauss.sql"
 TMP_MIGRATION_DIR="/tmp/librarysystem_sql"
 TMP_MIGRATION="${TMP_MIGRATION_DIR}/migration_v2.sql"
@@ -60,20 +61,20 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE O
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ${DB_USER};
 SQL
 
-su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d postgres -U opengauss -f '${ROLE_SQL}'"
+sudo -u opengauss ${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d postgres -U opengauss -f "${ROLE_SQL}"
 
-if ! su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d postgres -U opengauss -Atqc \"SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'\"" | grep -qx '1'; then
-  su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d postgres -U opengauss -c \"CREATE DATABASE ${DB_NAME};\""
+if ! sudo -u opengauss ${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d postgres -U opengauss -Atqc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'" | grep -qx '1'; then
+  sudo -u opengauss ${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d postgres -U opengauss -c "CREATE DATABASE ${DB_NAME};"
 fi
 
-su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f '${TMP_SQL}'"
+sudo -u opengauss ${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f "${TMP_SQL}"
 
 # 迁移脚本内部用 \i 引用了同目录下的其他 .sql 文件，必须在 /tmp 副本目录执行。
 (
   cd "${TMP_MIGRATION_DIR}"
-  su opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f '${TMP_MIGRATION}'"
+  sudo -u opengauss ${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f "${TMP_MIGRATION}"
 )
 
-su - opengauss -c "${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f '${GRANT_SQL}'"
+sudo -u opengauss ${GAUSS_ENV} ${GSQL_BIN} -p 7654 -d ${DB_NAME} -U opengauss -f "${GRANT_SQL}"
 
 echo "openGauss database initialized with v2 migration: ${DB_NAME}"
