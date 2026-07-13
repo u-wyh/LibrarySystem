@@ -14,10 +14,9 @@
     </select>
 
     <insert id="saveOrUpdate" parameterType="map">
+        delete from book_embedding where book_id = #{bookId};
         insert into book_embedding (book_id, embedding, updated_at)
         values (#{bookId}, #{embedding, jdbcType=VARCHAR}, current_timestamp)
-        on conflict (book_id)
-        do update set embedding = #{embedding, jdbcType=VARCHAR}, updated_at = current_timestamp
     </insert>
 
     <delete id="delete" parameterType="long">

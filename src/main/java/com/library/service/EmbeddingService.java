@@ -30,7 +30,11 @@ public class EmbeddingService {
      * 是否为初始化状态（向量表是否为空）。
      */
     public boolean isInitialized() {
-        return bookEmbeddingDao.count() > 0;
+        try {
+            return bookEmbeddingDao.count() > 0;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /**

@@ -440,6 +440,7 @@ public class AiService {
                     : book.getIntroduction()
                     : "");
             item.put("reason", generateFriendlyReason(book.getName(), book.getClassName(), book.getAuthor(), keywords));
+            item.put("score", 0.85);
             result.add(item);
         }
 
@@ -551,7 +552,7 @@ public class AiService {
                 item.put("publish", book.getPublish());
                 item.put("className", book.getClassName());
                 item.put("introduction", book.getIntroduction());
-                item.put("score", 0.0);
+                item.put("score", 0.8);
                 fallback.add(item);
             }
         }
