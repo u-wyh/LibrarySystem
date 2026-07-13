@@ -29,7 +29,7 @@
         <table class="table table-striped">
             <thead><tr>
                 <th>借阅流水号</th><th>读者</th><th>学号</th><th>图书</th>
-                <th>借出日期</th><th>逾期天数</th><th>滞纳金(元)</th><th>操作</th>
+                <th>借出日期</th><th>规则天数</th><th>逾期天数</th><th>滞纳金(元)</th><th>操作</th>
             </tr></thead>
             <tbody>
             <c:forEach var="l" items="${overdueList}">
@@ -39,11 +39,12 @@
                     <td>${empty l.readerNo ? l.readerId : l.readerNo}</td>
                     <td>${l.bookName}</td>
                     <td><fmt:formatDate value="${l.lendDate}" pattern="yyyy-MM-dd"/></td>
+                    <td>${l.borrowDays} 天</td>
                     <td>
                         <span class="label label-danger">${l.overdueDays} 天</span>
                     </td>
                     <td>
-                        ${l.overdueDays * 0.5}
+                        ${l.fineAmount}
                     </td>
                     <td>
                         <c:url var="reminderUrl" value="/lib/send_reminder.html">
@@ -55,7 +56,7 @@
                 </tr>
             </c:forEach>
             <c:if test="${empty overdueList}">
-                <tr><td colspan="8" class="text-center" style="color:#999;padding:20px;">当前无逾期图书</td></tr>
+                <tr><td colspan="9" class="text-center" style="color:#999;padding:20px;">当前无逾期图书</td></tr>
             </c:if>
             </tbody>
         </table>

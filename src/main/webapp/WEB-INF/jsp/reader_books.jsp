@@ -190,6 +190,15 @@
             border-radius: 10px;
             border: none;
         }
+
+        #smartResult {
+            display: none;
+            margin-top: 16px;
+        }
+        .smart-score {
+            font-size: 11px;
+            color: #999;
+        }
     </style>
 </head>
 <body>
@@ -238,6 +247,7 @@
                 <input type="text" class="tool-input" placeholder="书名" id="bookName" name="bookName" value="${bookName}">
                 <c:if test="${mode == 'reserve'}"><input type="hidden" name="mode" value="reserve"></c:if>
                 <button type="submit" class="btn-solid">搜索</button>
+                <button type="button" class="btn-solid" style="background:#5563DE;box-shadow:0 6px 16px rgba(85,99,222,0.25);" onclick="smartSearch()">🧠 智能搜索</button>
             </form>
         </div>
 
@@ -256,6 +266,13 @@
                     <a href="${pageContext.request.contextPath}/reservation/list.html" style="margin-left:8px;">我的预约 →</a>
                 </div>
             </c:if>
+
+            <div class="table-shell table-responsive" id="smartResult" style="display:none;">
+                <table class="table table-modern">
+                    <thead><tr><th colspan="9" style="background:#5563DE;color:#fff;">🧠 智能语义搜索结果</th></tr></thead>
+                    <tbody id="smartResultBody"></tbody>
+                </table>
+            </div>
 
             <div class="table-shell table-responsive">
                 <table class="table table-modern">
@@ -354,11 +371,9 @@
 
 <script>
     $(document).ready(function() {
-        // 预约按钮点击事件
         $('.btn-reserve').click(function() {
             var bookId = $(this).data('book-id');
             var bookName = $(this).data('book-name');
-
             $.ajax({
                 url: '${pageContext.request.contextPath}/reservation/add.html',
                 type: 'POST',
@@ -367,7 +382,6 @@
                 success: function(response) {
                     if (response.ok) {
                         alert('预约成功！排队序号：' + response.queueNo);
-                        // 预约成功后刷新页面以更新状态
                         location.reload();
                     } else {
                         alert('预约失败：' + response.msg);
@@ -400,6 +414,53 @@
             });
         });
     });
+
+    function smartSearch() {
+        var query = $('#bookName').val() || $('#author').val();
+        if (!query || query.trim() === '') {
+            alert('请输入搜索关键词');
+            return;
+        }
+
+        $('#smartResult').show();
+        $('#smartResultBody').html('<tr><td colspan="9" style="text-align:center;color:#999;">搜索中...</td></tr>');
+
+        $.ajax({
+            url: '${pageContext.request.contextPath}/ai/search',
+            type: 'GET',
+            data: { q: query.trim(), limit: 20 },
+            dataType: 'json',
+            timeout: 15000,
+            success: function(res) {
+                if (!res.success || !res.books || res.books.length === 0) {
+                    $('#smartResultBody').html('<tr><td colspan="9" style="text-align:center;color:#999;">未找到相关图书</td></tr>');
+                    return;
+                }
+
+                var html = '';
+                for (var i = 0; i < res.books.length; i++) {
+                    var b = res.books[i];
+                    html += '<tr>';
+                    html += '<td><a href="reader_book_detail.html?bookId=' + b.bookId + '" style="color:#5563DE;">' + esc(b.name) + '</a></td>';
+                    html += '<td>' + esc(b.author || '') + '</td>';
+                    html += '<td>' + esc(b.publish || '') + '</td>';
+                    html += '<td>' + esc(b.className || '') + '</td>';
+                    html += '<td>-</td>';
+                    html += '<td>-</td>';
+                    html += '<td>-</td>';
+                    html += '<td><span class="smart-score">相关度 ' + (b.score ? parseFloat(b.score).toFixed(2) : '-') + '</span></td>';
+                    html += '<td><a href="reader_book_detail.html?bookId=' + b.bookId + '" class="btn-mini btn-detail">详情</a></td>';
+                    html += '</tr>';
+                }
+                $('#smartResultBody').html(html);
+            },
+            error: function() {
+                $('#smartResultBody').html('<tr><td colspan="9" style="text-align:center;color:#ff4d4f;">请求失败，请稍后重试</td></tr>');
+            }
+        });
+    }
+
+    function esc(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 </script>
 
 </body>

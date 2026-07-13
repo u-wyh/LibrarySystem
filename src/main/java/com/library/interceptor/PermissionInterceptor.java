@@ -97,18 +97,21 @@ public class PermissionInterceptor implements HandlerInterceptor {
         ));
 
         URL_PERMISSION_MAP.put("lend:create", Arrays.asList(
-            "/lendbook.html"
+            "/lendbook.html",
+            "/ai/borrow"
         ));
 
         URL_PERMISSION_MAP.put("lend:return", Arrays.asList(
-            "/returnbook.html"
+            "/returnbook.html",
+            "/ai/return"
         ));
 
         URL_PERMISSION_MAP.put("lend:view_self", Arrays.asList(
             "/mylend.html",
             "/myLendHistory.html",
             "/myLendHistoryExport.html",
-            "/reader_overdue_detail.html"
+            "/reader_overdue_detail.html",
+            "/ai/myLends"
         ));
 
         // 预约管理
@@ -190,6 +193,17 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/behavior"
         ));
 
+        // AI 功能
+        URL_PERMISSION_MAP.put("ai:chat", Arrays.asList(
+            "/chat.html",
+            "/ai/chat"
+        ));
+
+        URL_PERMISSION_MAP.put("ai:search", Arrays.asList(
+            "/ai/search",
+            "/ai/initEmbedding"
+        ));
+
         // 信用分
         URL_PERMISSION_MAP.put("credit:view_self", Arrays.asList(
             "/reader_credit.html",
@@ -200,6 +214,11 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/admin_credit_list.html",
             "/admin_credit_detail.html",
             "/lib/credit_list.html"
+        ));
+
+        URL_PERMISSION_MAP.put("borrow_rule:manage", Arrays.asList(
+            "/admin_borrow_rules.html",
+            "/admin_borrow_rule_update.html"
         ));
 
         // 系统管理

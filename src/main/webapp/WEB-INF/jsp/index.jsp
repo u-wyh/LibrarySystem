@@ -306,7 +306,7 @@
             </div>
             <div class="checkbox">
                 <label>
-                    <input type="checkbox" id="remember">记住密码
+                    <input type="checkbox" id="remember">记住账号
                 </label>
             </div>
             <p id="info"></p>
@@ -371,10 +371,9 @@
             }
         });
 
-        function rememberLogin(username, password, checked) {
+        function rememberLogin(username, checked) {
             Cookies.set('loginStatus', {
                 username: username,
-                password: password,
                 remember: checked
             }, { expires: 30, path: '' });
         }
@@ -386,7 +385,7 @@
                 try {
                     loginStatus = JSON.parse(loginStatusText);
                     $('#id').val(loginStatus.username);
-                    $('#passwd').val(loginStatus.password);
+                    $('#passwd').val('');
                     $("#remember").prop('checked', true);
                 } catch (__) { }
             }
@@ -419,11 +418,16 @@
                         if (data.stateCode.trim() === "0") {
                             $("#info").text("提示:账号或密码错误！");
                         } else if (data.stateCode.trim() === "1") {
+                            if (remember) {
+                                rememberLogin(id, remember);
+                            } else {
+                                Cookies.remove('loginStatus');
+                            }
                             $("#info").text("提示:登陆成功，跳转中...");
                             window.location.href = "admin_main.html";
                         } else if (data.stateCode.trim() === "3") {
                             if (remember) {
-                                rememberLogin(id, passwd, remember);
+                                rememberLogin(id, remember);
                             } else {
                                 Cookies.remove('loginStatus');
                             }
@@ -431,7 +435,7 @@
                             window.location.href = "lib/main.html";
                         } else if (data.stateCode.trim() === "2") {
                             if (remember) {
-                                rememberLogin(id, passwd, remember);
+                                rememberLogin(id, remember);
                             } else {
                                 Cookies.remove('loginStatus');
                             }

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：BorrowRuleDao 的 MyBatis 映射。 -->
+<mapper namespace="com.library.dao.BorrowRuleDao">
+    <resultMap id="BorrowRuleMap" type="com.library.bean.BorrowRule">
+        <id property="ruleId" column="rule_id"/>
+        <result property="readerType" column="reader_type"/>
+        <result property="maxBorrowCount" column="max_borrow_count"/>
+        <result property="borrowDays" column="borrow_days"/>
+        <result property="finePerDay" column="fine_per_day"/>
+        <result property="minCreditScore" column="min_credit_score"/>
+        <result property="enabled" column="enabled"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="listAll" resultMap="BorrowRuleMap">
+        select *
+        from borrow_rule
+        where enabled = 1
+        order by case when reader_type = '老师' then 1 when reader_type = '学生' then 2 else 9 end, rule_id
+    </select>
+
+    <select id="getByReaderType" parameterType="string" resultMap="BorrowRuleMap">
+        select *
+        from borrow_rule
+        where reader_type = #{readerType}
+          and enabled = 1
+        limit 1
+    </select>
+
+    <select id="getByReaderId" parameterType="long" resultMap="BorrowRuleMap">
+        select br.*
+        from reader_info ri
+        join borrow_rule br on br.reader_type = coalesce(ri.reader_type, '学生')
+        where ri.reader_id = #{readerId}
+          and br.enabled = 1
+        limit 1
+    </select>
+
+    <update id="updateRule" parameterType="com.library.bean.BorrowRule">
+        update borrow_rule
+        set max_borrow_count = #{maxBorrowCount},
+            borrow_days = #{borrowDays},
+            fine_per_day = #{finePerDay},
+            min_credit_score = #{minCreditScore},
+            enabled = #{enabled},
+            update_time = current_timestamp
+        where reader_type = #{readerType}
+    </update>
+</mapper>

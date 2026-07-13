@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 作用：BookEmbeddingDao 的 MyBatis 映射，操作 book_embedding 表。 -->
+<mapper namespace="com.library.dao.BookEmbeddingDao">
+
+    <select id="getAll" resultType="com.library.bean.BookEmbedding">
+        select book_id as bookId, embedding, updated_at as updatedAt
+        from book_embedding order by book_id asc
+    </select>
+
+    <select id="getByBookId" resultType="com.library.bean.BookEmbedding" parameterType="long">
+        select book_id as bookId, embedding, updated_at as updatedAt
+        from book_embedding where book_id = #{bookId}
+    </select>
+
+    <insert id="saveOrUpdate" parameterType="map">
+        delete from book_embedding where book_id = #{bookId};
+        insert into book_embedding (book_id, embedding, updated_at)
+        values (#{bookId}, #{embedding, jdbcType=VARCHAR}, current_timestamp)
+    </insert>
+
+    <delete id="delete" parameterType="long">
+        delete from book_embedding where book_id = #{bookId}
+    </delete>
+
+    <select id="count" resultType="int">
+        select count(*) from book_embedding
+    </select>
+</mapper>
