@@ -16,6 +16,8 @@
 
     <!-- 加载数据库连接配置 -->
     <context:property-placeholder location="classpath*:db.properties"/>
+    <!-- 加载 AI 服务配置 -->
+    <context:property-placeholder location="classpath*:ai.properties" ignore-unresolvable="true"/>
 
     <!-- 使用 DBCP 数据源连接 openGauss -->
     <bean id="dataSource" class="org.apache.commons.dbcp.BasicDataSource">
