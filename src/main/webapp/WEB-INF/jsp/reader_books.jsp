@@ -164,6 +164,8 @@
         .btn-lend { background: #23b26b; }
         .btn-return { background: #e85b5b; }
         .btn-reserve { background: #f0ad4e; }
+        .btn-favorite { background: #f0ad4e; }
+        .btn-favorite.active { background: #9aa7b4; }
 
         .badge-instock {
             display: inline-block;
@@ -266,6 +268,7 @@
                         <th>ISBN</th>
                         <th>价格</th>
                         <th>剩余数量</th>
+                        <th>收藏</th>
                         <th>借还</th>
                         <th>详情</th>
                     </tr>
@@ -306,6 +309,11 @@
                             <td><c:out value="${book.isbn}"/></td>
                             <td>￥<c:out value="${book.price}"/></td>
                             <td><c:out value="${book.number}"/></td>
+                            <td>
+                                <c:set var="isFavorite" value="${favoriteBookMap[book.bookId] == true}"/>
+                                <button type="button" class="btn-mini btn-favorite ${isFavorite ? 'active' : ''}"
+                                        data-book-id="${book.bookId}" data-favorite="${isFavorite}">${isFavorite ? '已收藏' : '收藏'}</button>
+                            </td>
                             <c:set var="hasLend" value="false"/>
                             <c:forEach var="lend" items="${myLendList}">
                                 <c:if test="${lend eq book.bookId}">
@@ -368,6 +376,27 @@
                 error: function() {
                     alert('预约请求失败，请稍后重试');
                 }
+            });
+        });
+
+        $('.btn-favorite').click(function() {
+            var button = $(this);
+            var action = button.attr('data-favorite') === 'true' ? 'remove' : 'add';
+            $.ajax({
+                url: '${pageContext.request.contextPath}/favorite',
+                type: 'POST',
+                data: { bookId: button.data('book-id'), action: action },
+                dataType: 'json',
+                success: function(response) {
+                    if (!response || !response.ok) {
+                        alert(response && response.msg ? response.msg : '收藏操作失败');
+                        return;
+                    }
+                    button.attr('data-favorite', response.favorite ? 'true' : 'false');
+                    button.toggleClass('active', response.favorite);
+                    button.text(response.favorite ? '已收藏' : '收藏');
+                },
+                error: function() { alert('收藏请求失败，请稍后重试'); }
             });
         });
     });

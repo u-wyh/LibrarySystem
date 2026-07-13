@@ -163,6 +163,33 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/reader_announcement_detail.html"
         ));
 
+        // 图书互动
+        URL_PERMISSION_MAP.put("favorite:use", Arrays.asList(
+            "/favorite",
+            "/favorites.html"
+        ));
+
+        URL_PERMISSION_MAP.put("review:create", Arrays.asList(
+            "/review"
+        ));
+
+        URL_PERMISSION_MAP.put("review:manage", Arrays.asList(
+            "/admin_reviews.html",
+            "/review/delete"
+        ));
+
+        URL_PERMISSION_MAP.put("rank:view", Arrays.asList(
+            "/rank"
+        ));
+
+        URL_PERMISSION_MAP.put("rank:manage", Arrays.asList(
+            "/admin_rank.html"
+        ));
+
+        URL_PERMISSION_MAP.put("behavior:view", Arrays.asList(
+            "/behavior"
+        ));
+
         // 信用分
         URL_PERMISSION_MAP.put("credit:view_self", Arrays.asList(
             "/reader_credit.html",

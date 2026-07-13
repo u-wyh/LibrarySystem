@@ -7,8 +7,11 @@ import com.library.bean.Book;
 import com.library.bean.Lend;
 import com.library.bean.ReaderCard;
 import com.library.service.BatchDataService;
+import com.library.service.BehaviorService;
 import com.library.service.BookService;
+import com.library.service.FavoriteService;
 import com.library.service.LendService;
+import com.library.service.ReviewService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,6 +35,12 @@ public class BookController {
     private LendService lendService;
     @Autowired
     private BatchDataService batchDataService;
+    @Autowired
+    private FavoriteService favoriteService;
+    @Autowired
+    private ReviewService reviewService;
+    @Autowired
+    private BehaviorService behaviorService;
 
     /**
      * 将前端传入的出版日期字符串解析为Date对象。
@@ -90,6 +99,13 @@ public class BookController {
         modelAndView.addObject("bookName", bookName);
         if ("reserve".equals(mode)) {
             modelAndView.addObject("mode", "reserve");
+        }
+
+        ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
+        if (readerCard != null && hasSearchCondition(classId, author, bookName)) {
+            String keyword = "分类:" + (classId == null ? "全部" : classId)
+                    + " 作者:" + safeText(author) + " 书名:" + safeText(bookName);
+            behaviorService.record(readerCard.getReaderId(), null, BehaviorService.SEARCH, keyword);
         }
 
         if (bookService.matchBooksByConditions(classId, author, bookName)) {
@@ -219,8 +235,18 @@ public class BookController {
     public ModelAndView readerBookDetail(HttpServletRequest request) {
         long bookId = Long.parseLong(request.getParameter("bookId"));
         Book book = bookService.getBook(bookId);
+        ReaderCard readerCard = (ReaderCard) request.getSession().getAttribute("readercard");
+        if (readerCard == null) {
+            return new ModelAndView("redirect:/login.html");
+        }
         ModelAndView modelAndView = new ModelAndView("reader_book_detail");
         modelAndView.addObject("detail", book);
+        modelAndView.addObject("favorite", favoriteService.isFavorite(readerCard.getReaderId(), bookId));
+        modelAndView.addObject("reviews", reviewService.listVisibleByBook(bookId));
+        modelAndView.addObject("myReview", reviewService.getByReaderAndBook(readerCard.getReaderId(), bookId));
+        modelAndView.addObject("averageRating", reviewService.getAverageRating(bookId));
+        modelAndView.addObject("ratingCount", reviewService.getRatingCount(bookId));
+        behaviorService.record(readerCard.getReaderId(), bookId, BehaviorService.VIEW, null);
         return modelAndView;
     }
 
@@ -277,5 +303,16 @@ public class BookController {
         }
         modelAndView.addObject("myLendList", myLendList);
         modelAndView.addObject("myActiveLends", myActiveLends);
+        modelAndView.addObject("favoriteBookMap", readerCard == null
+                ? new java.util.HashMap<Long, Boolean>()
+                : favoriteService.favoriteBookMap(readerCard.getReaderId()));
+    }
+
+    private boolean hasSearchCondition(Integer classId, String author, String bookName) {
+        return classId != null || !safeText(author).isEmpty() || !safeText(bookName).isEmpty();
+    }
+
+    private String safeText(String value) {
+        return value == null ? "" : value.trim();
     }
 }

@@ -115,6 +115,14 @@
             <li><a href="admin_books.html">图书管理</a></li>
             <li><a href="allreaders.html">读者管理</a></li>
             <li><a href="lendlist.html">借还管理</a></li>
+            <li class="dropdown" style="display:inline-block;margin:0 6px;">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">互动管理 <span class="caret"></span></a>
+                <ul class="dropdown-menu" style="min-width:150px;background:rgba(37,198,252,.95);">
+                    <li><a href="admin_reviews.html" style="color:white;padding:10px 20px;">评论管理</a></li>
+                    <li><a href="admin_rank.html" style="color:white;padding:10px 20px;">热门榜单</a></li>
+                    <li><a href="behavior" style="color:white;padding:10px 20px;">行为分析</a></li>
+                </ul>
+            </li>
             <!-- 系统管理菜单 - 仅系统管理员可见 -->
             <c:if test="${roleName == 'SYSTEM_ADMIN'}">
                 <li class="dropdown" style="display: inline-block; margin: 0 6px;">

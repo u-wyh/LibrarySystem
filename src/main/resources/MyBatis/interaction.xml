@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.dao.InteractionMapper">
+
+    <resultMap id="FavoriteMap" type="com.library.bean.Favorite">
+        <id column="favorite_id" property="favoriteId"/>
+        <result column="reader_id" property="readerId"/>
+        <result column="book_id" property="bookId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="book_name" property="bookName"/>
+        <result column="author" property="author"/>
+        <result column="publish" property="publish"/>
+        <result column="class_name" property="className"/>
+        <result column="number" property="number"/>
+        <result column="average_rating" property="averageRating"/>
+    </resultMap>
+
+    <resultMap id="ReviewMap" type="com.library.bean.Review">
+        <id column="review_id" property="reviewId"/>
+        <result column="book_id" property="bookId"/>
+        <result column="reader_id" property="readerId"/>
+        <result column="content" property="content"/>
+        <result column="review_time" property="reviewTime"/>
+        <result column="status" property="status"/>
+        <result column="reader_name" property="readerName"/>
+        <result column="book_name" property="bookName"/>
+        <result column="score" property="score"/>
+    </resultMap>
+
+    <resultMap id="BookRankMap" type="com.library.bean.BookRank">
+        <id column="book_id" property="bookId"/>
+        <result column="book_name" property="bookName"/>
+        <result column="author" property="author"/>
+        <result column="class_name" property="className"/>
+        <result column="borrow_count" property="borrowCount"/>
+        <result column="favorite_count" property="favoriteCount"/>
+        <result column="rating_count" property="ratingCount"/>
+        <result column="average_rating" property="averageRating"/>
+        <result column="hot_score" property="hotScore"/>
+    </resultMap>
+
+    <resultMap id="BehaviorMap" type="com.library.bean.UserBehavior">
+        <id column="behavior_id" property="behaviorId"/>
+        <result column="reader_id" property="readerId"/>
+        <result column="book_id" property="bookId"/>
+        <result column="behavior_type" property="behaviorType"/>
+        <result column="keyword" property="keyword"/>
+        <result column="behavior_time" property="behaviorTime"/>
+        <result column="reader_name" property="readerName"/>
+        <result column="book_name" property="bookName"/>
+    </resultMap>
+
+    <select id="favoriteExists" parameterType="map" resultType="int">
+        select count(*) from favorite where reader_id = #{readerId} and book_id = #{bookId}
+    </select>
+
+    <insert id="addFavorite" parameterType="map">
+        insert into favorite(reader_id, book_id, create_time)
+        values(#{readerId}, #{bookId}, current_timestamp)
+    </insert>
+
+    <delete id="deleteFavorite" parameterType="map">
+        delete from favorite where reader_id = #{readerId} and book_id = #{bookId}
+    </delete>
+
+    <select id="listFavoritesByReader" parameterType="long" resultMap="FavoriteMap">
+        select f.favorite_id, f.reader_id, f.book_id, f.create_time,
+               b.name as book_name, b.author, b.publish, b.number,
+               c.class_name,
+               coalesce(rs.average_rating, 0) as average_rating
+        from favorite f
+                 join book_info b on f.book_id = b.book_id
+                 left join class_info c on b.class_id = c.class_id
+                 left join (
+                     select book_id, round(avg(score), 1) as average_rating
+                     from rating group by book_id
+                 ) rs on f.book_id = rs.book_id
+        where f.reader_id = #{readerId}
+        order by f.create_time desc, f.favorite_id desc
+    </select>
+
+    <select id="listFavoriteBookIds" parameterType="long" resultType="long">
+        select book_id from favorite where reader_id = #{readerId}
+    </select>
+
+    <select id="getReviewByReaderAndBook" parameterType="map" resultMap="ReviewMap">
+        select rv.review_id, rv.book_id, rv.reader_id, rv.content, rv.review_time, rv.status,
+               ri.name as reader_name, bi.name as book_name, rt.score
+        from review rv
+                 join reader_info ri on rv.reader_id = ri.reader_id
+                 join book_info bi on rv.book_id = bi.book_id
+                 left join rating rt on rv.reader_id = rt.reader_id and rv.book_id = rt.book_id
+        where rv.reader_id = #{readerId} and rv.book_id = #{bookId}
+    </select>
+
+    <insert id="addReview" parameterType="com.library.bean.Review" useGeneratedKeys="true" keyProperty="reviewId" keyColumn="review_id">
+        insert into review(book_id, reader_id, content, review_time, status)
+        values(#{bookId}, #{readerId}, #{content}, current_timestamp, #{status})
+    </insert>
+
+    <update id="updateReview" parameterType="com.library.bean.Review">
+        update review
+        set content = #{content}, review_time = current_timestamp, status = #{status}
+        where review_id = #{reviewId}
+    </update>
+
+    <select id="listVisibleReviewsByBook" parameterType="long" resultMap="ReviewMap">
+        select rv.review_id, rv.book_id, rv.reader_id, rv.content, rv.review_time, rv.status,
+               ri.name as reader_name, bi.name as book_name, rt.score
+        from review rv
+                 join reader_info ri on rv.reader_id = ri.reader_id
+                 join book_info bi on rv.book_id = bi.book_id
+                 left join rating rt on rv.reader_id = rt.reader_id and rv.book_id = rt.book_id
+        where rv.book_id = #{bookId} and rv.status = 1
+        order by rv.review_time desc, rv.review_id desc
+    </select>
+
+    <select id="listAllReviews" resultMap="ReviewMap">
+        select rv.review_id, rv.book_id, rv.reader_id, rv.content, rv.review_time, rv.status,
+               ri.name as reader_name, bi.name as book_name, rt.score
+        from review rv
+                 join reader_info ri on rv.reader_id = ri.reader_id
+                 join book_info bi on rv.book_id = bi.book_id
+                 left join rating rt on rv.reader_id = rt.reader_id and rv.book_id = rt.book_id
+        order by rv.review_time desc, rv.review_id desc
+    </select>
+
+    <delete id="deleteReview" parameterType="long">
+        delete from review where review_id = #{reviewId}
+    </delete>
+
+    <select id="getRatingByReaderAndBook" parameterType="map" resultType="com.library.bean.Rating">
+        select rating_id as ratingId, book_id as bookId, reader_id as readerId,
+               score, rate_time as rateTime
+        from rating where reader_id = #{readerId} and book_id = #{bookId}
+    </select>
+
+    <insert id="addRating" parameterType="com.library.bean.Rating" useGeneratedKeys="true" keyProperty="ratingId" keyColumn="rating_id">
+        insert into rating(book_id, reader_id, score, rate_time)
+        values(#{bookId}, #{readerId}, #{score}, current_timestamp)
+    </insert>
+
+    <update id="updateRating" parameterType="com.library.bean.Rating">
+        update rating set score = #{score}, rate_time = current_timestamp
+        where rating_id = #{ratingId}
+    </update>
+
+    <select id="getRatingSummary" parameterType="long" resultType="map">
+        select coalesce(round(avg(score), 1), 0) as "averageRating",
+               count(*) as "ratingCount"
+        from rating where book_id = #{bookId}
+    </select>
+
+    <sql id="rankColumns">
+        select b.book_id, b.name as book_name, b.author, c.class_name,
+               coalesce(l.borrow_count, 0) as borrow_count,
+               coalesce(f.favorite_count, 0) as favorite_count,
+               coalesce(r.rating_count, 0) as rating_count,
+               coalesce(r.average_rating, 0) as average_rating,
+               (coalesce(l.borrow_count, 0) * 3
+                   + coalesce(f.favorite_count, 0) * 2
+                   + coalesce(r.rating_total, 0)) as hot_score
+        from book_info b
+                 left join class_info c on b.class_id = c.class_id
+                 left join (select book_id, count(*) as borrow_count from lend_list group by book_id) l on b.book_id = l.book_id
+                 left join (select book_id, count(*) as favorite_count from favorite group by book_id) f on b.book_id = f.book_id
+                 left join (
+                     select book_id, count(*) as rating_count, round(avg(score), 1) as average_rating, sum(score) as rating_total
+                     from rating group by book_id
+                 ) r on b.book_id = r.book_id
+    </sql>
+
+    <select id="listHotRank" parameterType="int" resultMap="BookRankMap">
+        <include refid="rankColumns"/>
+        order by hot_score desc, borrow_count desc, b.book_id asc limit #{_parameter}
+    </select>
+
+    <select id="listBorrowRank" parameterType="int" resultMap="BookRankMap">
+        <include refid="rankColumns"/>
+        order by borrow_count desc, favorite_count desc, b.book_id asc limit #{_parameter}
+    </select>
+
+    <select id="listFavoriteRank" parameterType="int" resultMap="BookRankMap">
+        <include refid="rankColumns"/>
+        order by favorite_count desc, borrow_count desc, b.book_id asc limit #{_parameter}
+    </select>
+
+    <select id="listRatingRank" parameterType="int" resultMap="BookRankMap">
+        <include refid="rankColumns"/>
+        order by average_rating desc, rating_count desc, b.book_id asc limit #{_parameter}
+    </select>
+
+    <insert id="addBehavior" parameterType="com.library.bean.UserBehavior" useGeneratedKeys="true" keyProperty="behaviorId" keyColumn="behavior_id">
+        insert into user_behavior(reader_id, book_id, behavior_type, keyword, behavior_time)
+        values(#{readerId}, #{bookId}, #{behaviorType}, #{keyword}, current_timestamp)
+    </insert>
+
+    <select id="summarizeBehaviorByType" parameterType="long" resultType="map">
+        select behavior_type as "behaviorType", count(*) as "behaviorCount",
+               count(distinct reader_id) as "readerCount"
+        from user_behavior
+        <where><if test="_parameter != null">reader_id = #{_parameter}</if></where>
+        group by behavior_type order by count(*) desc, behavior_type asc
+    </select>
+
+    <select id="listTopBehaviorReaders" parameterType="int" resultType="map">
+        select ub.reader_id as "readerId", ri.name as "readerName", count(*) as "behaviorCount",
+               count(distinct ub.book_id) as "bookCount"
+        from user_behavior ub join reader_info ri on ub.reader_id = ri.reader_id
+        group by ub.reader_id, ri.name
+        order by count(*) desc, ub.reader_id asc limit #{_parameter}
+    </select>
+
+    <select id="listRecentBehaviors" parameterType="map" resultMap="BehaviorMap">
+        select ub.behavior_id, ub.reader_id, ub.book_id, ub.behavior_type, ub.keyword, ub.behavior_time,
+               ri.name as reader_name, bi.name as book_name
+        from user_behavior ub
+                 join reader_info ri on ub.reader_id = ri.reader_id
+                 left join book_info bi on ub.book_id = bi.book_id
+        <where><if test="readerId != null">ub.reader_id = #{readerId}</if></where>
+        order by ub.behavior_time desc, ub.behavior_id desc limit #{limit}
+    </select>
+</mapper>

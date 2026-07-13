@@ -152,6 +152,13 @@ FROM (
     -- 公告相关权限
     SELECT 'announcement:manage', '管理公告' UNION ALL
     SELECT 'announcement:view', '查看公告' UNION ALL
+    -- 图书互动相关权限
+    SELECT 'favorite:use', '收藏图书' UNION ALL
+    SELECT 'review:create', '发表评论和评分' UNION ALL
+    SELECT 'review:manage', '管理图书评论' UNION ALL
+    SELECT 'rank:view', '查看热门图书榜单' UNION ALL
+    SELECT 'rank:manage', '查看后台热门榜单' UNION ALL
+    SELECT 'behavior:view', '查看读者行为分析' UNION ALL
     -- 信用分相关权限
     SELECT 'credit:view_self', '查看个人信用分' UNION ALL
     SELECT 'credit:manage', '管理读者信用分' UNION ALL
@@ -191,6 +198,7 @@ WHERE perm_code IN (
     'purchase:approve',
     'message:view',
     'announcement:manage', 'announcement:view',
+    'review:manage', 'rank:manage', 'behavior:view',
     'credit:manage',
     'password:change'
 )
@@ -209,6 +217,7 @@ WHERE perm_code IN (
     'reserve:create', 'reserve:view_self',
     'report:view_self',
     'message:view', 'announcement:view',
+    'favorite:use', 'review:create', 'rank:view',
     'credit:view_self', 'fine:view_self',
     'password:change'
 )
@@ -227,6 +236,7 @@ WHERE perm_code IN (
     'reserve:create', 'reserve:view_self',
     'report:view_self',
     'message:view', 'announcement:view',
+    'favorite:use', 'review:create', 'rank:view',
     'credit:view_self', 'fine:view_self',
     'password:change'
 )

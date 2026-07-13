@@ -209,6 +209,8 @@
         <div class="menu-scroll-container" id="menuScrollContainer">
             <ul class="header-menu" id="headerMenu">
                 <li><a href="${pageContext.request.contextPath}/reader_books.html">图书查询</a></li>
+                <li><a href="${pageContext.request.contextPath}/favorites.html">我的收藏</a></li>
+                <li><a href="${pageContext.request.contextPath}/rank">热门榜单</a></li>
                 <li><a href="${pageContext.request.contextPath}/mylend.html">我的借还</a></li>
                 <li><a href="${pageContext.request.contextPath}/reservation/list.html">我的预约</a></li>
                 <li><a href="${pageContext.request.contextPath}/reader_credit.html">我的信用</a></li>

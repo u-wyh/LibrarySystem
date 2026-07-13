@@ -5,6 +5,7 @@ package com.library.controller;
 
 import com.library.bean.ReaderCard;
 import com.library.service.BatchDataService;
+import com.library.service.BehaviorService;
 import com.library.service.BookService;
 import com.library.service.LendService;
 import com.library.service.SystemLogService;
@@ -32,6 +33,9 @@ public class LendController {
 
     @Autowired
     private SystemLogService systemLogService;
+
+    @Autowired
+    private BehaviorService behaviorService;
 
     @RequestMapping("/deletebook.html")
     /**
@@ -113,6 +117,7 @@ public class LendController {
         try {
             if (lendService.lendBook(bookId, readerId)) {
                 redirectAttributes.addFlashAttribute("succ", "图书借阅成功！");
+                behaviorService.record(readerId, bookId, BehaviorService.BORROW, null);
                 systemLogService.recordLog("BORROW", "READER", readerId, readerCard.getName(),
                         "借阅图书", "BOOK", bookId,
                         "读者【" + readerCard.getName() + "】借阅《" + bookName + "》", request);
