@@ -25,6 +25,11 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 
+    <!-- 演示和日常使用时保持登录更稳定，避免短时间未操作后会话过期 -->
+    <session-config>
+        <session-timeout>480</session-timeout>
+    </session-config>
+
     <!-- Spring 根容器配置文件位置 -->
     <context-param>
         <param-name>contextConfigLocation</param-name>

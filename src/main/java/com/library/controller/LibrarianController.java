@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,14 +63,23 @@ public class LibrarianController {
 
         Librarian librarian = librarianService.login(employeeNo, password);
         if (librarian != null) {
-            request.getSession().setAttribute("librarian", librarian);
-            request.getSession().setAttribute("roleId", librarian.getRoleId());
-            request.getSession().setAttribute("roleName", librarian.getRoleName());
+            HttpSession session = resetSession(request);
+            session.setAttribute("librarian", librarian);
+            session.setAttribute("roleId", librarian.getRoleId());
+            session.setAttribute("roleName", librarian.getRoleName());
             return new ModelAndView("redirect:/lib/main.html");
         } else {
             redirectAttributes.addFlashAttribute("error", "工号或密码错误");
             return new ModelAndView("redirect:/lib/login.html");
         }
+    }
+
+    private HttpSession resetSession(HttpServletRequest request) {
+        HttpSession oldSession = request.getSession(false);
+        if (oldSession != null) {
+            oldSession.invalidate();
+        }
+        return request.getSession(true);
     }
 
     @RequestMapping("/main.html")

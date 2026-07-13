@@ -74,18 +74,3 @@
         </div>
     </div>
 </nav>
-<script>
-    (function () {
-        function checkSession() {
-            if (!window.jQuery) return;
-            $.getJSON('${pageContext.request.contextPath}/api/sessionStatus', function (res) {
-                if (!res || !res.loggedIn || res.identity !== 'LIBRARIAN') {
-                    window.top.location.href = '${pageContext.request.contextPath}/login.html';
-                }
-            }).fail(function () {
-                window.top.location.href = '${pageContext.request.contextPath}/login.html';
-            });
-        }
-        setInterval(checkSession, 30000);
-    })();
-</script>

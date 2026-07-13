@@ -227,7 +227,7 @@
                 padding:1px 6px; min-width:18px; text-align:center;">0</span>
         </a>
         <span class="header-user">${readercard.name}</span>
-        <a href="${pageContext.request.contextPath}/login.html" class="header-btn">退出</a>
+        <a href="${pageContext.request.contextPath}/logout.html" class="header-btn">退出</a>
     </div>
 </nav>
 <script>
@@ -253,16 +253,6 @@
                 $('#unreadBadge').text(res.count).show();
             }
         });
-
-        setInterval(function () {
-            $.getJSON('${pageContext.request.contextPath}/api/sessionStatus', function (res) {
-                if (!res || !res.loggedIn || res.identity !== 'READER') {
-                    window.top.location.href = '${pageContext.request.contextPath}/login.html';
-                }
-            }).fail(function () {
-                window.top.location.href = '${pageContext.request.contextPath}/login.html';
-            });
-        }, 30000);
 
         // 更新滚动阴影效果
         function updateScrollShadows() {

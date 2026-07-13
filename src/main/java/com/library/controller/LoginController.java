@@ -22,6 +22,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -77,10 +78,20 @@ public class LoginController {
 
     @RequestMapping(value = {"/", "/login.html"})
     /**
-     * 跳转到登录页面并清理旧会话。
+     * 跳转到登录页面。若已有登录会话，则回到对应首页，避免误访问登录页时清空会话。
      */
     public String toLogin(HttpServletRequest request) {
-        request.getSession().invalidate();
+        if (request.getSession(false) != null) {
+            if (request.getSession().getAttribute("admin") != null) {
+                return "redirect:/admin_main.html";
+            }
+            if (request.getSession().getAttribute("librarian") != null) {
+                return "redirect:/lib/main.html";
+            }
+            if (request.getSession().getAttribute("readercard") != null) {
+                return "redirect:/reader_main.html";
+            }
+        }
         return "index";
     }
 
@@ -136,35 +147,38 @@ public class LoginController {
         HashMap<String, String> res = new HashMap<>();
         if (isAdmin) {
             Admin admin = loginService.findAdminByAdminId(id);
-            request.getSession().setAttribute("admin", admin);
+            HttpSession session = resetSession(request);
+            session.setAttribute("admin", admin);
             // 设置角色ID到session
             if (admin.getRoleId() != null) {
-                request.getSession().setAttribute("roleId", admin.getRoleId());
-                request.getSession().setAttribute("roleName", admin.getRoleName());
+                session.setAttribute("roleId", admin.getRoleId());
+                session.setAttribute("roleName", admin.getRoleName());
             }
             res.put("stateCode", "1");
             res.put("msg", "管理员登陆成功！");
         } else if (librarian != null) {
-            request.getSession().setAttribute("librarian", librarian);
-            request.getSession().setAttribute("roleId", librarian.getRoleId());
-            request.getSession().setAttribute("roleName", librarian.getRoleName());
+            HttpSession session = resetSession(request);
+            session.setAttribute("librarian", librarian);
+            session.setAttribute("roleId", librarian.getRoleId());
+            session.setAttribute("roleName", librarian.getRoleName());
             res.put("stateCode", "3");
             res.put("msg", "馆员登陆成功！");
         } else if (isReader) {
             ReaderCard readerCard = loginService.findReaderCardByReaderId(id);
             ReaderInfo readerInfo = readerInfoService.getReaderInfo(id);
-            request.getSession().setAttribute("readercard", readerCard);
+            HttpSession session = resetSession(request);
+            session.setAttribute("readercard", readerCard);
             // 设置角色ID到session
             if (readerInfo.getRoleId() != null) {
-                request.getSession().setAttribute("roleId", readerInfo.getRoleId());
-                request.getSession().setAttribute("roleName", readerInfo.getRoleName());
+                session.setAttribute("roleId", readerInfo.getRoleId());
+                session.setAttribute("roleName", readerInfo.getRoleName());
             }
             // 设置信用分到session，供 CreditInterceptor 使用
             java.util.Map<String, Object> creditInfo = creditService.getCreditInfo(id);
             if (creditInfo != null) {
                 Object cs = creditInfo.getOrDefault("creditScore", creditInfo.get("credit_score"));
                 if (cs instanceof Number) {
-                    request.getSession().setAttribute("creditScore", ((Number) cs).intValue());
+                    session.setAttribute("creditScore", ((Number) cs).intValue());
                 }
             }
             res.put("stateCode", "2");
@@ -174,6 +188,14 @@ public class LoginController {
             res.put("msg", "账号或密码错误！");
         }
         return res;
+    }
+
+    private HttpSession resetSession(HttpServletRequest request) {
+        HttpSession oldSession = request.getSession(false);
+        if (oldSession != null) {
+            oldSession.invalidate();
+        }
+        return request.getSession(true);
     }
 
     @RequestMapping(value = "/api/registerReader", method = RequestMethod.POST)

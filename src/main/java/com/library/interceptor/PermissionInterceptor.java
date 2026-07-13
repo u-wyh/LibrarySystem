@@ -37,7 +37,8 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/static/",
             "/css/",
             "/js/",
-            "/img/"
+            "/img/",
+            "/favicon.ico"
         ));
 
         // 图书管理相关
@@ -241,8 +242,8 @@ public class PermissionInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        HttpSession session = request.getSession();
-        Integer roleId = (Integer) session.getAttribute("roleId");
+        HttpSession session = request.getSession(false);
+        Integer roleId = session == null ? null : (Integer) session.getAttribute("roleId");
 
         // 未登录，跳转到登录页
         if (roleId == null) {
