@@ -96,7 +96,14 @@
 <nav class="custom-header" role="navigation">
     <div class="header-left">
         <img src="${pageContext.request.contextPath}/static/img/logo.png" alt="Logo" class="header-logo">
-        <a href="admin_main.html" class="header-title">图书管理系统</a>
+        <c:choose>
+            <c:when test="${not empty librarian}">
+                <a href="${pageContext.request.contextPath}/lib/main.html" class="header-title">图书管理系统</a>
+            </c:when>
+            <c:otherwise>
+                <a href="admin_main.html" class="header-title">图书管理系统</a>
+            </c:otherwise>
+        </c:choose>
     </div>
     <div class="header-center">
         <ul class="header-menu">
@@ -124,7 +131,20 @@
         </ul>
     </div>
     <div class="header-right">
-        <span class="header-user">${admin.username}</span>
-        <a href="logout.html" class="header-btn">退出</a>
+        <span class="header-user">
+            <c:choose>
+                <c:when test="${not empty admin}">${admin.username}</c:when>
+                <c:when test="${not empty librarian}">${librarian.name}（${librarian.employeeNo}）</c:when>
+                <c:otherwise>未登录</c:otherwise>
+            </c:choose>
+        </span>
+        <c:choose>
+            <c:when test="${not empty librarian}">
+                <a href="${pageContext.request.contextPath}/lib/logout.html" class="header-btn">退出</a>
+            </c:when>
+            <c:otherwise>
+                <a href="logout.html" class="header-btn">退出</a>
+            </c:otherwise>
+        </c:choose>
     </div>
 </nav>

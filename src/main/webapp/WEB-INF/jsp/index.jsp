@@ -192,6 +192,23 @@
             background: #f8f9ff;
         }
 
+        .btn-librarian {
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid #d8dcf0;
+            background: #f8f9ff;
+            font-size: 14px;
+            color: #4f5ec4;
+            margin-top: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-librarian:hover {
+            border-color: #4f5ec4;
+            color: #fff;
+            background: #4f5ec4;
+        }
+
         /* 注册弹窗美化 */
         .modal-content {
             border-radius: 16px;
@@ -295,6 +312,7 @@
             <p id="info"></p>
             <button id="loginButton" class="btn btn-login btn-block">登 录</button>
             <button id="openRegister" class="btn btn-register btn-block">读者注册</button>
+            <a href="${pageContext.request.contextPath}/lib/login.html" class="btn btn-librarian btn-block">馆员登录</a>
         </div>
     </div>
 
@@ -403,6 +421,14 @@
                         } else if (data.stateCode.trim() === "1") {
                             $("#info").text("提示:登陆成功，跳转中...");
                             window.location.href = "admin_main.html";
+                        } else if (data.stateCode.trim() === "3") {
+                            if (remember) {
+                                rememberLogin(id, passwd, remember);
+                            } else {
+                                Cookies.remove('loginStatus');
+                            }
+                            $("#info").text("提示:馆员登陆成功，跳转中...");
+                            window.location.href = "lib/main.html";
                         } else if (data.stateCode.trim() === "2") {
                             if (remember) {
                                 rememberLogin(id, passwd, remember);

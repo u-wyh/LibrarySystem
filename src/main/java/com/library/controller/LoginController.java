@@ -4,9 +4,11 @@
 package com.library.controller;
 
 import com.library.bean.Admin;
+import com.library.bean.Librarian;
 import com.library.bean.ReaderCard;
 import com.library.bean.ReaderInfo;
 import com.library.service.CreditService;
+import com.library.service.LibrarianService;
 import com.library.service.LoginService;
 import com.library.service.ReaderCardService;
 import com.library.service.ReaderInfoService;
@@ -32,6 +34,7 @@ public class LoginController {
     private ReaderInfoService readerInfoService;
     private ReaderCardService readerCardService;
     private CreditService creditService;
+    private LibrarianService librarianService;
 
 
     @Autowired
@@ -66,6 +69,11 @@ public class LoginController {
         this.creditService = creditService;
     }
 
+    @Autowired
+    public void setLibrarianService(LibrarianService librarianService) {
+        this.librarianService = librarianService;
+    }
+
 
     @RequestMapping(value = {"/", "/login.html"})
     /**
@@ -95,9 +103,11 @@ public class LoginController {
      */
     Object loginCheck(HttpServletRequest request) {
         long id = Long.parseLong(request.getParameter("id"));
+        String account = request.getParameter("id");
         String passwd = request.getParameter("passwd");
         boolean isReader = loginService.hasMatchReader(id, passwd);
         boolean isAdmin = loginService.hasMatchAdmin(id, passwd);
+        Librarian librarian = librarianService.login(account, passwd);
         HashMap<String, String> res = new HashMap<>();
         if (isAdmin) {
             Admin admin = loginService.findAdminByAdminId(id);
@@ -109,6 +119,12 @@ public class LoginController {
             }
             res.put("stateCode", "1");
             res.put("msg", "管理员登陆成功！");
+        } else if (librarian != null) {
+            request.getSession().setAttribute("librarian", librarian);
+            request.getSession().setAttribute("roleId", librarian.getRoleId());
+            request.getSession().setAttribute("roleName", librarian.getRoleName());
+            res.put("stateCode", "3");
+            res.put("msg", "馆员登陆成功！");
         } else if (isReader) {
             ReaderCard readerCard = loginService.findReaderCardByReaderId(id);
             ReaderInfo readerInfo = readerInfoService.getReaderInfo(id);

@@ -1,3 +1,4 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <nav class="navbar navbar-default navbar-fixed-top" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
     <div class="container">
@@ -9,7 +10,7 @@
                 <span class="icon-bar"></span>
             </button>
             <a class="navbar-brand" href="<c:url value="/lib/main.html"/>" style="color: white; font-weight: bold;">
-                <span class="glyphicon glyphicon-book"></span> 图书管理系统 - 馆员端
+                图书管理系统 - 馆员端
             </a>
         </div>
 
@@ -57,13 +58,12 @@
 
             <ul class="nav navbar-nav navbar-right">
                 <li><a href="#" style="color: white;">
-                    <span class="glyphicon glyphicon-user"></span>
                     <c:if test="${not empty librarian}">
                         ${librarian.name} (${librarian.employeeNo})
                     </c:if>
                 </a></li>
                 <li><a href="<c:url value="/lib/logout.html"/>" style="color: white;">
-                    <span class="glyphicon glyphicon-log-out"></span> 退出
+                    退出
                 </a></li>
             </ul>
         </div>

@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -36,10 +36,17 @@
             border-color: #9fb5ff;
             box-shadow: 0 8px 20px rgba(78, 104, 184, 0.12);
         }
-        .quick-card .glyphicon {
-            font-size: 28px;
-            color: #667eea;
+        .quick-card .card-icon {
+            display: inline-block;
+            min-width: 54px;
+            padding: 6px 10px;
             margin-bottom: 14px;
+            border-radius: 16px;
+            background: #eef2ff;
+            color: #667eea;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
         }
         .quick-card h3 {
             margin: 0 0 8px;
@@ -70,42 +77,42 @@
     <div class="row">
         <div class="col-sm-6 col-md-4">
             <a class="quick-card" href="${pageContext.request.contextPath}/admin_books.html">
-                <div class="glyphicon glyphicon-book"></div>
+                <div class="card-icon">图书</div>
                 <h3>图书列表</h3>
                 <p>查询馆藏、维护图书信息，处理图书状态。</p>
             </a>
         </div>
         <div class="col-sm-6 col-md-4">
             <a class="quick-card" href="${pageContext.request.contextPath}/lib/reservations.html">
-                <div class="glyphicon glyphicon-check"></div>
+                <div class="card-icon">预约</div>
                 <h3>预约审核</h3>
                 <p>查看预约队列，确认取书或取消异常预约。</p>
             </a>
         </div>
         <div class="col-sm-6 col-md-4">
             <a class="quick-card" href="${pageContext.request.contextPath}/lib/overdue_list.html">
-                <div class="glyphicon glyphicon-time"></div>
+                <div class="card-icon">逾期</div>
                 <h3>逾期催还</h3>
                 <p>查看逾期借阅记录，发送催还通知并导出名单。</p>
             </a>
         </div>
         <div class="col-sm-6 col-md-4">
             <a class="quick-card" href="${pageContext.request.contextPath}/allreaders.html">
-                <div class="glyphicon glyphicon-user"></div>
+                <div class="card-icon">读者</div>
                 <h3>读者管理</h3>
                 <p>维护读者资料、导入读者数据。</p>
             </a>
         </div>
         <div class="col-sm-6 col-md-4">
             <a class="quick-card" href="${pageContext.request.contextPath}/lib/credit_list.html">
-                <div class="glyphicon glyphicon-stats"></div>
+                <div class="card-icon">信用</div>
                 <h3>信用分管理</h3>
                 <p>查询读者信用状态，辅助借阅服务判断。</p>
             </a>
         </div>
         <div class="col-sm-6 col-md-4">
             <a class="quick-card" href="${pageContext.request.contextPath}/lib/suggestions.html">
-                <div class="glyphicon glyphicon-inbox"></div>
+                <div class="card-icon">荐购</div>
                 <h3>荐购审核</h3>
                 <p>处理读者荐购申请，维护馆藏补充流程。</p>
             </a>

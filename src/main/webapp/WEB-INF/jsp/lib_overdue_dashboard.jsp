@@ -1,5 +1,5 @@
 <%-- 作用：馆员端逾期催还看板（实际数据版）。 --%>
-<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
@@ -7,9 +7,9 @@
 <head>
     <meta charset="UTF-8">
     <title>逾期催还看板 - 馆员端</title>
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <script src="js/jquery-3.2.1.js"></script>
-    <script src="js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/bootstrap.min.css">
+    <script src="${pageContext.request.contextPath}/js/jquery-3.2.1.js"></script>
+    <script src="${pageContext.request.contextPath}/js/bootstrap.min.js"></script>
     <style>
         body { background:#f5f7fa; padding-top:80px; }
         .panel { border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
@@ -18,7 +18,7 @@
 <body>
 <%@ include file="librarian_header.jsp" %>
 <div class="container" style="margin-top:40px;">
-    <h2>⏰ 逾期催还看板
+    <h2>逾期催还看板
         <a href="<c:url value="/lib/overdue_export.html"/>" class="btn btn-success btn-sm pull-right">导出 Excel</a>
     </h2>
     <c:if test="${not empty succ}"><div class="alert alert-success">${succ}</div></c:if>
@@ -55,7 +55,7 @@
                 </tr>
             </c:forEach>
             <c:if test="${empty overdueList}">
-                <tr><td colspan="8" class="text-center" style="color:#999;padding:20px;">🎉 当前无逾期图书</td></tr>
+                <tr><td colspan="8" class="text-center" style="color:#999;padding:20px;">当前无逾期图书</td></tr>
             </c:if>
             </tbody>
         </table>
