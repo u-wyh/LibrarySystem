@@ -149,6 +149,9 @@ FROM (
     SELECT 'purchase:approve', '审核荐购' UNION ALL
     -- 消息相关权限
     SELECT 'message:view', '查看消息' UNION ALL
+    -- 公告相关权限
+    SELECT 'announcement:manage', '管理公告' UNION ALL
+    SELECT 'announcement:view', '查看公告' UNION ALL
     -- 信用分相关权限
     SELECT 'credit:view_self', '查看个人信用分' UNION ALL
     SELECT 'credit:manage', '管理读者信用分' UNION ALL
@@ -187,6 +190,7 @@ WHERE perm_code IN (
     'report:view_all',
     'purchase:approve',
     'message:view',
+    'announcement:manage', 'announcement:view',
     'credit:manage',
     'password:change'
 )
@@ -204,7 +208,7 @@ WHERE perm_code IN (
     'lend:create', 'lend:return', 'lend:view_self',
     'reserve:create', 'reserve:view_self',
     'report:view_self',
-    'message:view',
+    'message:view', 'announcement:view',
     'credit:view_self', 'fine:view_self',
     'password:change'
 )
@@ -222,7 +226,7 @@ WHERE perm_code IN (
     'lend:create', 'lend:return', 'lend:view_self',
     'reserve:create', 'reserve:view_self',
     'report:view_self',
-    'message:view',
+    'message:view', 'announcement:view',
     'credit:view_self', 'fine:view_self',
     'password:change'
 )
@@ -239,8 +243,8 @@ UPDATE admin SET role_id = 1 WHERE role_id IS NULL;
 -- =========================================
 -- 2.2 数据迁移：根据读者类型设置角色
 -- =========================================
-UPDATE reader_info SET role_id = 3 WHERE reader_type = '老师' AND role_id IS NULL;
-UPDATE reader_info SET role_id = 4 WHERE reader_type = '学生' AND role_id IS NULL;
+UPDATE reader_info SET role_id = 3 WHERE reader_type = '老师';
+UPDATE reader_info SET role_id = 4 WHERE reader_type = '学生';
 -- 默认设置为学生
 UPDATE reader_info SET role_id = 4 WHERE role_id IS NULL;
 

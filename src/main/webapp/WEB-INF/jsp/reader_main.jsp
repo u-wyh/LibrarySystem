@@ -1,5 +1,6 @@
 <%-- 作用：读者首页，集中展示借阅入口、个人常用功能与阅读画像速览。 --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <html>
 <head>
     <title>${readercard.name}的主页</title>
@@ -53,6 +54,9 @@
         .feature-row h4 { margin-top:0; font-size:16px; }
         .feature-row .credit-line { font-size:28px; font-weight:600; color:#2c3e50; }
         .radar-box { width:100%; height:240px; }
+        .notice-list { margin-top:18px; border-top:1px solid rgba(0,0,0,0.08); padding-top:14px; }
+        .notice-list a { display:block; color:#2c3e50; font-size:13px; line-height:1.7; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .notice-list .empty { color:#999; font-size:13px; margin:0; }
     </style>
 </head>
 <body>
@@ -67,6 +71,7 @@
         <a href="myLendHistory.html">借阅历史</a>
         <a href="reservation/list.html">我的预约</a>
         <a href="reader_messages.html">消息盒子</a>
+        <a href="reader_announcements.html">公告通知</a>
         <a href="reader_credit.html">我的信用</a>
         <a href="reader_overdue_detail.html">超期明细</a>
         <a href="reader_annual_report.html">年度报告</a>
@@ -105,6 +110,13 @@
         </c:forEach>
         <c:if test="${empty recommends}"><li style="color:#999;">更多借阅后将出现推荐</li></c:if>
     </ul>
+    <div class="notice-list">
+        <h4 style="margin-top:0;">公告通知</h4>
+        <c:forEach var="a" items="${announcements}">
+            <a href="reader_announcement_detail.html?annId=${a.annId}">${a.title}</a>
+        </c:forEach>
+        <c:if test="${empty announcements}"><p class="empty">暂无公告</p></c:if>
+    </div>
 </div>
 </body>
 </html>

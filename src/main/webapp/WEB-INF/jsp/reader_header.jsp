@@ -207,6 +207,7 @@
                 <li><a href="${pageContext.request.contextPath}/reservation/list.html">我的预约</a></li>
                 <li><a href="${pageContext.request.contextPath}/reader_credit.html">我的信用</a></li>
                 <li><a href="${pageContext.request.contextPath}/reader_annual_report.html">年度报告</a></li>
+                <li><a href="${pageContext.request.contextPath}/reader_announcements.html">公告</a></li>
                 <li><a href="${pageContext.request.contextPath}/reader_info.html">个人信息</a></li>
                 <li><a href="${pageContext.request.contextPath}/reader_repasswd.html">密码修改</a></li>
             </ul>

@@ -144,6 +144,22 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/api/unread_count.html"
         ));
 
+        // 公告
+        URL_PERMISSION_MAP.put("announcement:manage", Arrays.asList(
+            "/admin_announcements.html",
+            "/admin_announcement_add.html",
+            "/admin_announcement_add_do.html",
+            "/admin_announcement_edit.html",
+            "/admin_announcement_edit_do.html",
+            "/admin_announcement_delete.html",
+            "/admin_announcement_status.html"
+        ));
+
+        URL_PERMISSION_MAP.put("announcement:view", Arrays.asList(
+            "/reader_announcements.html",
+            "/reader_announcement_detail.html"
+        ));
+
         // 信用分
         URL_PERMISSION_MAP.put("credit:view_self", Arrays.asList(
             "/reader_credit.html",

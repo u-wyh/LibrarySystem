@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.dao.AnnouncementDao">
+
+    <resultMap id="AnnouncementMap" type="com.library.bean.Announcement">
+        <id column="ann_id" property="annId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="publisher_id" property="publisherId"/>
+        <result column="publisher_name" property="publisherName"/>
+        <result column="target_roles" property="targetRoles"/>
+        <result column="status" property="status"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="listAll" resultMap="AnnouncementMap">
+        select ann_id, title, content, publisher_id, publisher_name, target_roles, status, publish_time, update_time
+        from announcement
+        order by update_time desc, publish_time desc, ann_id desc
+    </select>
+
+    <select id="listPublished" resultMap="AnnouncementMap">
+        select ann_id, title, content, publisher_id, publisher_name, target_roles, status, publish_time, update_time
+        from announcement
+        where status = 'PUBLISHED'
+        order by publish_time desc, ann_id desc
+    </select>
+
+    <select id="listPublishedForRole" parameterType="string" resultMap="AnnouncementMap">
+        select ann_id, title, content, publisher_id, publisher_name, target_roles, status, publish_time, update_time
+        from announcement
+        where status = 'PUBLISHED'
+          and (
+              target_roles = 'ALL'
+              or (',' || target_roles || ',') like ('%,' || #{_parameter} || ',%')
+          )
+        order by publish_time desc, ann_id desc
+    </select>
+
+    <select id="listLatestPublished" parameterType="int" resultMap="AnnouncementMap">
+        select ann_id, title, content, publisher_id, publisher_name, target_roles, status, publish_time, update_time
+        from announcement
+        where status = 'PUBLISHED'
+        order by publish_time desc, ann_id desc
+        limit #{_parameter}
+    </select>
+
+    <select id="listLatestPublishedForRole" parameterType="map" resultMap="AnnouncementMap">
+        select ann_id, title, content, publisher_id, publisher_name, target_roles, status, publish_time, update_time
+        from announcement
+        where status = 'PUBLISHED'
+          and (
+              target_roles = 'ALL'
+              or (',' || target_roles || ',') like ('%,' || #{roleCode} || ',%')
+          )
+        order by publish_time desc, ann_id desc
+        limit #{limit}
+    </select>
+
+    <select id="getById" parameterType="long" resultMap="AnnouncementMap">
+        select ann_id, title, content, publisher_id, publisher_name, target_roles, status, publish_time, update_time
+        from announcement
+        where ann_id = #{annId}
+    </select>
+
+    <insert id="add" parameterType="com.library.bean.Announcement" useGeneratedKeys="true" keyProperty="annId" keyColumn="ann_id">
+        insert into announcement(title, content, publisher_id, publisher_name, target_roles, status, publish_time, update_time)
+        values (#{title}, #{content}, #{publisherId}, #{publisherName}, #{targetRoles}, #{status}, current_timestamp, current_timestamp)
+    </insert>
+
+    <update id="update" parameterType="com.library.bean.Announcement">
+        update announcement
+        set title = #{title},
+            content = #{content},
+            target_roles = #{targetRoles},
+            status = #{status},
+            update_time = current_timestamp
+        where ann_id = #{annId}
+    </update>
+
+    <update id="updateStatus" parameterType="map">
+        update announcement
+        set status = #{status},
+            update_time = current_timestamp
+        where ann_id = #{annId}
+    </update>
+
+    <delete id="delete" parameterType="long">
+        delete from announcement
+        where ann_id = #{annId}
+    </delete>
+</mapper>
