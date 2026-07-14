@@ -145,7 +145,20 @@ public class AiService {
                 )
         ));
 
-        // 9. suggestPurchase — 图书荐购
+        // 9. recommendBooks — 个性化推荐
+        tools.add(toolSpec(
+                "recommendBooks",
+                "为当前登录读者生成个性化图书推荐。当用户说'推荐几本书'、'有什么推荐'、'推荐给我'、'我想看点什么'时调用。"
+                + "会根据读者的借阅历史、收藏、评分等行为数据，结合图书分类和智能分析，推荐最合适的图书。"
+                + "无需参数，自动获取当前读者的个性化推荐。",
+                mapOf(
+                    "type", "object",
+                    "properties", mapOf("dummy", mapOf("type", "string", "description", "占位")),
+                    "required", listOf()
+                )
+        ));
+
+        // 10. suggestPurchase — 图书荐购
         tools.add(toolSpec(
                 "suggestPurchase",
                 "向图书馆提交图书荐购/采购建议。\n"
@@ -186,6 +199,7 @@ public class AiService {
                 + "- listMyFavorites()：查看我的收藏\n"
                 + "- searchWeb(query)：搜索网络获取准确的图书信息\n"
                 + "- fetchWebPage(url)：获取网页详细内容\n"
+                + "- recommendBooks()：获取个性化图书推荐（根据你的借阅和收藏历史）\n"
                 + "- suggestPurchase(bookName, author, publisher, isbn, reason)：提交图书荐购建议\n\n"
                 + "## 对话风格\n"
                 + "- 用中文、亲切、自然的语气回复，像是图书馆的朋友在和你聊天\n"
@@ -200,6 +214,7 @@ public class AiService {
                 + "- 如果读者想**找书、借书、还书**，才调用对应的工具\n"
                 + "- 如果读者说**收藏XXX**，调用 addFavorite 工具\n"
                 + "- 如果读者说**我的收藏**/**查看收藏**/**我收藏了哪些书**/**收藏了哪些书**/**我想看看我收藏的书**，调用 listMyFavorites 工具\n"
+                + "- 如果读者说**推荐几本书**/**有什么推荐**/**推荐给我**/**我想看点书**/**有什么好书**，调用 recommendBooks 工具\n"
                 + "- 如果读者说**建议购XXX**/**荐购XXX**/**推荐购买XXX**/**建议购买XXX**，这是图书荐购需求\n"
                 + "  - **🚨 必须遵守以下流程（非常重要）：**\n"
                 + "    1. **先调用 searchWeb 搜索该书**，验证这本书是否真实存在\n"

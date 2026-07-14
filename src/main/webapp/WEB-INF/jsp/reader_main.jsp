@@ -95,18 +95,48 @@
 </div>
 
 <div class="recommend-panel">
-    <h4>书籍推荐</h4>
-    <c:forEach var="b" items="${recommendedBooks}">
-        <a class="recommend-item" href="reader_book_detail.html?bookId=${b.bookId}">
-            <div class="recommend-title">${b.name}</div>
-            <div class="recommend-meta">
-                <c:if test="${b.recommendFlag == 1}"><span class="book-tag book-tag-rec">推荐</span></c:if>
-                ${b.author}
-            </div>
-        </a>
-    </c:forEach>
-    <c:if test="${empty recommendedBooks}"><p style="color:#999;font-size:13px;margin:0;">暂无书籍推荐</p></c:if>
+    <h4>书籍推荐 <span id="recHint" style="font-size:11px;color:#999;font-weight:normal;"></span></h4>
+    <div id="recList">
+        <c:forEach var="b" items="${recommendedBooks}">
+            <a class="recommend-item" href="reader_book_detail.html?bookId=${b.bookId}">
+                <div class="recommend-title">${b.name}</div>
+                <div class="recommend-meta">
+                    <c:if test="${b.recommendFlag == 1}"><span class="book-tag book-tag-rec">推荐</span></c:if>
+                    ${b.author}
+                </div>
+            </a>
+        </c:forEach>
+        <c:if test="${empty recommendedBooks}"><p style="color:#999;font-size:13px;margin:0;">暂无书籍推荐</p></c:if>
+    </div>
 </div>
+
+<script>
+$(function() {
+    $.ajax({
+        url: '/ai/recommend',
+        type: 'GET',
+        dataType: 'json',
+        timeout: 15000,
+        success: function(res) {
+            if (res.success && res.books && res.books.length > 0) {
+                var html = '';
+                for (var i = 0; i < res.books.length; i++) {
+                    var b = res.books[i];
+                    var reason = b.reason || '';
+                    var tagHtml = reason ? '<span class="book-tag book-tag-rec" style="font-size:10px;">' + esc(reason.substring(0,8)) + '</span> ' : '';
+                    html += '<a class="recommend-item" href="reader_book_detail.html?bookId=' + b.bookId + '">';
+                    html += '<div class="recommend-title">' + tagHtml + esc(b.name) + '</div>';
+                    html += '<div class="recommend-meta">' + esc(b.author || '') + '</div>';
+                    html += '</a>';
+                }
+                $('#recList').html(html);
+                $('#recHint').text('· 基于你的阅读记录');
+            }
+        }
+    });
+});
+function esc(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
 
 <div class="feature-row">
     <h4>📊 阅读画像速览</h4>

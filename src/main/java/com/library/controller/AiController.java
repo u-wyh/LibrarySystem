@@ -16,6 +16,7 @@ import com.library.service.EmbeddingService;
 import com.library.service.FavoriteService;
 import com.library.service.LendService;
 import com.library.service.PurchaseService;
+import com.library.service.RecommendationService;
 import com.library.util.AiClientUtil;
 import com.library.util.WebSearchUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +44,8 @@ public class AiController {
     private PurchaseService purchaseService;
     @Autowired
     private WebSearchUtil webSearchUtil;
+    @Autowired
+    private RecommendationService recommendationService;
     @Autowired
     private AiClientUtil aiClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -231,6 +234,17 @@ public class AiController {
                 favResp.put("books", favList);
                 favResp.put("total", favList.size());
                 return objectMapper.writeValueAsString(favResp);
+            }
+            case "recommendBooks": {
+                List<Map<String, Object>> recs = recommendationService.getPersonalized(readerId, 8);
+                Map<String, Object> recResp = new HashMap<>();
+                recResp.put("success", true);
+                recResp.put("books", recs);
+                recResp.put("total", recs.size());
+                recResp.put("message", recs.isEmpty()
+                        ? "暂时没有足够的借阅数据来生成个性化推荐，试试多借几本书吧 📚"
+                        : "根据你的借阅和收藏记录，为你推荐以下图书 👇");
+                return objectMapper.writeValueAsString(recResp);
             }
             case "suggestPurchase": {
                 Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
@@ -450,6 +464,43 @@ public class AiController {
                 }
             }
         }
+        // 个性化推荐（"推荐几本书"、"有什么推荐"等）
+        String[] recPatterns = {"推荐几本书", "推荐给我", "有什么推荐", "有什么好书", "推荐一下", "想看点什么", "推荐书"};
+        boolean isRecReq = false;
+        for (String p : recPatterns) {
+            if (text.contains(p)) { isRecReq = true; break; }
+        }
+        // 单独的"推荐"但后面没跟书名（非"推荐XXX"动作）
+        if (!isRecReq && (text.equals("推荐") || text.contains("推荐") && !text.contains("推荐购买"))) {
+            // 排除已匹配的"荐购"模式
+            boolean isPurchase = false;
+            for (String p : new String[]{"建议购买", "建议购", "荐购", "推荐购买", "我想建议"}) {
+                if (text.contains(p)) { isPurchase = true; break; }
+            }
+            if (!isPurchase && !text.contains("收藏") && text.length() < 20) {
+                isRecReq = true;
+            }
+        }
+        if (isRecReq) {
+            List<Map<String, Object>> recs = recommendationService.getPersonalized(readerId, 8);
+            if (recs.isEmpty()) {
+                result.put("reply", "暂时没有足够的数据来生成个性化推荐，试试多借几本书吧 📚");
+            } else {
+                StringBuilder sb = new StringBuilder("根据你的借阅和收藏记录，为你推荐以下图书 👇\n");
+                for (int i = 0; i < recs.size(); i++) {
+                    Map<String, Object> b = recs.get(i);
+                    sb.append((i+1) + ". 《").append(b.get("name")).append("》");
+                    String a = (String) b.get("author");
+                    if (a != null && !a.isEmpty()) sb.append(" - ").append(a);
+                    String r = (String) b.get("reason");
+                    if (r != null && !r.isEmpty()) sb.append(" (").append(r).append(")");
+                    sb.append("\n");
+                }
+                result.put("reply", sb.toString());
+            }
+            result.put("books", recs);
+            return result;
+        }
         // 打招呼
         String[] greetings = {"你好", "您好", "嗨", "hi", "hello", "在吗"};
         for (String p : greetings) {
@@ -657,6 +708,24 @@ public class AiController {
                 result.put("success", false);
                 result.put("error", "搜索返回null");
             }
+        } catch (Exception e) {
+            result.put("success", false);
+            result.put("error", e.getMessage());
+        }
+        return result;
+    }
+
+    @RequestMapping("/ai/recommend")
+    @ResponseBody
+    public Map<String, Object> apiRecommend(HttpSession session) {
+        ReaderCard rc = (ReaderCard) session.getAttribute("readercard");
+        if (rc == null) return error("请先登录");
+        Map<String, Object> result = new HashMap<>();
+        try {
+            List<Map<String, Object>> recs = recommendationService.getPersonalized(rc.getReaderId(), 8);
+            result.put("success", true);
+            result.put("books", recs);
+            result.put("total", recs.size());
         } catch (Exception e) {
             result.put("success", false);
             result.put("error", e.getMessage());

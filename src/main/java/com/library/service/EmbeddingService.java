@@ -120,6 +120,18 @@ public class EmbeddingService {
             return new ArrayList<>();
         }
 
+        return searchByVector(queryVector, limit);
+    }
+
+    /**
+     * 直接使用向量进行搜索（用于个性化推荐：用用户偏好向量找相似图书）。
+     *
+     * @param queryVector 查询向量（如用户偏好向量）
+     * @param limit      返回数量
+     * @return 按相似度排序的图书列表
+     */
+    public List<Map<String, Object>> searchByVector(float[] queryVector, int limit) {
+
         // 2. 取出所有图书向量
         List<BookEmbedding> allEmbeddings = bookEmbeddingDao.getAll();
         if (allEmbeddings.isEmpty()) {
