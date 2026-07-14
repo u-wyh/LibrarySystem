@@ -19,11 +19,13 @@
             background-attachment: fixed;
             margin: 0;
             padding-top: 80px;
+            min-height: 100vh;
         }
-        .glass-card {
-            position: fixed; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 720px; padding: 36px 50px;
+        /* 主欢迎卡片 */
+        .welcome-card {
+            width: 780px;
+            margin: 20px auto 24px;
+            padding: 32px 44px;
             background: rgba(255,255,255,0.18);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255,255,255,0.4);
@@ -31,87 +33,154 @@
             box-shadow: 0 8px 32px rgba(0,0,0,0.1);
             text-align: center;
         }
-        .glass-card-title { color:#fff; font-size:36px; font-weight:600; margin-bottom:8px; }
-        .glass-card-subtitle { color: rgba(255,255,255,0.9); font-size:20px; margin-bottom:24px; }
-        .glass-card-desc { color: rgba(255,255,255,0.85); font-size:15px; line-height:1.7; }
+        .welcome-title { color:#fff; font-size:32px; font-weight:600; margin-bottom:4px; }
+        .welcome-sub { color: rgba(255,255,255,0.9); font-size:18px; margin-bottom:6px; }
+        .welcome-desc { color: rgba(255,255,255,0.85); font-size:14px; line-height:1.6; }
         .quick-grid {
-            display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px;
+            display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:20px;
         }
         .quick-grid a {
             color:#fff; text-decoration:none;
             background: rgba(255,255,255,0.18);
-            padding:14px 6px; border-radius:10px;
+            padding:12px 6px; border-radius:10px;
             font-size:14px; transition:0.2s;
         }
-        .quick-grid a:hover { background: rgba(255,255,255,0.35); }
-        .feature-row {
-            position: fixed; right: 24px; top: 100px;
-            width: 280px;
-            background: rgba(255,255,255,0.85);
-            border-radius: 12px; padding: 16px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        .quick-grid a:hover { background: rgba(255,255,255,0.35); transform:translateY(-1px); }
+
+        /* 下方内容区 */
+        .content-row {
+            width: 780px;
+            margin: 0 auto 40px;
+            display: flex;
+            gap: 20px;
         }
-        .feature-row h4 { margin-top:0; font-size:16px; }
-        .feature-row .credit-line { font-size:28px; font-weight:600; color:#2c3e50; }
-        .radar-box { width:100%; height:240px; }
-        .notice-list { margin-top:18px; border-top:1px solid rgba(0,0,0,0.08); padding-top:14px; }
-        .notice-list a { display:block; color:#2c3e50; font-size:13px; line-height:1.7; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .notice-list .empty { color:#999; font-size:13px; margin:0; }
-        .recommend-panel {
-            position: fixed; left: 24px; top: 100px;
-            width: 280px;
+        .content-card {
+            flex: 1;
             background: rgba(255,255,255,0.88);
-            border-radius: 12px; padding: 16px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
         }
-        .recommend-panel h4 { margin-top:0; font-size:16px; color:#2c3e50; }
-        .recommend-item { display:block; padding:10px 0; border-top:1px solid rgba(0,0,0,0.08); color:#2c3e50; text-decoration:none; }
-        .recommend-item:first-of-type { border-top:none; }
-        .recommend-item:hover { color:#5563DE; text-decoration:none; }
-        .recommend-title { font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .recommend-meta { margin-top:3px; font-size:12px; color:#7a8494; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .book-tag { display:inline-block; margin-right:4px; padding:1px 6px; border-radius:8px; font-size:11px; font-weight:600; }
-        .book-tag-rec { background:#fff1f0; color:#cf1322; }
+        .content-card h4 {
+            margin: 0 0 14px; font-size:15px; color:#2c3e50;
+            display:flex; align-items:center; gap:6px;
+        }
+        .content-card h4 .badge {
+            font-size:11px; background:#5563DE; color:#fff;
+            padding:1px 8px; border-radius:10px; font-weight:400;
+        }
+        .stat-number { font-size:32px; font-weight:700; color:#2c3e50; }
+        .stat-label { font-size:13px; color:#7a8494; margin-left:4px; }
+        .radar-box { width:100%; height:220px; margin-top:4px; }
+
+        /* 推荐列表 */
+        .rec-list { list-style:none; padding:0; margin:0; }
+        .rec-list li {
+            padding:10px 0; border-top:1px solid rgba(0,0,0,0.06);
+            display:flex; justify-content:space-between; align-items:center;
+        }
+        .rec-list li:first-child { border-top:none; padding-top:0; }
+        .rec-info { flex:1; min-width:0; }
+        .rec-name { font-size:13px; font-weight:600; color:#2c3e50; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .rec-meta { font-size:12px; color:#7a8494; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .rec-tag {
+            flex-shrink:0; margin-left:8px;
+            font-size:11px; background:#f0f5ff; color:#5563DE;
+            padding:2px 8px; border-radius:8px; white-space:nowrap;
+        }
+        .rec-empty { color:#999; font-size:13px; text-align:center; padding:20px 0; }
+        .rec-link { color:inherit; text-decoration:none; }
+        .rec-link:hover { color:#5563DE; }
+        .rec-link:hover .rec-name { color:#5563DE; }
     </style>
 </head>
 <body>
 <div id="header"></div>
 
-<div class="glass-card">
-    <div class="glass-card-title">上海大学图书管理系统</div>
-    <div class="glass-card-subtitle">智能 · 高效 · 便携</div>
-    <div class="glass-card-desc">本系统提供全面的图书管理功能，包括图书查询、借阅管理、信用分、预约、荐购、年度报告等。</div>
+<div class="welcome-card">
+    <div class="welcome-title">上海大学图书管理系统</div>
+    <div class="welcome-sub">智能 · 高效 · 便携</div>
+    <div class="welcome-desc">${readercard.name}，欢迎回来！这里可以管理你的借阅、预约和阅读数据。</div>
     <div class="quick-grid">
-        <a href="reader_books.html">图书检索</a>
-       
-        <a href="myLendHistory.html">借阅历史</a>
-        <a href="reservation/list.html">我的预约</a>
-        <a href="reader_messages.html">消息盒子</a>
-        <a href="reader_announcements.html">公告通知</a>
-        <a href="reader_credit.html">我的信用</a>
-        <a href="reader_overdue_detail.html">超期明细</a>
-        <a href="reader_annual_report.html">年度报告</a>
+        <a href="reader_books.html">🔍 图书检索</a>
+        <a href="myLendHistory.html">📖 借阅历史</a>
+        <a href="reservation/list.html">📌 我的预约</a>
+        <a href="reader_messages.html">💬 消息盒子</a>
+        <a href="reader_credit.html">⭐ 我的信用</a>
+        <a href="reader_annual_report.html">📊 年度报告</a>
+        <a href="reader_purchase.html">📋 图书荐购</a>
+        <a href="reader_favorites.html">❤️ 我的收藏</a>
     </div>
 </div>
 
-<div class="recommend-panel">
-    <h4>书籍推荐 <span id="recHint" style="font-size:11px;color:#999;font-weight:normal;"></span></h4>
-    <div id="recList">
-        <c:forEach var="b" items="${recommendedBooks}">
-            <a class="recommend-item" href="reader_book_detail.html?bookId=${b.bookId}">
-                <div class="recommend-title">${b.name}</div>
-                <div class="recommend-meta">
-                    <c:if test="${b.recommendFlag == 1}"><span class="book-tag book-tag-rec">推荐</span></c:if>
-                    ${b.author}
-                </div>
-            </a>
-        </c:forEach>
-        <c:if test="${empty recommendedBooks}"><p style="color:#999;font-size:13px;margin:0;">暂无书籍推荐</p></c:if>
+<div class="content-row">
+    <!-- 左侧：阅读画像 -->
+    <div class="content-card" style="flex:0 0 340px;">
+        <h4>📊 阅读画像速览</h4>
+        <c:choose>
+            <c:when test="${not empty summary}">
+                <div><span class="stat-number">${summary.totalBorrowed}</span><span class="stat-label">本年借阅</span></div>
+                <div id="miniRadar" class="radar-box"></div>
+                <script>
+                    var chart = echarts.init(document.getElementById('miniRadar'));
+                    var radar = ${empty summary.radarDataJson ? '[]' : summary.radarDataJson};
+                    var dims = ['哲社法律','经济管理','文化文学','艺术','历史地理','科学技术','医农综合'];
+                    var indicators = [];
+                    for (var i = 0; i < dims.length; i++) {
+                        indicators.push({name: dims[i], max: 100});
+                    }
+                    chart.setOption({
+                        radar: { indicator: indicators, center:['50%','50%'], radius:'62%' },
+                        series: [{
+                            type:'radar', data:[{ value: radar, name:'阅读画像' }],
+                            areaStyle:{opacity:0.3}, lineStyle:{color:'#5563DE', width:2},
+                            itemStyle:{color:'#5563DE'}
+                        }]
+                    });
+                </script>
+            </c:when>
+            <c:otherwise>
+                <p style="color:#999;font-size:13px;text-align:center;padding:40px 0;">
+                    暂无阅读数据<br>
+                    <a href="reader_annual_report.html" style="color:#5563DE;">立即生成报告</a>
+                </p>
+            </c:otherwise>
+        </c:choose>
+    </div>
+
+    <!-- 右侧：个性化推荐 -->
+    <div class="content-card">
+        <h4>📚 为你推荐 <span class="badge" id="recHint">基于你的阅读记录</span></h4>
+        <div id="recList">
+            <c:choose>
+                <c:when test="${not empty recommends}">
+                    <ul class="rec-list">
+                        <c:forEach var="b" items="${recommends}" varStatus="vs">
+                            <c:if test="${vs.index < 6}">
+                            <li>
+                                <a class="rec-link" href="reader_book_detail.html?bookId=${b.book_id}">
+                                    <div class="rec-info">
+                                        <div class="rec-name">${b.name}</div>
+                                        <div class="rec-meta">${b.author} · ${b.class_name}</div>
+                                    </div>
+                                </a>
+                                <span class="rec-tag">推荐</span>
+                            </li>
+                            </c:if>
+                        </c:forEach>
+                    </ul>
+                </c:when>
+                <c:otherwise>
+                    <div class="rec-empty">📖 多借阅几本书，推荐会更精准哦</div>
+                </c:otherwise>
+            </c:choose>
+        </div>
     </div>
 </div>
 
 <script>
 $(function() {
+    // 加载基于AI的个性化推荐（替换右侧列表）
     $.ajax({
         url: '/ai/recommend',
         type: 'GET',
@@ -119,64 +188,28 @@ $(function() {
         timeout: 15000,
         success: function(res) {
             if (res.success && res.books && res.books.length > 0) {
-                var html = '';
+                var html = '<ul class="rec-list">';
                 for (var i = 0; i < res.books.length; i++) {
                     var b = res.books[i];
                     var reason = b.reason || '';
-                    var tagHtml = reason ? '<span class="book-tag book-tag-rec" style="font-size:10px;">' + esc(reason.substring(0,8)) + '</span> ' : '';
-                    html += '<a class="recommend-item" href="reader_book_detail.html?bookId=' + b.bookId + '">';
-                    html += '<div class="recommend-title">' + tagHtml + esc(b.name) + '</div>';
-                    html += '<div class="recommend-meta">' + esc(b.author || '') + '</div>';
-                    html += '</a>';
+                    var tag = reason ? reason.replace(/[^一-龥a-zA-Z]/g,'').substring(0,6) : '推荐';
+                    html += '<li>';
+                    html += '<a class="rec-link" href="reader_book_detail.html?bookId=' + b.bookId + '">';
+                    html += '<div class="rec-info">';
+                    html += '<div class="rec-name">' + esc(b.name) + '</div>';
+                    html += '<div class="rec-meta">' + esc(b.author || '') + '</div>';
+                    html += '</div></a>';
+                    html += '<span class="rec-tag">' + esc(tag) + '</span>';
+                    html += '</li>';
                 }
+                html += '</ul>';
                 $('#recList').html(html);
-                $('#recHint').text('· 基于你的阅读记录');
+                $('#recHint').text('AI个性化推荐');
             }
         }
     });
 });
 function esc(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 </script>
-
-<div class="feature-row">
-    <h4>📊 阅读画像速览</h4>
-    <c:choose>
-        <c:when test="${not empty summary}">
-            <div class="credit-line">${summary.totalBorrowed} <span style="font-size:14px;">本/年</span></div>
-            <div id="miniRadar" class="radar-box"></div>
-            <script>
-                var chart = echarts.init(document.getElementById('miniRadar'));
-                var radar = ${empty summary.radarDataJson ? '[]' : summary.radarDataJson};
-                chart.setOption({
-                    radar: { indicator: [
-                        {name:'文学', max:100}, {name:'科技', max:100},
-                        {name:'社科', max:100}, {name:'艺术', max:100}, {name:'综合', max:100}
-                    ]},
-                    series: [{ type:'radar', data:[{ value: radar, name:'阅读画像' }],
-                        areaStyle:{opacity:0.4}, lineStyle:{color:'#5563DE'} }]
-                });
-            </script>
-        </c:when>
-        <c:otherwise>
-            <p style="color:#999;font-size:13px;">暂无年度报告，<a href="reader_annual_report.html">立即生成</a></p>
-        </c:otherwise>
-    </c:choose>
-    <h4 style="margin-top:18px;">📚 图书推荐</h4>
-    <ul style="padding-left:18px;font-size:13px;margin-bottom:0;">
-        <c:forEach var="b" items="${recommends}" varStatus="vs">
-            <c:if test="${vs.index < 4}">
-                <li>${b.name} <span style="color:#999;">· ${b.class_name}</span></li>
-            </c:if>
-        </c:forEach>
-        <c:if test="${empty recommends}"><li style="color:#999;">更多借阅后将出现推荐</li></c:if>
-    </ul>
-    <div class="notice-list">
-        <h4 style="margin-top:0;">公告通知</h4>
-        <c:forEach var="a" items="${announcements}">
-            <a href="reader_announcement_detail.html?annId=${a.annId}">${a.title}</a>
-        </c:forEach>
-        <c:if test="${empty announcements}"><p class="empty">暂无公告</p></c:if>
-    </div>
-</div>
 </body>
 </html>

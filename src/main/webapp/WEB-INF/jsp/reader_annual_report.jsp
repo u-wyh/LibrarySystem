@@ -65,13 +65,16 @@
     var radar = ${empty report.radarDataJson ? '[]' : report.radarDataJson};
     var monthly = ${empty report.monthlyStatsJson ? '[]' : report.monthlyStatsJson};
 
+    var dims = ['哲社法律','经济管理','文化文学','艺术','历史地理','科学技术','医农综合'];
+    var indicators = [];
+    for (var i = 0; i < dims.length; i++) {
+        indicators.push({name: dims[i], max: 100});
+    }
     echarts.init(document.getElementById('radar')).setOption({
-        radar: { indicator: [
-            {name:'文学素养', max:100}, {name:'科技探索', max:100},
-            {name:'社科视野', max:100}, {name:'艺术鉴赏', max:100}, {name:'综合学习', max:100}
-        ]},
-        series: [{ type: 'radar', data: [{ value: radar, name: '本年阅读画像',
-            areaStyle: { opacity: 0.4 }, lineStyle: { color: '#5563DE' } }] }]
+        radar: { indicator: indicators, center:['50%','50%'], radius:'65%' },
+        series: [{ type:'radar', data:[{ value: radar, name:'本年阅读画像' }],
+            areaStyle:{opacity:0.35}, lineStyle:{color:'#5563DE', width:2},
+            itemStyle:{color:'#5563DE'} }]
     });
 
     echarts.init(document.getElementById('monthly')).setOption({

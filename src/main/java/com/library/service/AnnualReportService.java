@@ -25,8 +25,47 @@ public class AnnualReportService {
     private AnnualReportDao reportDao;
 
     private final ObjectMapper mapper = new ObjectMapper();
+    /**
+     * 精细化的雷达图维度（7 维），基于全部 22 个图书分类映射。
+     * class_id 分布见 reader_books.html 的分类下拉框。
+     */
     private static final List<String> RADAR_DIMS = Arrays.asList(
-            "文学素养", "科技探索", "社科视野", "艺术鉴赏", "综合学习");
+            "哲社法律",   // 1-5:  马列/哲学/社科/法律/军事
+            "经济管理",   // 6:    经济
+            "文化文学",   // 7-9:  文化/语言/文学
+            "艺术",       // 10:   艺术
+            "历史地理",   // 11:   历史地理
+            "科学技术",   // 12-15,18-21: 自科/数理化/天文/生物/工业/交通/航空/环境
+            "医农综合");   // 16,17,22: 医药/农业/综合
+
+    /**
+     * 分类名称 → 雷达维度索引映射表（覆盖全部 22 个分类）。
+     */
+    private static final Map<String, Integer> CLASS_TO_DIM = new LinkedHashMap<>();
+    static {
+        CLASS_TO_DIM.put("马克思主义", 0);
+        CLASS_TO_DIM.put("哲学", 0);
+        CLASS_TO_DIM.put("社会科学总论", 0);
+        CLASS_TO_DIM.put("政治法律", 0);
+        CLASS_TO_DIM.put("军事", 0);
+        CLASS_TO_DIM.put("经济", 1);
+        CLASS_TO_DIM.put("文化", 2);
+        CLASS_TO_DIM.put("语言", 2);
+        CLASS_TO_DIM.put("文学", 2);
+        CLASS_TO_DIM.put("艺术", 3);
+        CLASS_TO_DIM.put("历史地理", 4);
+        CLASS_TO_DIM.put("自然科学总论", 5);
+        CLASS_TO_DIM.put("数理科学和化学", 5);
+        CLASS_TO_DIM.put("天文学、地球科学", 5);
+        CLASS_TO_DIM.put("生物科学", 5);
+        CLASS_TO_DIM.put("医药、卫生", 6);
+        CLASS_TO_DIM.put("农业科学", 6);
+        CLASS_TO_DIM.put("工业技术", 5);
+        CLASS_TO_DIM.put("交通运输", 5);
+        CLASS_TO_DIM.put("航空、航天", 5);
+        CLASS_TO_DIM.put("环境科学", 5);
+        CLASS_TO_DIM.put("综合", 6);
+    }
 
     /**
      * 统计并写入报告（若无则生成；已有则刷新 generate_date）。
@@ -94,19 +133,15 @@ public class AnnualReportService {
     }
 
     /**
-     * 雷达图维度。简单规则：
-     * - 分类名称含"文学/小说/历史/古典/外国/现当代" → 文学素养
-     * - 含"计算机/工程/数学/科技/物理/化学/医学" → 科技探索
-     * - 含"哲学/政治/法律/经济/管理/社会/心理" → 社科视野
-     * - 含"艺术/美术/音乐/摄影/设计/电影" → 艺术鉴赏
-     * - 其它 → 综合学习
+     * 雷达图维度（精细版）。基于 CLASS_TO_DIM 映射表，
+     * 将全部 22 个图书分类映射到 7 个雷达维度。
      */
     private List<Integer> buildRadar(List<Map<String, Object>> categories) {
         int[] score = new int[RADAR_DIMS.size()];
         for (Map<String, Object> c : categories) {
             String name = c.get("name") == null ? "" : c.get("name").toString();
             int cnt = c.get("cnt") == null ? 0 : ((Number) c.get("cnt")).intValue();
-            int idx = mapToDimension(name);
+            int idx = CLASS_TO_DIM.getOrDefault(name, 6); // 默认医农综合
             score[idx] += cnt;
         }
         // 归一化到 0-100
@@ -117,14 +152,6 @@ public class AnnualReportService {
             result.add((int) Math.round(v * 100.0 / max));
         }
         return result;
-    }
-
-    private int mapToDimension(String name) {
-        if (name.matches(".*(文学|小说|历史|古典|外国|现当代|诗词|散文).*")) return 0;
-        if (name.matches(".*(计算机|编程|工程|数学|科技|物理|化学|医学|生物|电子).*")) return 1;
-        if (name.matches(".*(哲学|政治|法律|经济|管理|社会|心理|教育|金融).*")) return 2;
-        if (name.matches(".*(艺术|美术|音乐|摄影|设计|电影|戏剧|绘画).*")) return 3;
-        return 4;
     }
 
     private String toJson(Object o) {
