@@ -159,6 +159,7 @@ FROM (
     SELECT 'rank:view', '查看热门图书榜单' UNION ALL
     SELECT 'rank:manage', '查看后台热门榜单' UNION ALL
     SELECT 'behavior:view', '查看读者行为分析' UNION ALL
+    SELECT 'profile:view', '查看用户兴趣画像' UNION ALL
     -- 信用分相关权限
     SELECT 'credit:view_self', '查看个人信用分' UNION ALL
     SELECT 'credit:manage', '管理读者信用分' UNION ALL
@@ -199,7 +200,7 @@ WHERE perm_code IN (
     'purchase:approve',
     'message:view',
     'announcement:manage', 'announcement:view',
-    'review:manage', 'rank:manage', 'behavior:view',
+    'review:manage', 'rank:manage', 'behavior:view', 'profile:view',
     'credit:manage',
     'borrow_rule:manage',
     'password:change'

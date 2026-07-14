@@ -193,6 +193,11 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/behavior"
         ));
 
+        URL_PERMISSION_MAP.put("profile:view", Arrays.asList(
+            "/admin_profiles.html",
+            "/admin_profile_refresh.html"
+        ));
+
         // AI 功能
         URL_PERMISSION_MAP.put("ai:chat", Arrays.asList(
             "/chat.html",

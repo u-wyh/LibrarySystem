@@ -40,6 +40,9 @@ SET client_encoding = 'UTF8';
 -- 人员B：收藏、评论评分、热门榜单数据源与行为分析
 \i interaction.sql
 
+-- 人员C：用户兴趣画像
+\i user_profile.sql
+
 -- 借阅规则配置
 \i borrow_rule.sql
 

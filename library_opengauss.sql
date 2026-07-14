@@ -302,3 +302,28 @@ SELECT 10000, 1, 'FAVORITE', NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM user_behavior WHERE reader_id = 10000 AND book_id = 1 AND behavior_type = 'FAVORITE'
 );
+
+-- =========================================
+-- 2026-07-14 人员C：用户兴趣画像
+-- =========================================
+CREATE TABLE IF NOT EXISTS user_profile (
+    reader_id            BIGINT PRIMARY KEY,
+    preferred_categories VARCHAR(512) DEFAULT '暂无明显偏好',
+    favorite_authors     VARCHAR(512) DEFAULT '暂无',
+    borrow_count         INTEGER NOT NULL DEFAULT 0,
+    favorite_count       INTEGER NOT NULL DEFAULT 0,
+    review_count         INTEGER NOT NULL DEFAULT 0,
+    rating_count         INTEGER NOT NULL DEFAULT 0,
+    search_count         INTEGER NOT NULL DEFAULT 0,
+    view_count           INTEGER NOT NULL DEFAULT 0,
+    average_rating       NUMERIC(3, 1) NOT NULL DEFAULT 0,
+    active_score         INTEGER NOT NULL DEFAULT 0,
+    active_level         VARCHAR(16) NOT NULL DEFAULT '暂无行为',
+    last_active_time     TIMESTAMP,
+    update_time          TIMESTAMP NOT NULL DEFAULT current_timestamp,
+    CONSTRAINT fk_user_profile_reader FOREIGN KEY (reader_id) REFERENCES reader_info(reader_id) ON DELETE CASCADE
+);
+
+COMMENT ON TABLE user_profile IS '人员C：用户兴趣画像快照表';
+CREATE INDEX IF NOT EXISTS idx_user_profile_score ON user_profile(active_score DESC);
+CREATE INDEX IF NOT EXISTS idx_user_profile_level ON user_profile(active_level);

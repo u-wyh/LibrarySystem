@@ -121,6 +121,7 @@
                     <li><a href="admin_reviews.html" style="color:white;padding:10px 20px;">评论管理</a></li>
                     <li><a href="admin_rank.html" style="color:white;padding:10px 20px;">热门榜单</a></li>
                     <li><a href="behavior" style="color:white;padding:10px 20px;">行为分析</a></li>
+                    <li><a href="admin_profiles.html" style="color:white;padding:10px 20px;">用户画像</a></li>
                 </ul>
             </li>
             <!-- 系统管理菜单 - 仅系统管理员可见 -->

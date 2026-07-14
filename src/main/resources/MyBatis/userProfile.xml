@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.dao.UserProfileDao">
+    <resultMap id="UserProfileMap" type="com.library.bean.UserProfile">
+        <id column="reader_id" property="readerId"/>
+        <result column="reader_name" property="readerName"/>
+        <result column="reader_no" property="readerNo"/>
+        <result column="reader_type" property="readerType"/>
+        <result column="preferred_categories" property="preferredCategories"/>
+        <result column="favorite_authors" property="favoriteAuthors"/>
+        <result column="borrow_count" property="borrowCount"/>
+        <result column="favorite_count" property="favoriteCount"/>
+        <result column="review_count" property="reviewCount"/>
+        <result column="rating_count" property="ratingCount"/>
+        <result column="search_count" property="searchCount"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="average_rating" property="averageRating"/>
+        <result column="active_score" property="activeScore"/>
+        <result column="active_level" property="activeLevel"/>
+        <result column="last_active_time" property="lastActiveTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="profileSource">
+        select src.reader_id,
+               src.preferred_categories,
+               src.favorite_authors,
+               src.borrow_count,
+               src.favorite_count,
+               src.review_count,
+               src.rating_count,
+               src.search_count,
+               src.view_count,
+               src.average_rating,
+               src.active_score,
+               case
+                   when src.active_score &gt;= 50 then '高活跃'
+                   when src.active_score &gt;= 20 then '中活跃'
+                   when src.active_score &gt; 0 then '低活跃'
+                   else '暂无行为'
+               end as active_level,
+               src.last_active_time,
+               current_timestamp as update_time
+        from (
+            select ri.reader_id,
+                   coalesce((
+                       select string_agg(t.class_name || '(' || t.borrow_count::text || ')', '、')
+                       from (
+                           select coalesce(c.class_name, '未分类') as class_name, count(*) as borrow_count
+                           from lend_list l
+                                    join book_info b on l.book_id = b.book_id
+                                    left join class_info c on b.class_id = c.class_id
+                           where l.reader_id = ri.reader_id
+                           group by coalesce(c.class_name, '未分类')
+                           order by count(*) desc, coalesce(c.class_name, '未分类') asc
+                           limit 3
+                       ) t
+                   ), '暂无明显偏好') as preferred_categories,
+                   coalesce((
+                       select string_agg(t.author || '(' || t.borrow_count::text || ')', '、')
+                       from (
+                           select coalesce(nullif(b.author, ''), '未知作者') as author, count(*) as borrow_count
+                           from lend_list l join book_info b on l.book_id = b.book_id
+                           where l.reader_id = ri.reader_id
+                           group by coalesce(nullif(b.author, ''), '未知作者')
+                           order by count(*) desc, coalesce(nullif(b.author, ''), '未知作者') asc
+                           limit 3
+                       ) t
+                   ), '暂无') as favorite_authors,
+                   coalesce((select count(*) from lend_list l where l.reader_id = ri.reader_id), 0) as borrow_count,
+                   coalesce((select count(*) from favorite f where f.reader_id = ri.reader_id), 0) as favorite_count,
+                   coalesce((select count(*) from review rv where rv.reader_id = ri.reader_id), 0) as review_count,
+                   coalesce((select count(*) from rating rt where rt.reader_id = ri.reader_id), 0) as rating_count,
+                   coalesce((select count(*) from user_behavior ub where ub.reader_id = ri.reader_id and ub.behavior_type = 'SEARCH'), 0) as search_count,
+                   coalesce((select count(*) from user_behavior ub where ub.reader_id = ri.reader_id and ub.behavior_type = 'VIEW'), 0) as view_count,
+                   coalesce((select round(avg(score), 1) from rating rt where rt.reader_id = ri.reader_id), 0) as average_rating,
+                   (
+                       coalesce((select count(*) from lend_list l where l.reader_id = ri.reader_id), 0) * 4
+                       + coalesce((select count(*) from favorite f where f.reader_id = ri.reader_id), 0) * 3
+                       + coalesce((select count(*) from review rv where rv.reader_id = ri.reader_id), 0) * 3
+                       + coalesce((select count(*) from rating rt where rt.reader_id = ri.reader_id), 0) * 2
+                       + coalesce((select count(*) from user_behavior ub where ub.reader_id = ri.reader_id and ub.behavior_type = 'SEARCH'), 0)
+                       + coalesce((select count(*) from user_behavior ub where ub.reader_id = ri.reader_id and ub.behavior_type = 'VIEW'), 0)
+                   ) as active_score,
+                   (
+                       select max(x.active_time)
+                       from (
+                           select max(l.lend_date) as active_time from lend_list l where l.reader_id = ri.reader_id
+                           union all
+                           select max(f.create_time) from favorite f where f.reader_id = ri.reader_id
+                           union all
+                           select max(rv.review_time) from review rv where rv.reader_id = ri.reader_id
+                           union all
+                           select max(rt.rate_time) from rating rt where rt.reader_id = ri.reader_id
+                           union all
+                           select max(ub.behavior_time) from user_behavior ub where ub.reader_id = ri.reader_id
+                       ) x
+                   ) as last_active_time
+            from reader_info ri
+        ) src
+    </sql>
+
+    <delete id="deleteAll">
+        delete from user_profile
+    </delete>
+
+    <delete id="deleteByReader" parameterType="long">
+        delete from user_profile where reader_id = #{readerId}
+    </delete>
+
+    <insert id="insertAllFromStats">
+        insert into user_profile(reader_id, preferred_categories, favorite_authors, borrow_count,
+                                 favorite_count, review_count, rating_count, search_count, view_count,
+                                 average_rating, active_score, active_level, last_active_time, update_time)
+        <include refid="profileSource"/>
+    </insert>
+
+    <insert id="insertOneFromStats" parameterType="long">
+        insert into user_profile(reader_id, preferred_categories, favorite_authors, borrow_count,
+                                 favorite_count, review_count, rating_count, search_count, view_count,
+                                 average_rating, active_score, active_level, last_active_time, update_time)
+        select * from (
+            <include refid="profileSource"/>
+        ) p where p.reader_id = #{readerId}
+    </insert>
+
+    <select id="listAll" resultMap="UserProfileMap">
+        select up.*, ri.name as reader_name, ri.reader_no, ri.reader_type
+        from user_profile up
+                 join reader_info ri on up.reader_id = ri.reader_id
+        order by up.active_score desc, up.borrow_count desc, up.reader_id asc
+    </select>
+
+    <select id="getByReader" parameterType="long" resultMap="UserProfileMap">
+        select up.*, ri.name as reader_name, ri.reader_no, ri.reader_type
+        from user_profile up
+                 join reader_info ri on up.reader_id = ri.reader_id
+        where up.reader_id = #{readerId}
+    </select>
+
+    <select id="categoryStats" parameterType="long" resultType="map">
+        select coalesce(c.class_name, '未分类') as "name", count(*) as "value"
+        from lend_list l
+                 join book_info b on l.book_id = b.book_id
+                 left join class_info c on b.class_id = c.class_id
+        where l.reader_id = #{readerId}
+        group by coalesce(c.class_name, '未分类')
+        order by count(*) desc, coalesce(c.class_name, '未分类') asc
+    </select>
+
+    <select id="authorStats" parameterType="long" resultType="map">
+        select coalesce(nullif(b.author, ''), '未知作者') as "name", count(*) as "value"
+        from lend_list l join book_info b on l.book_id = b.book_id
+        where l.reader_id = #{readerId}
+        group by coalesce(nullif(b.author, ''), '未知作者')
+        order by count(*) desc, coalesce(nullif(b.author, ''), '未知作者') asc
+        limit 10
+    </select>
+</mapper>
