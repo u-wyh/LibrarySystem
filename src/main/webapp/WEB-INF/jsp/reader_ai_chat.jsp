@@ -279,18 +279,24 @@
     var recognition = null;
     var isListening = false;
     var voiceBtn = document.getElementById('voiceBtn');
+    var voiceAccum = '';
 
     function toggleVoice() {
         if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
             appendMessage('bot', '<span class="hint-text">你的浏览器不支持语音识别，请使用 Chrome 浏览器 🫣</span>');
             return;
         }
-
-        if (isListening) {
-            stopVoice();
+        if (recognition) {
+            var txt = userInput.value.trim();
+            isListening = false;
+            try { recognition.stop(); } catch(e) {}
+            recognition = null;
+            voiceBtn.textContent = '🎤';
+            voiceBtn.className = 'btn-voice';
+            voiceBtn.title = '语音输入';
+            if (txt) { sendMessage(); }
             return;
         }
-
         startVoice();
     }
 
@@ -301,58 +307,33 @@
         recognition.continuous = true;
         recognition.interimResults = true;
         recognition.maxAlternatives = 1;
-
         isListening = true;
+        voiceAccum = '';
         voiceBtn.textContent = '🔴';
         voiceBtn.className = 'btn-voice listening';
         voiceBtn.title = '点击停止';
-
-        var finalTranscript = '';
-
         recognition.onresult = function (event) {
             for (var i = event.resultIndex; i < event.results.length; i++) {
-                if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
+                if (event.results[i].isFinal) voiceAccum += event.results[i][0].transcript;
             }
-            if (finalTranscript) userInput.value = finalTranscript;
+            if (voiceAccum) userInput.value = voiceAccum;
         };
-
-        recognition.onerror = function (event) {
-            stopVoice();
-            var msg = '语音识别失败';
-            if (event.error === 'no-speech') msg = '没有检测到语音，请重试';
-            else if (event.error === 'audio-capture') msg = '找不到麦克风，请检查权限';
-            else if (event.error === 'not-allowed') msg = '麦克风权限被拒绝，请在浏览器中允许麦克风访问';
-            appendMessage('bot', '<span class="hint-text">' + msg + '</span>');
-        };
-
         recognition.onend = function () {
-            if (isListening) {
-                try { recognition.start(); } catch(e) {}
-                return;
-            }
+            if (isListening) { try { recognition.start(); } catch(e) {} return; }
             voiceBtn.textContent = '🎤';
             voiceBtn.className = 'btn-voice';
             voiceBtn.title = '语音输入';
-            if (finalTranscript && finalTranscript.trim()) sendMessage();
-        };
-
-        try {
-            recognition.start();
-        } catch (e) {
-            stopVoice();
-            appendMessage('bot', '<span class="hint-text">启动语音识别失败：' + e.message + '</span>');
-        }
-    }
-
-    function stopVoice() {
-        isListening = false;
-        voiceBtn.textContent = '🎤';
-        voiceBtn.className = 'btn-voice';
-        voiceBtn.title = '语音输入';
-        if (recognition) {
-            try { recognition.stop(); } catch (e) { /* ignore */ }
             recognition = null;
-        }
+            if (voiceAccum.trim()) { userInput.value = voiceAccum; sendMessage(); }
+        };
+        recognition.onerror = function () {
+            voiceBtn.textContent = '🎤';
+            voiceBtn.className = 'btn-voice';
+            voiceBtn.title = '语音输入';
+            recognition = null;
+            isListening = false;
+        };
+        try { recognition.start(); } catch (e) { voiceBtn.textContent = '🎤'; recognition = null; isListening = false; }
     }
 </script>
 </body>
