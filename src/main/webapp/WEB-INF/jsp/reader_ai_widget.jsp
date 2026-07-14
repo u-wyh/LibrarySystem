@@ -191,7 +191,7 @@
             type: 'POST',
             data: { message: message },
             dataType: 'json',
-            timeout: 20000,
+            timeout: 35000,
             success: function (res) {
                 removeWidgetLoader(loaderId);
                 if (!res.success) {

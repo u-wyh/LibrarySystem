@@ -90,7 +90,38 @@ public class AiService {
                 )
         ));
 
-        // 5. addFavorite — 收藏图书
+        // 5. searchWeb — 网络搜索图书信息
+        tools.add(toolSpec(
+                "searchWeb",
+                "搜索网络获取准确的图书信息（ISBN、作者、出版社、出版年份等）。"
+                + "当你需要查询某本书的详细信息（尤其是用户要求荐购时），请先调用此工具获取准确数据，"
+                + "再将获取到的信息传递给 suggestPurchase 工具。"
+                + "例如：用户说'建议购红楼梦'，你应该先调用 searchWeb('红楼梦') 获取该书准确信息，"
+                + "然后将查到的作者、出版社、ISBN 等信息填入 suggestPurchase。",
+                mapOf(
+                    "type", "object",
+                    "properties", mapOf(
+                        "query", mapOf("type", "string", "description", "搜索关键词，如'红楼梦 作者 ISBN 出版社'或'三体 刘慈欣 ISBN'")
+                    ),
+                    "required", listOf("query")
+                )
+        ));
+
+        // 6. fetchWebPage — 获取网页内容
+        tools.add(toolSpec(
+                "fetchWebPage",
+                "获取指定 URL 的网页文本内容。当你想从豆瓣、百度百科等网站获取详细的图书介绍、目录、书评时使用。"
+                + "通常在 searchWeb 返回的图书信息不够详细时，你可以从结果中提取 URL 再调用此工具获取更详细内容。",
+                mapOf(
+                    "type", "object",
+                    "properties", mapOf(
+                        "url", mapOf("type", "string", "description", "要获取的完整网页 URL，如 https://book.douban.com/subject/1007305/")
+                    ),
+                    "required", listOf("url")
+                )
+        ));
+
+        // 7. addFavorite — 收藏图书
         tools.add(toolSpec(
                 "addFavorite",
                 "收藏指定的图书。当用户说'收藏XXX'、'帮我收藏'时调用。",
@@ -103,7 +134,7 @@ public class AiService {
                 )
         ));
 
-        // 6. listMyFavorites — 查看我的收藏
+        // 8. listMyFavorites — 查看我的收藏
         tools.add(toolSpec(
                 "listMyFavorites",
                 "查看当前读者已收藏的图书列表。当用户说'我的收藏'、'收藏了哪些书'、'查看收藏'时调用。无需参数。",
@@ -114,12 +145,14 @@ public class AiService {
                 )
         ));
 
-        // 7. suggestPurchase — 图书荐购
+        // 9. suggestPurchase — 图书荐购
         tools.add(toolSpec(
                 "suggestPurchase",
-                "向图书馆提交图书荐购/采购建议。当用户说'建议购XXX'、'荐购'、'推荐购买'时调用。"
-                + "调用前，如果用户没有提供完整的图书信息（ISBN、作者、出版社），请根据书名利用你的知识自动补充这些信息。"
-                + "例如用户说'建议购红楼梦'，你应该自动填入作者'曹雪芹'、出版社'人民文学出版社'等信息。",
+                "向图书馆提交图书荐购/采购建议。\n"
+                + "🚨 **重要：调用此工具前，必须先调用 searchWeb 验证该书是否存在！**\n"
+                + "只有 searchWeb 返回了准确的图书信息（作者、出版社、ISBN等），才能调用此工具提交。\n"
+                + "如果 searchWeb 没有找到该书或信息不匹配，应向读者说明情况并请读者确认，不要盲目提交。\n"
+                + "读者说'建议购买成绩修老师的数学分析'时，书名=数学分析，作者=成绩修，不要整句当书名。",
                 mapOf(
                     "type", "object",
                     "properties", mapOf(
@@ -151,6 +184,8 @@ public class AiService {
                 + "- listMyBorrowedBooks()：查看我的借阅\n"
                 + "- addFavorite(bookName)：收藏图书\n"
                 + "- listMyFavorites()：查看我的收藏\n"
+                + "- searchWeb(query)：搜索网络获取准确的图书信息\n"
+                + "- fetchWebPage(url)：获取网页详细内容\n"
                 + "- suggestPurchase(bookName, author, publisher, isbn, reason)：提交图书荐购建议\n\n"
                 + "## 对话风格\n"
                 + "- 用中文、亲切、自然的语气回复，像是图书馆的朋友在和你聊天\n"
@@ -164,10 +199,15 @@ public class AiService {
                 + "- 如果读者问的是图书内容、故事梗概、作者介绍等**知识性问题**，直接用你的知识回答，不需要调用 searchBooks\n"
                 + "- 如果读者想**找书、借书、还书**，才调用对应的工具\n"
                 + "- 如果读者说**收藏XXX**，调用 addFavorite 工具\n"
-                + "- 如果读者说**我的收藏**/**查看收藏**，调用 listMyFavorites 工具\n"
-                + "- 如果读者说**建议购XXX**/**荐购XXX**/**推荐购买XXX**，调用 suggestPurchase 工具\n"
-                + "  - 调用 suggestPurchase 时，根据**书名**利用你的知识尽量补充作者、出版社、ISBN等信息\n"
-                + "  - 例如读者说'建议购红楼梦'，你应该填入作者'曹雪芹'、出版社'人民文学出版社'等\n"
+                + "- 如果读者说**我的收藏**/**查看收藏**/**我收藏了哪些书**/**收藏了哪些书**/**我想看看我收藏的书**，调用 listMyFavorites 工具\n"
+                + "- 如果读者说**建议购XXX**/**荐购XXX**/**推荐购买XXX**/**建议购买XXX**，这是图书荐购需求\n"
+                + "  - **🚨 必须遵守以下流程（非常重要）：**\n"
+                + "    1. **先调用 searchWeb 搜索该书**，验证这本书是否真实存在\n"
+                + "    2. 如果 searchWeb 返回了图书信息（有作者、ISBN 等），说明书存在 → 再调用 suggestPurchase 提交\n"
+                + "    3. 如果 searchWeb **没有找到**该书的准确信息，或搜索结果明显不匹配 → **不要提交荐购！** 改为询问用户：'我没找到这本书的准确信息，请确认一下书名和作者是否正确？'\n"
+                + "  - 📝 **提取书名的技巧**：用户说'建议购买成绩修老师的数学分析'，书名是'数学分析'，作者是'成绩修'，不要整句当书名\n"
+                + "  - 例如：用户说'建议购红楼梦' → 先 searchWeb('红楼梦') 查到准确信息 → 再 suggestPurchase\n"
+                + "  - 如果 searchWeb 搜索结果不够详细，可以再调用 fetchWebPage 获取更多信息\n"
                 + "  - 如果读者没有提供荐购原因，reason参数传空字符串即可\n"
                 + "- 读者问'水浒传讲了一个什么故事' → 直接回答故事梗概，不调工具\n"
                 + "- 读者问'帮我找本水浒传' → 调用 searchBooks 搜索\n"

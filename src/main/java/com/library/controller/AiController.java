@@ -17,6 +17,7 @@ import com.library.service.FavoriteService;
 import com.library.service.LendService;
 import com.library.service.PurchaseService;
 import com.library.util.AiClientUtil;
+import com.library.util.WebSearchUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -40,6 +41,8 @@ public class AiController {
     private FavoriteService favoriteService;
     @Autowired
     private PurchaseService purchaseService;
+    @Autowired
+    private WebSearchUtil webSearchUtil;
     @Autowired
     private AiClientUtil aiClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -185,6 +188,20 @@ public class AiController {
                 resp.put("total", activeList.size());
                 return objectMapper.writeValueAsString(resp);
             }
+            case "searchWeb": {
+                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
+                String query = args.getOrDefault("query", "");
+                if (query.isEmpty()) return "{\"success\": false, \"error\": \"搜索词不能为空\"}";
+                String result = webSearchUtil.searchBook(query);
+                return result != null ? result : "{\"success\": false, \"error\": \"未找到相关图书信息\"}";
+            }
+            case "fetchWebPage": {
+                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
+                String url = args.getOrDefault("url", "");
+                if (url.isEmpty()) return "{\"success\": false, \"error\": \"URL 不能为空\"}";
+                String result = webSearchUtil.fetchUrl(url);
+                return result != null ? result : "{\"success\": false, \"error\": \"获取页面内容失败\"}";
+            }
             case "addFavorite": {
                 Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
                 String bookName = args.getOrDefault("bookName", "");
@@ -225,11 +242,57 @@ public class AiController {
                 if (bookName.isEmpty()) {
                     return "{\"success\": false, \"error\": \"书名不能为空\"}";
                 }
+
+                // ---- 自动搜索补全：如果ISBN、作者、出版社都为空，尝试网络搜索 ----
+                boolean infoMissing = (isbn.isEmpty() && author.isEmpty() && publisher.isEmpty());
+                if (infoMissing) {
+                    try {
+                        String searchResult = webSearchUtil.searchBook(bookName);
+                        if (searchResult != null) {
+                            @SuppressWarnings("unchecked")
+                            Map<String, Object> searchResp = objectMapper.readValue(searchResult, Map.class);
+                            List<Map<String, Object>> books = (List<Map<String, Object>>) searchResp.get("books");
+                            if (books != null && !books.isEmpty()) {
+                                Map<String, Object> first = books.get(0);
+                                if (isbn.isEmpty()) {
+                                    String s = (String) first.getOrDefault("isbn", "");
+                                    if (!s.isEmpty()) isbn = s;
+                                }
+                                if (author.isEmpty()) {
+                                    String s = (String) first.getOrDefault("author", "");
+                                    if (!s.isEmpty()) author = s;
+                                }
+                                if (publisher.isEmpty()) {
+                                    String s = (String) first.getOrDefault("publisher", "");
+                                    if (!s.isEmpty()) publisher = s;
+                                }
+                                if (reason.isEmpty() || "读者荐购".equals(reason)) {
+                                    String pubYear = (String) first.getOrDefault("publishYear", "");
+                                    if (!pubYear.isEmpty()) {
+                                        reason = "读者荐购（" + pubYear + "年出版）";
+                                    }
+                                }
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.err.println("[AiController] suggestPurchase搜索异常: " + e.getMessage());
+                    }
+                }
+
                 boolean ok = purchaseService.submit(readerId, bookName, isbn, author, publisher, reason);
                 Map<String, Object> purResp = new HashMap<>();
                 purResp.put("success", ok);
                 purResp.put("bookName", bookName);
+                purResp.put("author", author);
+                purResp.put("publisher", publisher);
+                purResp.put("isbn", isbn);
+                purResp.put("reason", reason);
                 purResp.put("message", ok ? "荐购申请已提交，等待馆员处理" : "提交失败，请至少填写书名，并填写作者或推荐理由");
+
+                // 调试信息：告知搜索结果
+                if (infoMissing) {
+                    purResp.put("debug", "已尝试搜索豆瓣，author=" + author + ", publisher=" + publisher + ", isbn=" + isbn);
+                }
                 return objectMapper.writeValueAsString(purResp);
             }
             default:
@@ -295,6 +358,10 @@ public class AiController {
         }
         // 收藏
         for (String p : new String[]{"收藏"}) {
+            // 避免把"收藏了/收藏的/收藏过"当成收藏动作
+            if (text.startsWith("收藏了") || text.startsWith("收藏的") || text.startsWith("收藏过")) {
+                break;
+            }
             if (text.startsWith(p) || text.contains("帮我收藏") || text.contains("我想收藏")) {
                 String bookName = extractBookName(text, p);
                 if (bookName != null) {
@@ -313,7 +380,20 @@ public class AiController {
             }
         }
         // 查看收藏
-        if (text.contains("我的收藏") || text.contains("查看收藏") || text.contains("收藏夹")) {
+        String[] favPatterns = {"我的收藏", "查看收藏", "收藏夹", "我收藏了", "收藏了哪些", "收藏的书"};
+        boolean isFavQuery = false;
+        for (String p : favPatterns) {
+            if (text.contains(p)) { isFavQuery = true; break; }
+        }
+        // 单独检查"收藏"但非"收藏XXX"动作的情况（如"我想看看我收藏的书"）
+        if (!isFavQuery && text.contains("收藏") && !text.startsWith("收藏")) {
+            String after = text.substring(text.indexOf("收藏"));
+            // 如果"收藏"后面是"了/的/过"等助词，说明是查询而非动作
+            if (after.length() > 2 && (after.charAt(2) == '了' || after.charAt(2) == '的' || after.charAt(2) == '过')) {
+                isFavQuery = true;
+            }
+        }
+        if (isFavQuery) {
             List<Favorite> favorites = favoriteService.listByReader(readerId);
             if (favorites.isEmpty()) {
                 result.put("reply", "你还没有收藏过图书哦，看到喜欢的书可以告诉我「收藏」它 📚❤️");
@@ -332,12 +412,36 @@ public class AiController {
             return result;
         }
         // 荐购
-        for (String p : new String[]{"建议购", "荐购", "推荐购买", "我想建议"}) {
+        for (String p : new String[]{"建议购买", "建议购", "荐购", "推荐购买", "我想建议"}) {
             if (text.contains(p)) {
                 String bookName = text.substring(text.indexOf(p) + p.length()).trim();
                 if (!bookName.isEmpty()) {
-                    if (purchaseService.submit(readerId, bookName, "", "", "", "读者荐购")) {
-                        result.put("reply", "✅ 已收到你对《" + bookName + "》的荐购建议，馆员会尽快处理！📋");
+                    // 尝试自动搜索补全信息
+                    String autoIsbn = "", autoAuthor = "", autoPublisher = "";
+                    try {
+                        String searchResult = webSearchUtil.searchBook(bookName);
+                        if (searchResult != null) {
+                            @SuppressWarnings("unchecked")
+                            Map<String, Object> searchResp = objectMapper.readValue(searchResult, Map.class);
+                            List<Map<String, Object>> books = (List<Map<String, Object>>) searchResp.get("books");
+                            if (books != null && !books.isEmpty()) {
+                                Map<String, Object> first = books.get(0);
+                                String s = (String) first.getOrDefault("author", "");
+                                if (!s.isEmpty()) autoAuthor = s;
+                                s = (String) first.getOrDefault("publisher", "");
+                                if (!s.isEmpty()) autoPublisher = s;
+                                s = (String) first.getOrDefault("isbn", "");
+                                if (!s.isEmpty()) autoIsbn = s;
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                    if (purchaseService.submit(readerId, bookName, autoIsbn, autoAuthor, autoPublisher, "读者荐购")) {
+                        StringBuilder detail = new StringBuilder();
+                        if (!autoAuthor.isEmpty()) detail.append("作者：").append(autoAuthor).append("，");
+                        if (!autoPublisher.isEmpty()) detail.append("出版社：").append(autoPublisher).append("，");
+                        if (!autoIsbn.isEmpty()) detail.append("ISBN：").append(autoIsbn).append("，");
+                        String detailStr = detail.length() > 0 ? "（已自动补充" + detail.substring(0, detail.length()-1) + "）" : "";
+                        result.put("reply", "✅ 已收到你对《" + bookName + "》的荐购建议" + detailStr + "，馆员会尽快处理！📋");
                     } else {
                         result.put("reply", "😅 荐购提交失败，请提供书名和作者或推荐理由");
                     }
@@ -538,6 +642,26 @@ public class AiController {
     @ResponseBody
     public Map<String, Object> apiInitEmbedding() {
         return ok("已为 " + embeddingService.initAllEmbeddings() + " 本图书生成向量");
+    }
+
+    @RequestMapping("/ai/searchBook")
+    @ResponseBody
+    public Map<String, Object> apiSearchBook(@RequestParam("q") String query) {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            String searchResult = webSearchUtil.searchBook(query);
+            if (searchResult != null) {
+                result.put("success", true);
+                result.put("data", objectMapper.readValue(searchResult, Map.class));
+            } else {
+                result.put("success", false);
+                result.put("error", "搜索返回null");
+            }
+        } catch (Exception e) {
+            result.put("success", false);
+            result.put("error", e.getMessage());
+        }
+        return result;
     }
 
     private Map<String, Object> ok(String msg) {

@@ -121,7 +121,7 @@
             type: 'POST',
             data: { message: message },
             dataType: 'json',
-            timeout: 15000,
+            timeout: 35000,
             success: function (res) {
                 removeLoader(loaderId);
 
