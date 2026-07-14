@@ -109,7 +109,7 @@
         <a href="reader_credit.html">⭐ 我的信用</a>
         <a href="reader_annual_report.html">📊 年度报告</a>
         <a href="reader_purchase.html">📋 图书荐购</a>
-        <a href="reader_favorites.html">❤️ 我的收藏</a>
+        <a href="favorites.html">❤️ 我的收藏</a>
     </div>
 </div>
 
