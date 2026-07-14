@@ -326,3 +326,60 @@
         });
     });
 </script>
+
+<!-- ==================== AI 助手悬浮小窗 ==================== -->
+<style>
+.ai-float-btn{position:fixed;bottom:30px;right:30px;z-index:99999;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#5563DE 0%,#74ABE2 100%);color:#fff;border:none;font-size:24px;cursor:pointer;box-shadow:0 4px 20px rgba(85,99,222,0.4);transition:all .3s ease;display:flex;align-items:center;justify-content:center}
+.ai-float-btn:hover{transform:scale(1.1);box-shadow:0 6px 28px rgba(85,99,222,0.6)}
+.ai-float-btn .badge-dot{position:absolute;top:2px;right:2px;width:12px;height:12px;background:#52c41a;border-radius:50%;border:2px solid #fff}
+.ai-widget{position:fixed;bottom:96px;right:30px;z-index:99998;width:380px;height:520px;background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.18);display:none;flex-direction:column;overflow:hidden;animation:slideUp .3s ease}
+.ai-widget.open{display:flex}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.ai-widget-header{background:linear-gradient(135deg,#5563DE 0%,#74ABE2 100%);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.ai-widget-header h4{margin:0;font-size:14px;font-weight:600}
+.ai-widget-header .close-btn{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;opacity:.8;padding:0 4px}
+.ai-widget-header .close-btn:hover{opacity:1}
+.ai-widget-body{flex:1;padding:12px 14px;overflow-y:auto;background:#f8f9fb}
+.ai-widget-input-area{padding:8px 12px;border-top:1px solid #e8e8e8;background:#fafafa;display:flex;gap:6px;flex-shrink:0}
+.ai-widget-input-area input{flex:1;padding:8px 12px;border:1px solid #d9d9d9;border-radius:8px;font-size:13px;outline:none}
+.ai-widget-input-area input:focus{border-color:#5563DE}
+.ai-widget-input-area button{padding:8px 12px;background:#5563DE;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;flex-shrink:0}
+.ai-widget-input-area button:disabled{background:#b0b0b0}
+.w-msg{margin-bottom:8px;display:flex}
+.w-msg.user{justify-content:flex-end}
+.w-msg.bot{justify-content:flex-start}
+.w-bubble{max-width:85%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.5}
+.w-bubble.user{background:#5563DE;color:#fff;border-bottom-right-radius:4px}
+.w-bubble.bot{background:#e8ecf1;color:#333;border-bottom-left-radius:4px}
+.w-book-item{padding:4px 0;border-top:1px solid #d0d5dd}
+.w-book-item:first-of-type{border-top:none;padding-top:0}
+.w-book-title a{color:#5563DE;text-decoration:none;font-weight:600}
+.w-book-meta{font-size:11px;color:#7a8494}
+.w-spinner{display:inline-block;width:12px;height:12px;border:2px solid #ccc;border-top-color:#5563DE;border-radius:50%;animation:w-spin .8s linear infinite;vertical-align:middle;margin-right:4px}
+@keyframes w-spin{to{transform:rotate(360deg)}}
+.w-empty{text-align:center;padding:40px 10px;color:#999;font-size:13px}
+</style>
+<button class="ai-float-btn" id="aiFloatBtn" onclick="toggleWidget()" title="AI 助手">🤖<span class="badge-dot"></span></button>
+<div class="ai-widget" id="aiWidget">
+  <div class="ai-widget-header"><h4>AI 助手 · 小图</h4><button class="close-btn" onclick="toggleWidget()">&times;</button></div>
+  <div class="ai-widget-body" id="aiWidgetBody"><div class="w-empty" id="widgetEmpty"><div style="font-size:28px;margin-bottom:6px;">📚</div><p>搜书 · 借书 · 还书，直接跟我说～<br><br><em style="font-size:12px;">试试说：<br>"借操作系统导论"<br>"我有哪几本书"<br>"水浒传讲了什么"</em></p></div></div>
+  <div class="ai-widget-input-area">
+    <input type="text" id="widgetInput" placeholder="搜书、借书、还书..." maxlength="200" onkeydown="if(event.key==='Enter') sendWidgetMsg()">
+    <button id="widgetSendBtn" onclick="sendWidgetMsg()">发送</button>
+  </div>
+</div>
+<script>
+var widgetInput=document.getElementById('widgetInput'),widgetBody=document.getElementById('aiWidgetBody'),widgetSendBtn=document.getElementById('widgetSendBtn'),widgetEmpty=document.getElementById('widgetEmpty'),wMsgId=0;
+function toggleWidget(){var w=document.getElementById('aiWidget'),o=w.className.indexOf('open')>=0;w.className='ai-widget'+(o?'':' open');if(!o)setTimeout(function(){widgetInput.focus()},200)}
+function sendWidgetMsg(){var msg=widgetInput.value.trim();if(!msg)return;if(widgetEmpty)widgetEmpty.style.display='none';addWMsg('user',msg);widgetInput.value='';widgetSendBtn.disabled=true;wMsgId++;var lid='wl'+wMsgId;addWMsg('bot','<span id="'+lid+'"><span class="w-spinner"></span>思考中...</span>');
+$.ajax({url:'/ai/chat',type:'POST',data:{message:msg},dataType:'json',timeout:20000,
+success:function(r){rmLoader(lid);if(!r.success){addWMsg('bot','<span style="color:#999;font-size:13px;">'+(r.error||'出错了')+'</span>');widgetSendBtn.disabled=false;return;}
+if(r.intent==='myLends'){addWMsg('bot','<span>'+(r.reply||'')+'</span>');setTimeout(fetchWLends,200);widgetSendBtn.disabled=false;return;}
+var h='<div>'+(r.reply||'')+'</div>';if(r.books&&r.books.length>0){h+='<div style="border-top:1px solid #d0d5dd;padding-top:4px;margin-top:4px;">';for(var i=0;i<Math.min(r.books.length,5);i++){var b=r.books[i];h+='<div class="w-book-item"><span class="w-book-title"><a href="reader_book_detail.html?bookId='+b.bookId+'" target="_blank">'+esc(b.name)+'</a></span> <span class="w-book-meta">'+(b.author||'')+'</span></div>';}if(r.books.length>5)h+='<div style="font-size:11px;color:#999;">还有'+(r.books.length-5)+'本...</div>';h+='</div>';}
+addWMsg('bot',h);widgetSendBtn.disabled=false;},
+error:function(x,s){rmLoader(lid);var m='请求失败';if(s==='timeout')m='请求超时';else if(x.status===403)m='登录已过期';addWMsg('bot','<span style="color:#999;font-size:13px;">'+m+'</span>');widgetSendBtn.disabled=false;}});}
+function addWMsg(r,h){var d=document.createElement('div');d.className='w-msg '+r;var b=document.createElement('div');b.className='w-bubble '+r;b.innerHTML=h;d.appendChild(b);widgetBody.appendChild(d);widgetBody.scrollTop=widgetBody.scrollHeight;}
+function rmLoader(id){var e=document.getElementById(id);if(e){var p=e.closest('.w-msg');if(p)p.remove();}}
+function esc(s){if(!s)return '';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fetchWLends(){wMsgId++;var lid='wl'+wMsgId;addWMsg('bot','<span id="'+lid+'"><span class="w-spinner"></span>查询中...</span>');$.ajax({url:'/ai/myLends',type:'GET',dataType:'json',timeout:10000,success:function(r){rmLoader(lid);if(!r.success||!r.books||!r.books.length){addWMsg('bot','没有未归还的图书');return;}var h='<div style="border-top:1px solid #d0d5dd;padding-top:4px;">';for(var i=0;i<r.books.length;i++){var b=r.books[i];h+='<div style="padding:3px 0;font-size:12px;"><span style="font-weight:600;">'+esc(b.bookName)+'</span>';if(b.overdueDays>0)h+=' <span style="color:#ff4d4f;">逾期'+b.overdueDays+'天</span>';h+='</div>';}h+='</div>';addWMsg('bot',h);},error:function(){rmLoader(lid);}});}
+</script>

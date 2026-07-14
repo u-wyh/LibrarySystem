@@ -83,7 +83,7 @@
     <div class="glass-card-desc">本系统提供全面的图书管理功能，包括图书查询、借阅管理、信用分、预约、荐购、年度报告等。</div>
     <div class="quick-grid">
         <a href="reader_books.html">图书检索</a>
-        <a href="chat.html">AI 阅读助手</a>
+       
         <a href="myLendHistory.html">借阅历史</a>
         <a href="reservation/list.html">我的预约</a>
         <a href="reader_messages.html">消息盒子</a>
