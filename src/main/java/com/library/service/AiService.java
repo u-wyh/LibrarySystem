@@ -90,6 +90,49 @@ public class AiService {
                 )
         ));
 
+        // 5. addFavorite — 收藏图书
+        tools.add(toolSpec(
+                "addFavorite",
+                "收藏指定的图书。当用户说'收藏XXX'、'帮我收藏'时调用。",
+                mapOf(
+                    "type", "object",
+                    "properties", mapOf(
+                        "bookName", mapOf("type", "string", "description", "要收藏的图书名称")
+                    ),
+                    "required", listOf("bookName")
+                )
+        ));
+
+        // 6. listMyFavorites — 查看我的收藏
+        tools.add(toolSpec(
+                "listMyFavorites",
+                "查看当前读者已收藏的图书列表。当用户说'我的收藏'、'收藏了哪些书'、'查看收藏'时调用。无需参数。",
+                mapOf(
+                    "type", "object",
+                    "properties", mapOf("dummy", mapOf("type", "string", "description", "占位")),
+                    "required", listOf()
+                )
+        ));
+
+        // 7. suggestPurchase — 图书荐购
+        tools.add(toolSpec(
+                "suggestPurchase",
+                "向图书馆提交图书荐购/采购建议。当用户说'建议购XXX'、'荐购'、'推荐购买'时调用。"
+                + "调用前，如果用户没有提供完整的图书信息（ISBN、作者、出版社），请根据书名利用你的知识自动补充这些信息。"
+                + "例如用户说'建议购红楼梦'，你应该自动填入作者'曹雪芹'、出版社'人民文学出版社'等信息。",
+                mapOf(
+                    "type", "object",
+                    "properties", mapOf(
+                        "bookName", mapOf("type", "string", "description", "荐购的图书名称"),
+                        "isbn", mapOf("type", "string", "description", "图书ISBN号（可选，尽量补充）"),
+                        "author", mapOf("type", "string", "description", "作者（可选，尽量补充）"),
+                        "publisher", mapOf("type", "string", "description", "出版社（可选，尽量补充）"),
+                        "reason", mapOf("type", "string", "description", "荐购原因（可选，用户没有明确说明原因时可填空字符串）")
+                    ),
+                    "required", listOf("bookName")
+                )
+        ));
+
         return tools;
     }
 
@@ -105,7 +148,10 @@ public class AiService {
                 + "- searchBooks(query)：搜索图书\n"
                 + "- borrowBook(bookName)：借书\n"
                 + "- returnBook(bookName)：还书\n"
-                + "- listMyBorrowedBooks()：查看我的借阅\n\n"
+                + "- listMyBorrowedBooks()：查看我的借阅\n"
+                + "- addFavorite(bookName)：收藏图书\n"
+                + "- listMyFavorites()：查看我的收藏\n"
+                + "- suggestPurchase(bookName, author, publisher, isbn, reason)：提交图书荐购建议\n\n"
                 + "## 对话风格\n"
                 + "- 用中文、亲切、自然的语气回复，像是图书馆的朋友在和你聊天\n"
                 + "- 不要用机械的列表格式，用口语化的方式描述\n"
@@ -117,6 +163,12 @@ public class AiService {
                 + "## 重要规则\n"
                 + "- 如果读者问的是图书内容、故事梗概、作者介绍等**知识性问题**，直接用你的知识回答，不需要调用 searchBooks\n"
                 + "- 如果读者想**找书、借书、还书**，才调用对应的工具\n"
+                + "- 如果读者说**收藏XXX**，调用 addFavorite 工具\n"
+                + "- 如果读者说**我的收藏**/**查看收藏**，调用 listMyFavorites 工具\n"
+                + "- 如果读者说**建议购XXX**/**荐购XXX**/**推荐购买XXX**，调用 suggestPurchase 工具\n"
+                + "  - 调用 suggestPurchase 时，根据**书名**利用你的知识尽量补充作者、出版社、ISBN等信息\n"
+                + "  - 例如读者说'建议购红楼梦'，你应该填入作者'曹雪芹'、出版社'人民文学出版社'等\n"
+                + "  - 如果读者没有提供荐购原因，reason参数传空字符串即可\n"
                 + "- 读者问'水浒传讲了一个什么故事' → 直接回答故事梗概，不调工具\n"
                 + "- 读者问'帮我找本水浒传' → 调用 searchBooks 搜索\n"
                 + "- 不要编造图书信息，所有图书数据必须通过工具获取\n"

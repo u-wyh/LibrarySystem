@@ -7,12 +7,15 @@ package com.library.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.library.bean.Book;
+import com.library.bean.Favorite;
 import com.library.bean.Lend;
 import com.library.bean.ReaderCard;
 import com.library.service.AiService;
 import com.library.service.BookService;
 import com.library.service.EmbeddingService;
+import com.library.service.FavoriteService;
 import com.library.service.LendService;
+import com.library.service.PurchaseService;
 import com.library.util.AiClientUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -33,6 +36,10 @@ public class AiController {
     private BookService bookService;
     @Autowired
     private LendService lendService;
+    @Autowired
+    private FavoriteService favoriteService;
+    @Autowired
+    private PurchaseService purchaseService;
     @Autowired
     private AiClientUtil aiClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -178,6 +185,53 @@ public class AiController {
                 resp.put("total", activeList.size());
                 return objectMapper.writeValueAsString(resp);
             }
+            case "addFavorite": {
+                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
+                String bookName = args.getOrDefault("bookName", "");
+                Book book = findBookByName(bookName);
+                if (book == null) return "{\"success\": false, \"error\": \"没有找到《" + bookName + "》\"}";
+                favoriteService.setFavorite(readerId, book.getBookId(), true);
+                boolean isFav = favoriteService.isFavorite(readerId, book.getBookId());
+                Map<String, Object> favResp = new HashMap<>();
+                favResp.put("success", isFav);
+                favResp.put("bookName", book.getName());
+                favResp.put("message", isFav ? "收藏成功" : "收藏失败");
+                return objectMapper.writeValueAsString(favResp);
+            }
+            case "listMyFavorites": {
+                List<Favorite> favorites = favoriteService.listByReader(readerId);
+                List<Map<String, Object>> favList = new ArrayList<>();
+                for (Favorite f : favorites) {
+                    Map<String, Object> item = new HashMap<>();
+                    item.put("bookName", f.getBookName());
+                    item.put("author", f.getAuthor());
+                    item.put("publish", f.getPublish());
+                    item.put("createTime", f.getCreateTime() != null ? f.getCreateTime().toString() : "");
+                    favList.add(item);
+                }
+                Map<String, Object> favResp = new HashMap<>();
+                favResp.put("success", true);
+                favResp.put("books", favList);
+                favResp.put("total", favList.size());
+                return objectMapper.writeValueAsString(favResp);
+            }
+            case "suggestPurchase": {
+                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
+                String bookName = args.getOrDefault("bookName", "");
+                String isbn = args.getOrDefault("isbn", "");
+                String author = args.getOrDefault("author", "");
+                String publisher = args.getOrDefault("publisher", "");
+                String reason = args.getOrDefault("reason", "");
+                if (bookName.isEmpty()) {
+                    return "{\"success\": false, \"error\": \"书名不能为空\"}";
+                }
+                boolean ok = purchaseService.submit(readerId, bookName, isbn, author, publisher, reason);
+                Map<String, Object> purResp = new HashMap<>();
+                purResp.put("success", ok);
+                purResp.put("bookName", bookName);
+                purResp.put("message", ok ? "荐购申请已提交，等待馆员处理" : "提交失败，请至少填写书名，并填写作者或推荐理由");
+                return objectMapper.writeValueAsString(purResp);
+            }
             default:
                 return "{\"error\": \"未知工具: " + toolName + "\"}";
         }
@@ -237,6 +291,59 @@ public class AiController {
                 result.put("reply", "我来帮你查查借阅记录～");
                 result.put("books", new ArrayList<>());
                 return result;
+            }
+        }
+        // 收藏
+        for (String p : new String[]{"收藏"}) {
+            if (text.startsWith(p) || text.contains("帮我收藏") || text.contains("我想收藏")) {
+                String bookName = extractBookName(text, p);
+                if (bookName != null) {
+                    Book book = findBookByName(bookName);
+                    if (book != null) {
+                        favoriteService.setFavorite(readerId, book.getBookId(), true);
+                        result.put("reply", "✅《" + book.getName() + "》已加入我的收藏 ❤️");
+                        result.put("books", new ArrayList<>());
+                        return result;
+                    } else {
+                        result.put("reply", "😅 没找到《" + bookName + "》这本书，请确认书名是否正确");
+                        result.put("books", new ArrayList<>());
+                        return result;
+                    }
+                }
+            }
+        }
+        // 查看收藏
+        if (text.contains("我的收藏") || text.contains("查看收藏") || text.contains("收藏夹")) {
+            List<Favorite> favorites = favoriteService.listByReader(readerId);
+            if (favorites.isEmpty()) {
+                result.put("reply", "你还没有收藏过图书哦，看到喜欢的书可以告诉我「收藏」它 📚❤️");
+            } else {
+                result.put("reply", "你收藏了 " + favorites.size() + " 本图书 👇");
+            }
+            List<Map<String, Object>> favBooks = new ArrayList<>();
+            for (Favorite f : favorites) {
+                Map<String, Object> item = new HashMap<>();
+                item.put("bookId", f.getBookId());
+                item.put("name", f.getBookName());
+                item.put("author", f.getAuthor());
+                favBooks.add(item);
+            }
+            result.put("books", favBooks);
+            return result;
+        }
+        // 荐购
+        for (String p : new String[]{"建议购", "荐购", "推荐购买", "我想建议"}) {
+            if (text.contains(p)) {
+                String bookName = text.substring(text.indexOf(p) + p.length()).trim();
+                if (!bookName.isEmpty()) {
+                    if (purchaseService.submit(readerId, bookName, "", "", "", "读者荐购")) {
+                        result.put("reply", "✅ 已收到你对《" + bookName + "》的荐购建议，馆员会尽快处理！📋");
+                    } else {
+                        result.put("reply", "😅 荐购提交失败，请提供书名和作者或推荐理由");
+                    }
+                    result.put("books", new ArrayList<>());
+                    return result;
+                }
             }
         }
         // 打招呼
