@@ -18,16 +18,20 @@ public class PurchaseService {
     @Autowired
     private PurchaseDao purchaseDao;
 
-    public boolean submit(long readerId, String bookName, String isbn, String author, String reason) {
+    public boolean submit(long readerId, String bookName, String isbn, String author, String publisher, String reason) {
         if (bookName == null || bookName.trim().isEmpty()) {
+            return false;
+        }
+        if ((author == null || author.trim().isEmpty()) && (reason == null || reason.trim().isEmpty())) {
             return false;
         }
         PurchaseSuggestion s = new PurchaseSuggestion();
         s.setReaderId(readerId);
         s.setBookName(bookName.trim());
-        s.setIsbn(isbn);
-        s.setAuthor(author);
-        s.setReason(reason);
+        s.setIsbn(normalize(isbn));
+        s.setAuthor(normalize(author));
+        s.setPublisher(normalize(publisher));
+        s.setReason(normalize(reason));
         return purchaseDao.addSuggestion(s) > 0;
     }
 
@@ -40,16 +44,30 @@ public class PurchaseService {
     }
 
     public boolean audit(long suggId, String status) {
+        return audit(suggId, status, null, null);
+    }
+
+    public boolean audit(long suggId, String status, String auditOpinion, String auditorName) {
         if (!"已通过".equals(status) && !"已驳回".equals(status)) {
             return false;
         }
         Map<String, Object> p = new HashMap<>();
         p.put("suggId", suggId);
         p.put("status", status);
+        p.put("auditOpinion", normalize(auditOpinion));
+        p.put("auditorName", normalize(auditorName));
         return purchaseDao.auditSuggestion(p) > 0;
     }
 
     public Map<String, Object> stats() {
         return purchaseDao.suggestionStats();
+    }
+
+    private String normalize(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

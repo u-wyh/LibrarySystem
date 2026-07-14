@@ -213,6 +213,7 @@
                 <li><a href="${pageContext.request.contextPath}/rank">热门榜单</a></li>
                 <li><a href="${pageContext.request.contextPath}/mylend.html">我的借还</a></li>
                 <li><a href="${pageContext.request.contextPath}/reservation/list.html">我的预约</a></li>
+                <li><a href="${pageContext.request.contextPath}/reader_purchase.html">图书荐购</a></li>
                 <li><a href="${pageContext.request.contextPath}/reader_credit.html">我的信用</a></li>
                 <li><a href="${pageContext.request.contextPath}/reader_annual_report.html">年度报告</a></li>
                 <li><a href="${pageContext.request.contextPath}/reader_announcements.html">公告</a></li>

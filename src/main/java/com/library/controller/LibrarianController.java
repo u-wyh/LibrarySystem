@@ -185,8 +185,11 @@ public class LibrarianController {
     }
 
     @RequestMapping("/suggestion_approve.html")
-    public String suggestionApprove(@RequestParam("suggId") Long suggId, RedirectAttributes ra) {
-        if (purchaseService.audit(suggId, "已通过")) {
+    public String suggestionApprove(@RequestParam("suggId") Long suggId,
+                                    @RequestParam(value = "auditOpinion", required = false) String auditOpinion,
+                                    HttpSession session,
+                                    RedirectAttributes ra) {
+        if (purchaseService.audit(suggId, "已通过", auditOpinion, currentLibrarianName(session))) {
             ra.addFlashAttribute("succ", "荐购已通过");
         } else {
             ra.addFlashAttribute("error", "审核失败");
@@ -195,13 +198,27 @@ public class LibrarianController {
     }
 
     @RequestMapping("/suggestion_reject.html")
-    public String suggestionReject(@RequestParam("suggId") Long suggId, RedirectAttributes ra) {
-        if (purchaseService.audit(suggId, "已驳回")) {
+    public String suggestionReject(@RequestParam("suggId") Long suggId,
+                                   @RequestParam(value = "auditOpinion", required = false) String auditOpinion,
+                                   HttpSession session,
+                                   RedirectAttributes ra) {
+        if (purchaseService.audit(suggId, "已驳回", auditOpinion, currentLibrarianName(session))) {
             ra.addFlashAttribute("succ", "荐购已驳回");
         } else {
             ra.addFlashAttribute("error", "审核失败");
         }
         return "redirect:/lib/suggestions.html";
+    }
+
+    private String currentLibrarianName(HttpSession session) {
+        Librarian librarian = (Librarian) session.getAttribute("librarian");
+        if (librarian == null) {
+            return "馆员";
+        }
+        if (librarian.getName() != null && !librarian.getName().trim().isEmpty()) {
+            return librarian.getName();
+        }
+        return librarian.getEmployeeNo();
     }
 
     // ============ 逾期催还 ============

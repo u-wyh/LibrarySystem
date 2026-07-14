@@ -37,8 +37,8 @@
         <div class="panel-heading"><strong>全部荐购</strong></div>
         <table class="table table-striped">
             <thead><tr>
-                <th>编号</th><th>推荐人</th><th>书名</th><th>作者</th><th>ISBN</th>
-                <th>推荐理由</th><th>提交时间</th><th>状态</th><th>操作</th>
+                <th>编号</th><th>推荐人</th><th>书名</th><th>作者</th><th>出版社</th><th>ISBN</th>
+                <th>推荐理由</th><th>提交时间</th><th>状态</th><th>处理意见</th><th>操作</th>
             </tr></thead>
             <tbody>
             <c:forEach var="s" items="${suggestions}">
@@ -47,6 +47,7 @@
                     <td>${s.readerName}</td>
                     <td><strong>${s.bookName}</strong></td>
                     <td>${s.author}</td>
+                    <td>${s.publisher}</td>
                     <td>${s.isbn}</td>
                     <td style="max-width:300px;">${s.reason}</td>
                     <td><fmt:formatDate value="${s.createDate}" pattern="yyyy-MM-dd HH:mm"/></td>
@@ -58,17 +59,29 @@
                         </c:choose>
                     </td>
                     <td>
+                        <c:out value="${empty s.auditOpinion ? '-' : s.auditOpinion}"/>
+                        <c:if test="${not empty s.auditorName}">
+                            <br><small><c:out value="${s.auditorName}"/></small>
+                        </c:if>
+                    </td>
+                    <td>
                         <c:if test="${s.status == '待审核'}">
-                            <a href="${pageContext.request.contextPath}/lib/suggestion_approve.html?suggId=${s.suggId}" class="btn btn-xs btn-success"
-                               onclick="return confirm('确认通过？');">通过</a>
-                            <a href="${pageContext.request.contextPath}/lib/suggestion_reject.html?suggId=${s.suggId}" class="btn btn-xs btn-default"
-                               onclick="return confirm('确认驳回？');">驳回</a>
+                            <form method="get" action="${pageContext.request.contextPath}/lib/suggestion_approve.html" style="display:inline-block;margin-bottom:4px;">
+                                <input type="hidden" name="suggId" value="${s.suggId}">
+                                <input class="form-control input-sm" name="auditOpinion" maxlength="256" placeholder="处理意见" style="width:150px;display:inline-block;">
+                                <button class="btn btn-xs btn-success" type="submit" onclick="return confirm('确认通过？');">通过</button>
+                            </form>
+                            <form method="get" action="${pageContext.request.contextPath}/lib/suggestion_reject.html" style="display:inline-block;">
+                                <input type="hidden" name="suggId" value="${s.suggId}">
+                                <input class="form-control input-sm" name="auditOpinion" maxlength="256" placeholder="驳回原因" style="width:150px;display:inline-block;">
+                                <button class="btn btn-xs btn-default" type="submit" onclick="return confirm('确认驳回？');">驳回</button>
+                            </form>
                         </c:if>
                     </td>
                 </tr>
             </c:forEach>
             <c:if test="${empty suggestions}">
-                <tr><td colspan="9" class="text-center" style="color:#999;padding:20px;">暂无荐购</td></tr>
+                <tr><td colspan="11" class="text-center" style="color:#999;padding:20px;">暂无荐购</td></tr>
             </c:if>
             </tbody>
         </table>

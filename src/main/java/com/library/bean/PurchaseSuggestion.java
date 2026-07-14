@@ -11,8 +11,10 @@ public class PurchaseSuggestion {
     private String bookName;
     private String isbn;
     private String author;
+    private String publisher;
     private String reason;
     private String status;     // 待审核 / 已通过 / 已驳回 / 已采购
+    private String auditOpinion;
     private Date createDate;
     private String auditorName;   // 关联显示
     private Date auditDate;
@@ -33,11 +35,17 @@ public class PurchaseSuggestion {
     public String getAuthor() { return author; }
     public void setAuthor(String author) { this.author = author; }
 
+    public String getPublisher() { return publisher; }
+    public void setPublisher(String publisher) { this.publisher = publisher; }
+
     public String getReason() { return reason; }
     public void setReason(String reason) { this.reason = reason; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getAuditOpinion() { return auditOpinion; }
+    public void setAuditOpinion(String auditOpinion) { this.auditOpinion = auditOpinion; }
 
     public Date getCreateDate() { return createDate; }
     public void setCreateDate(Date createDate) { this.createDate = createDate; }

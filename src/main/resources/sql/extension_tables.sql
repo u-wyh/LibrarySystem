@@ -138,10 +138,12 @@ CREATE TABLE book_purchase_suggestion (
     book_name     VARCHAR(100) NOT NULL,
     isbn          VARCHAR(32),
     author        VARCHAR(100),
+    publisher     VARCHAR(100),
     reason        TEXT,
     status        INTEGER DEFAULT 0
                   CHECK (status IN (0, 1, 2)),
     audit_opinion VARCHAR(256),
+    audit_operator VARCHAR(64),
     auditor_id    BIGINT,
     create_date   TIMESTAMP DEFAULT current_timestamp,
     audit_date    TIMESTAMP,
@@ -151,6 +153,8 @@ CREATE TABLE book_purchase_suggestion (
 
 COMMENT ON TABLE book_purchase_suggestion IS '图书荐购表';
 COMMENT ON COLUMN book_purchase_suggestion.status IS '审核状态：0-待审核 1-已通过 2-已驳回';
+COMMENT ON COLUMN book_purchase_suggestion.audit_opinion IS '馆员或管理员处理意见';
+COMMENT ON COLUMN book_purchase_suggestion.audit_operator IS '处理人名称，兼容管理员和馆员';
 
 -- =========================================
 -- 7. 年度阅读报告表 reader_annual_report

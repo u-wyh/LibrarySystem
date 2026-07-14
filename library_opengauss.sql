@@ -327,3 +327,61 @@ CREATE TABLE IF NOT EXISTS user_profile (
 COMMENT ON TABLE user_profile IS '人员C：用户兴趣画像快照表';
 CREATE INDEX IF NOT EXISTS idx_user_profile_score ON user_profile(active_score DESC);
 CREATE INDEX IF NOT EXISTS idx_user_profile_level ON user_profile(active_level);
+
+-- =========================================
+-- 2026-07-14 人员C：图书荐购与荐购处理
+-- =========================================
+CREATE TABLE IF NOT EXISTS book_purchase_suggestion (
+    sugg_id       BIGSERIAL PRIMARY KEY,
+    reader_id     BIGINT NOT NULL,
+    book_name     VARCHAR(100) NOT NULL,
+    isbn          VARCHAR(32),
+    author        VARCHAR(100),
+    publisher     VARCHAR(100),
+    reason        TEXT,
+    status        INTEGER DEFAULT 0 CHECK (status IN (0, 1, 2)),
+    audit_opinion VARCHAR(256),
+    audit_operator VARCHAR(64),
+    auditor_id    BIGINT,
+    create_date   TIMESTAMP DEFAULT current_timestamp,
+    audit_date    TIMESTAMP,
+    CONSTRAINT fk_sugg_reader FOREIGN KEY (reader_id) REFERENCES reader_info(reader_id) ON DELETE CASCADE,
+    CONSTRAINT fk_sugg_auditor FOREIGN KEY (auditor_id) REFERENCES admin(admin_id) ON DELETE SET NULL
+);
+
+COMMENT ON TABLE book_purchase_suggestion IS '图书荐购表';
+COMMENT ON COLUMN book_purchase_suggestion.status IS '审核状态：0-待审核 1-已通过 2-已驳回';
+
+-- 图书荐购字段补充：兼容旧数据库已存在但缺字段的情况。
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'book_purchase_suggestion' AND column_name = 'publisher'
+    ) THEN
+        ALTER TABLE book_purchase_suggestion ADD COLUMN publisher VARCHAR(100);
+    END IF;
+END
+$$;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'book_purchase_suggestion' AND column_name = 'audit_opinion'
+    ) THEN
+        ALTER TABLE book_purchase_suggestion ADD COLUMN audit_opinion VARCHAR(256);
+    END IF;
+END
+$$;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'book_purchase_suggestion' AND column_name = 'audit_operator'
+    ) THEN
+        ALTER TABLE book_purchase_suggestion ADD COLUMN audit_operator VARCHAR(64);
+    END IF;
+END
+$$;
