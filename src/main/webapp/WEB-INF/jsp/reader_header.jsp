@@ -219,6 +219,7 @@
                 <li><a href="${pageContext.request.contextPath}/reader_announcements.html">公告</a></li>
                 <li><a href="${pageContext.request.contextPath}/reader_info.html">个人信息</a></li>
                 <li><a href="${pageContext.request.contextPath}/reader_repasswd.html">密码修改</a></li>
+                <li><a href="${pageContext.request.contextPath}/chat.html" style="color:#FFD700;font-weight:600;">🤖 AI 助手</a></li>
             </ul>
         </div>
     </div>
@@ -361,16 +362,17 @@
 </style>
 <button class="ai-float-btn" id="aiFloatBtn" onclick="toggleWidget()" title="AI 助手">🤖<span class="badge-dot"></span></button>
 <div class="ai-widget" id="aiWidget">
-  <div class="ai-widget-header"><h4>AI 助手 · 小图</h4><button class="close-btn" onclick="toggleWidget()">&times;</button></div>
+  <div class="ai-widget-header"><h4>AI 助手 · 小图</h4><div style="display:flex;gap:8px;align-items:center;"><a href="/chat.html" target="_blank" style="color:#fff;font-size:12px;text-decoration:none;opacity:0.9;" title="打开全屏对话">⛶ 全屏</a><button class="close-btn" onclick="toggleWidget()">&times;</button></div></div>
   <div class="ai-widget-body" id="aiWidgetBody"><div class="w-empty" id="widgetEmpty"><div style="font-size:28px;margin-bottom:6px;">📚</div><p>搜书 · 借书 · 还书，直接跟我说～<br><br><em style="font-size:12px;">试试说：<br>"借操作系统导论"<br>"我有哪几本书"<br>"水浒传讲了什么"</em></p></div></div>
   <div class="ai-widget-input-area">
     <input type="text" id="widgetInput" placeholder="搜书、借书、还书..." maxlength="200" onkeydown="if(event.key==='Enter') sendWidgetMsg()">
-    <button id="widgetSendBtn" onclick="sendWidgetMsg()">发送</button>
+    <button id="widgetMicBtn" onclick="startWidgetVoice()" title="语音输入" style="background:#34c759;padding:8px 10px;font-size:16px;border:none;border-radius:8px;color:#fff;cursor:pointer;flex-shrink:0;">🎤</button>		    <button id="widgetSendBtn" onclick="sendWidgetMsg()">发送</button>
   </div>
 </div>
 <script>
-var widgetInput=document.getElementById('widgetInput'),widgetBody=document.getElementById('aiWidgetBody'),widgetSendBtn=document.getElementById('widgetSendBtn'),widgetEmpty=document.getElementById('widgetEmpty'),wMsgId=0;
+var widgetInput=document.getElementById('widgetInput'),widgetBody=document.getElementById('aiWidgetBody'),widgetSendBtn=document.getElementById('widgetSendBtn'),widgetEmpty=document.getElementById('widgetEmpty'),wMsgId=0,widgetRec=null,widgetRecStop=null;
 function toggleWidget(){var w=document.getElementById('aiWidget'),o=w.className.indexOf('open')>=0;w.className='ai-widget'+(o?'':' open');if(!o)setTimeout(function(){widgetInput.focus()},200)}
+function startWidgetVoice(){if(widgetRec){try{widgetRec.stop()}catch(e){}widgetRec=null;document.getElementById('widgetMicBtn').textContent='🎤';return;}if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){addWMsg('bot','<span style="color:#999;font-size:12px;">请用 Chrome 浏览器，语音识别不可用</span>');return;}var btn=document.getElementById('widgetMicBtn');btn.textContent='🎤...';var rec=new(window.SpeechRecognition||window.webkitSpeechRecognition)();rec.lang='zh-CN';rec.interimResults=true;rec.continuous=true;var t='';var idle=setInterval(function(){if(!t&&widgetRec){btn.textContent='🔴';}},2000);rec.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)t+=e.results[i][0].transcript;}if(t)widgetInput.value=t;};rec.onend=function(){if(widgetRec){setTimeout(function(){if(widgetRec)try{widgetRec.start()}catch(e){}},100);return;}btn.textContent='🎤';};rec.onerror=function(e){clearInterval(idle);btn.textContent='🎤';widgetRec=null;if(t&&t.trim())sendWidgetMsg();};widgetRec=rec;try{rec.start();}catch(e){btn.textContent='🎤';widgetRec=null;}}
 function sendWidgetMsg(){var msg=widgetInput.value.trim();if(!msg)return;if(widgetEmpty)widgetEmpty.style.display='none';addWMsg('user',msg);widgetInput.value='';widgetSendBtn.disabled=true;wMsgId++;var lid='wl'+wMsgId;addWMsg('bot','<span id="'+lid+'"><span class="w-spinner"></span>思考中...</span>');
 $.ajax({url:'/ai/chat',type:'POST',data:{message:msg},dataType:'json',timeout:20000,
 success:function(r){rmLoader(lid);if(!r.success){addWMsg('bot','<span style="color:#999;font-size:13px;">'+(r.error||'出错了')+'</span>');widgetSendBtn.disabled=false;return;}

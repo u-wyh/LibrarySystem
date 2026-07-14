@@ -298,24 +298,22 @@
         var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         recognition = new SpeechRecognition();
         recognition.lang = 'zh-CN';
-        recognition.continuous = false;
-        recognition.interimResults = false;
+        recognition.continuous = true;
+        recognition.interimResults = true;
         recognition.maxAlternatives = 1;
 
         isListening = true;
-        voiceBtn.textContent = '⏹';
+        voiceBtn.textContent = '🔴';
         voiceBtn.className = 'btn-voice listening';
         voiceBtn.title = '点击停止';
 
-        appendMessage('bot', '<span class="hint-text">🎤 正在听你说话...</span>');
+        var finalTranscript = '';
 
         recognition.onresult = function (event) {
-            var transcript = event.results[0][0].transcript;
-            stopVoice();
-            // 填到输入框并自动发送
-            userInput.value = transcript;
-            appendMessage('bot', '<span class="hint-text">✅ 识别成功，正在处理...</span>');
-            sendMessage();
+            for (var i = event.resultIndex; i < event.results.length; i++) {
+                if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
+            }
+            if (finalTranscript) userInput.value = finalTranscript;
         };
 
         recognition.onerror = function (event) {
@@ -328,7 +326,14 @@
         };
 
         recognition.onend = function () {
-            stopVoice();
+            if (isListening) {
+                try { recognition.start(); } catch(e) {}
+                return;
+            }
+            voiceBtn.textContent = '🎤';
+            voiceBtn.className = 'btn-voice';
+            voiceBtn.title = '语音输入';
+            if (finalTranscript && finalTranscript.trim()) sendMessage();
         };
 
         try {
