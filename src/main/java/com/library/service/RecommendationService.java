@@ -37,8 +37,8 @@ public class RecommendationService {
     @Autowired
     private EmbeddingUtil embeddingUtil;
 
-    private static final double CATEGORY_WEIGHT = 0.45;
-    private static final double VECTOR_WEIGHT = 0.30;
+    private static final double CATEGORY_WEIGHT = 0.35;
+    private static final double VECTOR_WEIGHT = 0.40;
     private static final double COLLAB_WEIGHT = 0.25;
 
     // class_id -> class_name 映射（从数据库读取并缓存）
@@ -288,19 +288,41 @@ public class RecommendationService {
                                                     List<ScoredBook> vecRecs,
                                                     List<ScoredBook> collabRecs,
                                                     int limit) {
-        Map<Long, ScoredBook> merged = new LinkedHashMap<>();
+        // 1. 各策略分数归一化到 [0,1]
+        normalizeScores(catRecs);
+        normalizeScores(vecRecs);
+        normalizeScores(collabRecs);
 
-        for (ScoredBook sb : catRecs) {
-            merged.merge(sb.book.getBookId(), sb, (a, b) ->
-                    new ScoredBook(a.book, a.score + b.score, a.reason + " · " + b.reason));
-        }
-        for (ScoredBook sb : vecRecs) {
-            merged.merge(sb.book.getBookId(), sb, (a, b) ->
-                    new ScoredBook(a.book, a.score + b.score, a.reason + " · " + b.reason));
-        }
-        for (ScoredBook sb : collabRecs) {
-            merged.merge(sb.book.getBookId(), sb, (a, b) ->
-                    new ScoredBook(a.book, a.score + b.score, a.reason + " · " + b.reason));
+        List<List<ScoredBook>> sources = new ArrayList<>();
+        if (!catRecs.isEmpty()) sources.add(catRecs);
+        if (!vecRecs.isEmpty()) sources.add(vecRecs);
+        if (!collabRecs.isEmpty()) sources.add(collabRecs);
+        if (sources.isEmpty()) return new ArrayList<>();
+
+        double[] weights = {CATEGORY_WEIGHT, VECTOR_WEIGHT, COLLAB_WEIGHT};
+
+        // 2. 轮询各策略取书，保证多样性
+        Map<Long, ScoredBook> merged = new LinkedHashMap<>();
+        Set<Long> seen = new HashSet<>();
+        int[] idx = new int[3];
+        for (int round = 0; seen.size() < limit; round++) {
+            boolean added = false;
+            for (int si = 0; si < sources.size(); si++) {
+                List<ScoredBook> list = sources.get(si);
+                int originIdx = si; // 0=cat, 1=vec, 2=collab
+                while (idx[originIdx] < list.size()) {
+                    ScoredBook sb = list.get(idx[originIdx]++);
+                    if (!seen.contains(sb.book.getBookId())) {
+                        sb.score = (sb.score / 100.0) * weights[originIdx];
+                        seen.add(sb.book.getBookId());
+                        merged.merge(sb.book.getBookId(), sb, (a, b) ->
+                                new ScoredBook(a.book, a.score + b.score, a.reason + " · " + b.reason));
+                        added = true;
+                        break;
+                    }
+                }
+            }
+            if (!added) break;
         }
 
         List<ScoredBook> all = new ArrayList<>(merged.values());
@@ -315,6 +337,22 @@ public class RecommendationService {
             result.add(item);
         }
         return result;
+    }
+
+    /**
+     * 将列表中分数归一化到 [0, 100]。
+     */
+    private void normalizeScores(List<ScoredBook> list) {
+        if (list == null || list.isEmpty()) return;
+        double max = 0;
+        for (ScoredBook sb : list) {
+            if (sb.score > max) max = sb.score;
+        }
+        if (max > 0) {
+            for (ScoredBook sb : list) {
+                sb.score = sb.score / max * 100.0;
+            }
+        }
     }
 
     // ================================================================
@@ -378,7 +416,7 @@ public class RecommendationService {
 
     private static class ScoredBook {
         final Book book;
-        final double score;
+        double score;
         final String reason;
 
         ScoredBook(Book book, double score, String reason) {
