@@ -42,4 +42,11 @@ public class PurchaseDao {
     public Map<String, Object> suggestionStats() {
         return sqlSessionTemplate.selectOne(NAMESPACE + "suggestionStats");
     }
+
+    public int deleteSuggestion(long suggId, long readerId) {
+        Map<String, Object> p = new HashMap<>();
+        p.put("suggId", suggId);
+        p.put("readerId", readerId);
+        return sqlSessionTemplate.delete(NAMESPACE + "deleteSuggestion", p);
+    }
 }

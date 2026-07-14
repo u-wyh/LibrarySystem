@@ -9,12 +9,15 @@ import com.library.service.PurchaseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpSession;
+import java.util.HashMap;
+import java.util.Map;
 
 @Controller
 public class PurchaseController {
@@ -77,5 +80,21 @@ public class PurchaseController {
             ra.addFlashAttribute("error", "处理失败，请确认状态是否正确");
         }
         return "redirect:/admin_suggestions.html";
+    }
+
+    @RequestMapping(value = "/reader_purchase_withdraw.html", method = RequestMethod.POST)
+    @ResponseBody
+    public Map<String, Object> withdraw(@RequestParam("suggId") Long suggId, HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        ReaderCard readerCard = (ReaderCard) session.getAttribute("readercard");
+        if (readerCard == null) {
+            result.put("success", false); result.put("error", "请先登录"); return result;
+        }
+        if (purchaseService.withdraw(suggId, readerCard.getReaderId())) {
+            result.put("success", true); result.put("message", "已撤回");
+        } else {
+            result.put("success", false); result.put("error", "撤回失败，仅待审核状态的荐购可以撤回");
+        }
+        return result;
     }
 }

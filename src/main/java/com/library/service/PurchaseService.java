@@ -63,6 +63,13 @@ public class PurchaseService {
         return purchaseDao.suggestionStats();
     }
 
+    /**
+     * 撤回自己的荐购（仅限待审核状态）。
+     */
+    public boolean withdraw(long suggId, long readerId) {
+        return purchaseDao.deleteSuggestion(suggId, readerId) > 0;
+    }
+
     private String normalize(String value) {
         if (value == null) {
             return null;

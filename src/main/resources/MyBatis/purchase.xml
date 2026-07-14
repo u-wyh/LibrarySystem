@@ -76,4 +76,9 @@
             count(*) as total
         from book_purchase_suggestion
     </select>
+
+    <delete id="deleteSuggestion" parameterType="map">
+        delete from book_purchase_suggestion
+        where sugg_id = #{suggId} and reader_id = #{readerId} and status = 0
+    </delete>
 </mapper>
