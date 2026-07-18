@@ -3,3 +3,4 @@ target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst
 /target
 .run/
 backup 401.zip
+.devtools/
