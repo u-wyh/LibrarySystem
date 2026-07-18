@@ -19,7 +19,7 @@
     <context:component-scan base-package="com.library.interceptor"/>
 
     <!-- 加载所有配置文件 -->
-    <context:property-placeholder location="classpath*:db.properties,classpath*:ai.properties" ignore-unresolvable="true"/>
+    <context:property-placeholder location="classpath*:db.properties,classpath*:ai.properties,classpath*:redis.properties" ignore-unresolvable="true"/>
 
     <!-- 使用 DBCP 数据源连接 openGauss -->
     <bean id="dataSource" class="org.apache.commons.dbcp.BasicDataSource">

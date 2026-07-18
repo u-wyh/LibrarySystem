@@ -3,9 +3,10 @@
  */
 package com.library.bean;
 
+import java.io.Serializable;
 import java.util.Date;
 
-public class Announcement {
+public class Announcement implements Serializable {
 
     private long annId;
     private String title;

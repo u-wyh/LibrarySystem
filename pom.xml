@@ -20,6 +20,7 @@
         <servlet.version>3.0-alpha-1</servlet.version>
         <commons-codec.version>1.9</commons-codec.version>
         <commons-dbcp.version>1.4</commons-dbcp.version>
+        <jedis.version>3.7.1</jedis.version>
     </properties>
     <dependencies>
         <dependency>
@@ -57,6 +58,11 @@
             <groupId>org.opengauss</groupId>
             <artifactId>opengauss-jdbc</artifactId>
             <version>${opengauss.jdbc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>redis.clients</groupId>
+            <artifactId>jedis</artifactId>
+            <version>${jedis.version}</version>
         </dependency>
         <dependency>
             <groupId>javax.servlet</groupId>

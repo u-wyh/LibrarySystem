@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.dao.StatisticsDao">
+    <select id="overview" resultType="hashmap">
+        select
+            (select count(*) from lend_list) as "totalBorrows",
+            (select count(*) from lend_list where back_date is null) as "activeBorrows",
+            (select count(*) from lend_list l
+                left join reader_info r on l.reader_id = r.reader_id
+                left join borrow_rule br on br.reader_type = coalesce(r.reader_type, '学生') and br.enabled = 1
+                where l.back_date is null
+                  and (l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')) &lt; current_timestamp) as "overdueBorrows",
+            (select count(*) from book_info) as "bookTitles",
+            (select coalesce(sum(total_stock), 0) from book_info) as "totalStock",
+            (select coalesce(sum(number), 0) from book_info) as "availableStock",
+            (select count(distinct reader_id) from lend_list) as "borrowReaders",
+            (select count(*) from message_box where is_read = 0) as "unreadMessages"
+    </select>
+
+    <select id="borrowTrend" parameterType="int" resultType="hashmap">
+        select to_char(lend_date, 'YYYY-MM-DD') as "day",
+               count(*) as "borrowCount",
+               sum(case when back_date is not null then 1 else 0 end) as "returnCount"
+        from lend_list
+        where lend_date &gt;= current_date - (#{_parameter} * interval '1 day')
+        group by to_char(lend_date, 'YYYY-MM-DD')
+        order by "day" asc
+    </select>
+
+    <select id="popularCategories" parameterType="int" resultType="hashmap">
+        select coalesce(c.class_name, '未分类') as "className",
+               count(*) as "borrowCount"
+        from lend_list l
+                 left join book_info b on l.book_id = b.book_id
+                 left join class_info c on b.class_id = c.class_id
+        group by coalesce(c.class_name, '未分类')
+        order by "borrowCount" desc
+        limit #{_parameter}
+    </select>
+
+    <select id="activeReaders" parameterType="int" resultType="hashmap">
+        select r.reader_id as "readerId",
+               r.name as "readerName",
+               r.reader_no as "readerNo",
+               count(*) as "borrowCount",
+               max(l.lend_date) as "lastBorrowTime"
+        from lend_list l
+                 left join reader_info r on l.reader_id = r.reader_id
+        group by r.reader_id, r.name, r.reader_no
+        order by "borrowCount" desc, "lastBorrowTime" desc
+        limit #{_parameter}
+    </select>
+
+    <select id="collectionStatus" resultType="hashmap">
+        select coalesce(status, '未标记') as "status",
+               count(*) as "titleCount",
+               coalesce(sum(total_stock), 0) as "totalStock",
+               coalesce(sum(number), 0) as "availableStock"
+        from book_info
+        group by coalesce(status, '未标记')
+        order by "titleCount" desc
+    </select>
+</mapper>

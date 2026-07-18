@@ -17,6 +17,8 @@ public class LendService {
 
     @Autowired
     private CreditService creditService;
+    @Autowired
+    private BookService bookService;
 
     /**
      * 根据图书编号和读者编号办理还书。
@@ -34,6 +36,7 @@ public class LendService {
         }
         // 信用分处理：按时还书加分，逾期扣分
         handleReturnCredit(readerId, lend.getLendDate());
+        bookService.invalidateBookCache(bookId);
         return true;
     }
 
@@ -49,6 +52,7 @@ public class LendService {
         }
         // 信用分处理：按时还书加分，逾期扣分
         handleReturnCredit(readerId, lend.getLendDate());
+        bookService.invalidateBookCache(lend.getBookId());
         return true;
     }
 
@@ -88,6 +92,7 @@ public class LendService {
         boolean ok = lendDao.lendBookOne(bookId, readerId) > 0;
         if (ok) {
             creditService.onBorrow(readerId);
+            bookService.invalidateBookCache(bookId);
         }
         return ok;
     }

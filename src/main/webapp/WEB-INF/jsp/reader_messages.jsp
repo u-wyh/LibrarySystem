@@ -32,6 +32,7 @@
         <div class="panel-heading" style="display:flex;justify-content:space-between;">
             <div>
                 <a href="reader_messages.html?type=all" class="btn btn-sm ${type == 'all' ? 'btn-primary' : 'btn-default'}">全部</a>
+                <a href="reader_messages.html?type=DUE_SOON" class="btn btn-sm ${type == 'DUE_SOON' ? 'btn-primary' : 'btn-default'}">到期提醒</a>
                 <a href="reader_messages.html?type=OVERDUE_REMIND" class="btn btn-sm ${type == 'OVERDUE_REMIND' ? 'btn-primary' : 'btn-default'}">催还通知</a>
                 <a href="reader_messages.html?type=PICKUP_NOTICE" class="btn btn-sm ${type == 'PICKUP_NOTICE' ? 'btn-primary' : 'btn-default'}">到馆通知</a>
                 <a href="reader_messages.html?type=SYSTEM" class="btn btn-sm ${type == 'SYSTEM' ? 'btn-primary' : 'btn-default'}">系统通知</a>

@@ -165,7 +165,10 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/admin_announcement_edit.html",
             "/admin_announcement_edit_do.html",
             "/admin_announcement_delete.html",
-            "/admin_announcement_status.html"
+            "/admin_announcement_status.html",
+            "/admin_notifications.html",
+            "/admin_notifications_generate.html",
+            "/api/notifications/generate"
         ));
 
         URL_PERMISSION_MAP.put("announcement:view", Arrays.asList(
@@ -269,7 +272,12 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/lib/main.html",
             "/director_dashboard.html",
             "/admin_asset_dashboard.html",
-            "/admin_run_expired_cleanup.html"
+            "/admin_run_expired_cleanup.html",
+            "/admin_statistics.html",
+            "/admin_cache_toggle.html",
+            "/admin_cache_benchmark.html",
+            "/api/statistics/overview",
+            "/api/cache/status"
         ));
 
         URL_PERMISSION_MAP.put("report:view_self", Arrays.asList(

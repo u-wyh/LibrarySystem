@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.library.dao.NotificationDao">
+    <resultMap id="NotificationMap" type="com.library.bean.Notification">
+        <id property="notificationId" column="notification_id"/>
+        <result property="readerId" column="reader_id"/>
+        <result property="serNum" column="ser_num"/>
+        <result property="bookId" column="book_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="noticeType" column="notice_type"/>
+        <result property="uniqueKey" column="unique_key"/>
+        <result property="status" column="status"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="createTime" column="create_time"/>
+        <result property="sentTime" column="sent_time"/>
+        <result property="bookName" column="book_name"/>
+        <result property="readerName" column="reader_name"/>
+    </resultMap>
+
+    <select id="listDueCandidates" parameterType="int" resultType="hashmap">
+        select l.ser_num as "serNum",
+               l.reader_id as "readerId",
+               l.book_id as "bookId",
+               b.name as "bookName",
+               r.name as "readerName",
+               l.lend_date as "lendDate",
+               (l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')) as "dueDate",
+               ceil(extract(epoch from ((l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')) - current_timestamp)) / 86400.0)::int as "daysLeft"
+        from lend_list l
+                 left join book_info b on l.book_id = b.book_id
+                 left join reader_info r on l.reader_id = r.reader_id
+                 left join borrow_rule br on br.reader_type = coalesce(r.reader_type, '学生') and br.enabled = 1
+        where l.back_date is null
+          and (l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')) &gt;= current_timestamp
+          and (l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')) &lt;= current_timestamp + (#{_parameter} * interval '1 day')
+        order by "dueDate" asc
+    </select>
+
+    <select id="listOverdueCandidates" resultType="hashmap">
+        select l.ser_num as "serNum",
+               l.reader_id as "readerId",
+               l.book_id as "bookId",
+               b.name as "bookName",
+               r.name as "readerName",
+               l.lend_date as "lendDate",
+               (l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')) as "dueDate",
+               greatest(1, floor(extract(epoch from (current_timestamp - (l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')))) / 86400.0)::int) as "overdueDays"
+        from lend_list l
+                 left join book_info b on l.book_id = b.book_id
+                 left join reader_info r on l.reader_id = r.reader_id
+                 left join borrow_rule br on br.reader_type = coalesce(r.reader_type, '学生') and br.enabled = 1
+        where l.back_date is null
+          and (l.lend_date + (coalesce(br.borrow_days, 30) * interval '1 day')) &lt; current_timestamp
+        order by "overdueDays" desc
+    </select>
+
+    <select id="countByUniqueKey" parameterType="string" resultType="int">
+        select count(*) from notification where unique_key = #{_parameter}
+    </select>
+
+    <insert id="add" parameterType="com.library.bean.Notification" useGeneratedKeys="true" keyProperty="notificationId" keyColumn="notification_id">
+        insert into notification(reader_id, ser_num, book_id, title, content, notice_type, unique_key, status, due_date, create_time)
+        values(#{readerId}, #{serNum}, #{bookId}, #{title}, #{content}, #{noticeType}, #{uniqueKey}, #{status}, #{dueDate}, now())
+    </insert>
+
+    <update id="markSent" parameterType="long">
+        update notification set status = 'SENT', sent_time = now() where notification_id = #{_parameter}
+    </update>
+
+    <select id="listRecent" parameterType="int" resultMap="NotificationMap">
+        select n.*, b.name as book_name, r.name as reader_name
+        from notification n
+                 left join book_info b on n.book_id = b.book_id
+                 left join reader_info r on n.reader_id = r.reader_id
+        order by n.create_time desc
+        limit #{_parameter}
+    </select>
+
+    <select id="summary" resultType="hashmap">
+        select count(*) as "total",
+               sum(case when notice_type = 'DUE_SOON' then 1 else 0 end) as "dueSoon",
+               sum(case when notice_type = 'OVERDUE_REMIND' then 1 else 0 end) as "overdue",
+               sum(case when status = 'SENT' then 1 else 0 end) as "sent"
+        from notification
+    </select>
+</mapper>

@@ -51,6 +51,9 @@ SET client_encoding = 'UTF8';
 -- =========================================
 \i system_log.sql
 
+-- Borrow due and overdue notifications
+\i notification.sql
+
 -- 数据备份功能需要导出 opengauss 拥有的基础表。
 DO $$
 BEGIN
