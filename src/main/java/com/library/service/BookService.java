@@ -35,12 +35,7 @@ public class BookService {
      * 获取全部图书列表。
      */
     public ArrayList<Book> getAllBooks() {
-        return redisCacheService.getOrLoad("book:all", new java.util.concurrent.Callable<ArrayList<Book>>() {
-            @Override
-            public ArrayList<Book> call() {
-                return bookDao.getAllBooks();
-            }
-        });
+        return redisCacheService.getOrLoad("book:all", () -> bookDao.getAllBooks());
     }
 
     /**
@@ -48,12 +43,7 @@ public class BookService {
      */
     public ArrayList<Book> getRecommendedBooks(int limit) {
         final int safeLimit = limit <= 0 ? 6 : limit;
-        return redisCacheService.getOrLoad("home:recommended:" + safeLimit, new java.util.concurrent.Callable<ArrayList<Book>>() {
-            @Override
-            public ArrayList<Book> call() {
-                return bookDao.getRecommendedBooks(safeLimit);
-            }
-        });
+        return redisCacheService.getOrLoad("home:recommended:" + safeLimit, () -> bookDao.getRecommendedBooks(safeLimit));
     }
 
     /**
@@ -89,12 +79,7 @@ public class BookService {
             return null;
         }
         final Long id = bookId;
-        return redisCacheService.getOrLoad("book:detail:" + id, new java.util.concurrent.Callable<Book>() {
-            @Override
-            public Book call() {
-                return bookDao.getBook(id);
-            }
-        });
+        return redisCacheService.getOrLoad("book:detail:" + id, () -> bookDao.getBook(id));
     }
 
     /**

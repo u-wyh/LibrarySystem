@@ -27,53 +27,28 @@ public class AnnouncementService {
     }
 
     public List<Announcement> listPublished() {
-        return redisCacheService.getOrLoad("announcement:published:all", new java.util.concurrent.Callable<ArrayList<Announcement>>() {
-            @Override
-            public ArrayList<Announcement> call() {
-                return new ArrayList<>(announcementDao.listPublished());
-            }
-        });
+        return redisCacheService.getOrLoad("announcement:published:all", () -> new ArrayList<>(announcementDao.listPublished()));
     }
 
     public List<Announcement> listPublishedForRole(String roleName) {
         final String role = toTargetRole(roleName);
-        return redisCacheService.getOrLoad("announcement:published:role:" + role, new java.util.concurrent.Callable<ArrayList<Announcement>>() {
-            @Override
-            public ArrayList<Announcement> call() {
-                return new ArrayList<>(announcementDao.listPublishedForRole(role));
-            }
-        });
+        return redisCacheService.getOrLoad("announcement:published:role:" + role, () -> new ArrayList<>(announcementDao.listPublishedForRole(role)));
     }
 
     public List<Announcement> listLatestPublished(int limit) {
         final int safeLimit = limit <= 0 ? 5 : limit;
-        return redisCacheService.getOrLoad("announcement:latest:" + safeLimit, new java.util.concurrent.Callable<ArrayList<Announcement>>() {
-            @Override
-            public ArrayList<Announcement> call() {
-                return new ArrayList<>(announcementDao.listLatestPublished(safeLimit));
-            }
-        });
+        return redisCacheService.getOrLoad("announcement:latest:" + safeLimit, () -> new ArrayList<>(announcementDao.listLatestPublished(safeLimit)));
     }
 
     public List<Announcement> listLatestPublishedForRole(String roleName, int limit) {
         final String role = toTargetRole(roleName);
         final int safeLimit = limit <= 0 ? 5 : limit;
-        return redisCacheService.getOrLoad("announcement:latest:role:" + role + ":" + safeLimit, new java.util.concurrent.Callable<ArrayList<Announcement>>() {
-            @Override
-            public ArrayList<Announcement> call() {
-                return new ArrayList<>(announcementDao.listLatestPublishedForRole(role, safeLimit));
-            }
-        });
+        return redisCacheService.getOrLoad("announcement:latest:role:" + role + ":" + safeLimit, () -> new ArrayList<>(announcementDao.listLatestPublishedForRole(role, safeLimit)));
     }
 
     public Announcement getById(long annId) {
         final long id = annId;
-        return redisCacheService.getOrLoad("announcement:detail:" + id, new java.util.concurrent.Callable<Announcement>() {
-            @Override
-            public Announcement call() {
-                return announcementDao.getById(id);
-            }
-        });
+        return redisCacheService.getOrLoad("announcement:detail:" + id, () -> announcementDao.getById(id));
     }
 
     public boolean add(Announcement announcement) {
