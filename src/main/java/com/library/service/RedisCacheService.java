@@ -73,6 +73,7 @@ public class RedisCacheService {
         }
         try (Jedis jedis = createJedis()) {
             jedis.del(key.getBytes(StandardCharsets.UTF_8));
+            forgetError();
         } catch (Exception e) {
             remember(e);
         }
@@ -92,6 +93,7 @@ public class RedisCacheService {
             if (!keys.isEmpty()) {
                 jedis.del(keys.toArray(new String[0]));
             }
+            forgetError();
         } catch (Exception e) {
             remember(e);
         }
@@ -127,6 +129,7 @@ public class RedisCacheService {
         }
         try (Jedis jedis = createJedis()) {
             byte[] bytes = jedis.get(key.getBytes(StandardCharsets.UTF_8));
+            forgetError();
             if (bytes == null) {
                 return null;
             }
@@ -144,6 +147,7 @@ public class RedisCacheService {
         localCache.put(key, new CacheEntry(value, expireAt));
         try (Jedis jedis = createJedis()) {
             jedis.setex(key.getBytes(StandardCharsets.UTF_8), ttlSeconds, serialize(value));
+            forgetError();
         } catch (Exception e) {
             remember(e);
         }
@@ -165,7 +169,11 @@ public class RedisCacheService {
             return false;
         }
         try (Jedis jedis = createJedis()) {
-            return "PONG".equalsIgnoreCase(jedis.ping());
+            boolean ok = "PONG".equalsIgnoreCase(jedis.ping());
+            if (ok) {
+                forgetError();
+            }
+            return ok;
         } catch (Exception e) {
             remember(e);
             return false;
@@ -197,6 +205,10 @@ public class RedisCacheService {
 
     private void remember(Exception e) {
         lastError = e.getClass().getSimpleName() + ": " + e.getMessage();
+    }
+
+    private void forgetError() {
+        lastError = "";
     }
 
     private static class CacheEntry {
