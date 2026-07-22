@@ -28,6 +28,7 @@ public class DataInitializer {
         // 要执行的 SQL 文件（按顺序）
         String[] sqlFiles = {
                 "sql/enriched_books.sql",
+                "sql/ai_permission.sql",
         };
 
         for (String file : sqlFiles) {

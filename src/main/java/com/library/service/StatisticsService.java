@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,7 @@ public class StatisticsService {
     }
 
     public Map<String, Object> runCacheBenchmark(int users, int requestsPerUser) {
-        int safeUsers = Math.max(1, Math.min(users, 200));
+        int safeUsers = Math.max(1, Math.min(users, 500));
         int safeRequests = Math.max(1, Math.min(requestsPerUser, 200));
         boolean original = redisCacheService.isEnabled();
         Map<String, Object> result = new HashMap<>();
@@ -64,8 +65,29 @@ public class StatisticsService {
         return result;
     }
 
+    public Map<String, Object> runCacheBenchmarkSuite(int requestsPerUser) {
+        int[] userGroups = {10, 50, 100, 200, 500};
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (int users : userGroups) {
+            Map<String, Object> row = runCacheBenchmark(users, requestsPerUser);
+            long noCacheMs = asLong(row.get("noCacheMs"));
+            long cacheMs = asLong(row.get("cacheMs"));
+            long totalRequests = asLong(row.get("totalRequests"));
+            row.put("noCacheAvgMs", avgMs(noCacheMs, totalRequests));
+            row.put("cacheAvgMs", avgMs(cacheMs, totalRequests));
+            row.put("noCacheThroughput", throughput(totalRequests, noCacheMs));
+            row.put("cacheThroughput", throughput(totalRequests, cacheMs));
+            rows.add(row);
+        }
+        Map<String, Object> result = new HashMap<>();
+        result.put("requestsPerUser", Math.max(1, Math.min(requestsPerUser, 200)));
+        result.put("rows", rows);
+        result.put("cacheStatus", redisCacheService.status());
+        return result;
+    }
+
     private long runScenario(int users, int requestsPerUser) {
-        ExecutorService pool = Executors.newFixedThreadPool(users);
+        ExecutorService pool = Executors.newFixedThreadPool(Math.min(users, 100));
         long start = System.nanoTime();
         for (int i = 0; i < users; i++) {
             pool.submit(new Runnable() {
@@ -86,6 +108,16 @@ public class StatisticsService {
             Thread.currentThread().interrupt();
         }
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+    }
+
+    private double avgMs(long totalMs, long totalRequests) {
+        if (totalRequests <= 0) return 0.0;
+        return Math.round((totalMs * 1.0 / totalRequests) * 100.0) / 100.0;
+    }
+
+    private double throughput(long totalRequests, long totalMs) {
+        if (totalMs <= 0) return totalRequests;
+        return Math.round((totalRequests * 1000.0 / totalMs) * 100.0) / 100.0;
     }
 
     private long asLong(Object value) {

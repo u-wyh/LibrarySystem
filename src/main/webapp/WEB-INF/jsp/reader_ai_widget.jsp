@@ -158,6 +158,7 @@
 </div>
 
 <script>
+    var aiWidgetContextPath = '${pageContext.request.contextPath}';
     var widgetOpen = false;
     var widgetBody = document.getElementById('aiWidgetBody');
     var widgetInput = document.getElementById('widgetInput');
@@ -187,7 +188,7 @@
         appendWidgetMsg('bot', '<span id="' + loaderId + '"><span class="w-spinner"></span>思考中...</span>');
 
         $.ajax({
-            url: '/ai/chat',
+            url: aiWidgetContextPath + '/ai/chat',
             type: 'POST',
             data: { message: message },
             dataType: 'json',
@@ -231,9 +232,11 @@
             },
             error: function (xhr, status) {
                 removeWidgetLoader(loaderId);
-                var msg = '请求失败';
+                var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : '请求失败';
                 if (status === 'timeout') msg = '请求超时，请稍后重试';
-                else if (xhr.status === 403) msg = '登录已过期，请刷新页面';
+                else if (xhr.status === 401) msg = '登录已过期，请重新登录';
+                else if (xhr.status === 403) msg = '当前账号没有 AI 助手权限';
+                else if (xhr.status >= 500) msg = 'AI 接口异常，请稍后再试';
                 appendWidgetMsg('bot', '<span style="color:#999;font-size:13px;">' + msg + '</span>');
                 widgetSendBtn.disabled = false;
             }
@@ -264,7 +267,7 @@
         appendWidgetMsg('bot', '<span id="' + loaderId + '"><span class="w-spinner"></span>查询中...</span>');
 
         $.ajax({
-            url: '/ai/myLends', type: 'GET', dataType: 'json', timeout: 10000,
+            url: aiWidgetContextPath + '/ai/myLends', type: 'GET', dataType: 'json', timeout: 10000,
             success: function (res) {
                 removeWidgetLoader(loaderId);
                 if (!res.success || !res.books || res.books.length === 0) {

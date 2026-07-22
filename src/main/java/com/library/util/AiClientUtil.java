@@ -45,7 +45,7 @@ public class AiClientUtil {
     public String chat(String systemPrompt, String userMessage) {
         if (!isConfigured()) return null;
 
-        List<Map<String, String>> messages = new ArrayList<>();
+        List<Map<String, Object>> messages = new ArrayList<>();
         if (systemPrompt != null && !systemPrompt.isEmpty()) {
             messages.add(msg("system", systemPrompt));
         }
@@ -63,14 +63,14 @@ public class AiClientUtil {
      * 调用 LLM，如果响应中包含 tool_calls 则返回它们，
      * 否则返回纯文本回复。
      */
-    public LmResponse chatWithTools(String systemPrompt, List<Map<String, String>> messages,
+    public LmResponse chatWithTools(String systemPrompt, List<Map<String, Object>> messages,
                                      List<Map<String, Object>> tools) {
         if (!isConfigured()) {
             return null;
         }
 
         // 确保第一条是 system prompt
-        List<Map<String, String>> fullMessages = new ArrayList<>();
+        List<Map<String, Object>> fullMessages = new ArrayList<>();
         if (systemPrompt != null && !systemPrompt.isEmpty()) {
             fullMessages.add(msg("system", systemPrompt));
         }
@@ -91,7 +91,7 @@ public class AiClientUtil {
                                         ToolExecutor executor, int maxRounds) {
         if (!isConfigured()) return null;
 
-        List<Map<String, String>> messages = new ArrayList<>();
+        List<Map<String, Object>> messages = new ArrayList<>();
         if (systemPrompt != null && !systemPrompt.isEmpty()) {
             messages.add(msg("system", systemPrompt));
         }
@@ -112,7 +112,7 @@ public class AiClientUtil {
                 for (ToolCall tc : lmResp.toolCalls) {
                     String result = executor.execute(tc.name, tc.arguments);
                     // 把工具结果加入对话
-                    Map<String, String> toolMsg = new HashMap<>();
+                    Map<String, Object> toolMsg = new HashMap<>();
                     toolMsg.put("role", "tool");
                     toolMsg.put("tool_call_id", tc.id);
                     toolMsg.put("content", result);
@@ -130,7 +130,7 @@ public class AiClientUtil {
     // ============================================================
 
     @SuppressWarnings("unchecked")
-    private Map<String, Object> callLLM(List<Map<String, String>> messages,
+    private Map<String, Object> callLLM(List<Map<String, Object>> messages,
                                           List<Map<String, Object>> tools) {
         try {
             Map<String, Object> requestBody = new HashMap<>();
@@ -227,8 +227,8 @@ public class AiClientUtil {
         }
     }
 
-    private Map<String, String> msg(String role, String content) {
-        Map<String, String> m = new HashMap<>();
+    private Map<String, Object> msg(String role, String content) {
+        Map<String, Object> m = new HashMap<>();
         m.put("role", role);
         m.put("content", content);
         return m;

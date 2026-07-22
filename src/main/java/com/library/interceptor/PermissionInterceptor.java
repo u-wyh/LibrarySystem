@@ -3,6 +3,9 @@
  */
 package com.library.interceptor;
 
+import com.library.bean.Admin;
+import com.library.bean.Librarian;
+import com.library.bean.ReaderCard;
 import com.library.service.RoleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -310,9 +313,14 @@ public class PermissionInterceptor implements HandlerInterceptor {
 
         HttpSession session = request.getSession(false);
         Integer roleId = session == null ? null : (Integer) session.getAttribute("roleId");
+        roleId = recoverRoleId(session, roleId);
 
         // 未登录，跳转到登录页
         if (roleId == null) {
+            if (isAjaxOrApiRequest(request, path)) {
+                writeJsonError(response, HttpServletResponse.SC_UNAUTHORIZED, "登录已过期，请重新登录");
+                return false;
+            }
             response.sendRedirect(contextPath + "/login.html");
             return false;
         }
@@ -333,8 +341,50 @@ public class PermissionInterceptor implements HandlerInterceptor {
         }
 
         // 无权限，返回403
+        if (isAjaxOrApiRequest(request, path)) {
+            writeJsonError(response, HttpServletResponse.SC_FORBIDDEN, "当前账号没有访问该功能的权限");
+            return false;
+        }
         request.getRequestDispatcher("/WEB-INF/jsp/403.jsp").forward(request, response);
         return false;
+    }
+
+    private Integer recoverRoleId(HttpSession session, Integer roleId) {
+        if (roleId != null || session == null) {
+            return roleId;
+        }
+        Object admin = session.getAttribute("admin");
+        if (admin instanceof Admin && ((Admin) admin).getRoleId() != null) {
+            roleId = ((Admin) admin).getRoleId();
+        }
+        Object librarian = session.getAttribute("librarian");
+        if (roleId == null && librarian instanceof Librarian && ((Librarian) librarian).getRoleId() != null) {
+            roleId = ((Librarian) librarian).getRoleId();
+        }
+        Object reader = session.getAttribute("readercard");
+        if (roleId == null && reader instanceof ReaderCard) {
+            roleId = 4;
+        }
+        if (roleId != null) {
+            session.setAttribute("roleId", roleId);
+        }
+        return roleId;
+    }
+
+    private boolean isAjaxOrApiRequest(HttpServletRequest request, String path) {
+        String requestedWith = request.getHeader("X-Requested-With");
+        String accept = request.getHeader("Accept");
+        return "XMLHttpRequest".equalsIgnoreCase(requestedWith)
+                || (accept != null && accept.toLowerCase().contains("application/json"))
+                || path.startsWith("/ai/")
+                || path.startsWith("/api/");
+    }
+
+    private void writeJsonError(HttpServletResponse response, int status, String message) throws Exception {
+        response.setStatus(status);
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"success\":false,\"error\":\"" + message + "\"}");
     }
 
     /**

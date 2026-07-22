@@ -161,6 +161,9 @@ FROM (
     SELECT 'rank:manage', '查看后台热门榜单' UNION ALL
     SELECT 'behavior:view', '查看读者行为分析' UNION ALL
     SELECT 'profile:view', '查看用户兴趣画像' UNION ALL
+    -- AI 相关权限
+    SELECT 'ai:chat', '使用 AI 阅读助手' UNION ALL
+    SELECT 'ai:search', '使用智能语义搜索' UNION ALL
     -- 信用分相关权限
     SELECT 'credit:view_self', '查看个人信用分' UNION ALL
     SELECT 'credit:manage', '管理读者信用分' UNION ALL
@@ -202,6 +205,7 @@ WHERE perm_code IN (
     'message:view',
     'announcement:manage', 'announcement:view',
     'review:manage', 'rank:manage', 'behavior:view', 'profile:view',
+    'ai:chat', 'ai:search',
     'credit:manage',
     'borrow_rule:manage',
     'password:change'
@@ -223,6 +227,7 @@ WHERE perm_code IN (
     'message:view', 'announcement:view',
     'purchase:create',
     'favorite:use', 'review:create', 'rank:view',
+    'ai:chat', 'ai:search',
     'credit:view_self', 'fine:view_self',
     'password:change'
 )
@@ -243,6 +248,7 @@ WHERE perm_code IN (
     'message:view', 'announcement:view',
     'purchase:create',
     'favorite:use', 'review:create', 'rank:view',
+    'ai:chat', 'ai:search',
     'credit:view_self', 'fine:view_self',
     'password:change'
 )

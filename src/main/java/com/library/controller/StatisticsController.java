@@ -37,10 +37,17 @@ public class StatisticsController {
     @RequestMapping("/admin_cache_benchmark.html")
     public String benchmark(@RequestParam(value = "users", defaultValue = "20") int users,
                             @RequestParam(value = "requestsPerUser", defaultValue = "10") int requestsPerUser,
+                            @RequestParam(value = "suite", defaultValue = "false") boolean suite,
                             RedirectAttributes ra) {
-        Map<String, Object> result = statisticsService.runCacheBenchmark(users, requestsPerUser);
-        ra.addFlashAttribute("benchmark", result);
-        ra.addFlashAttribute("succ", "并发对比实验已完成");
+        if (suite) {
+            Map<String, Object> result = statisticsService.runCacheBenchmarkSuite(requestsPerUser);
+            ra.addFlashAttribute("benchmarkSuite", result);
+            ra.addFlashAttribute("succ", "多组并发对比实验已完成");
+        } else {
+            Map<String, Object> result = statisticsService.runCacheBenchmark(users, requestsPerUser);
+            ra.addFlashAttribute("benchmark", result);
+            ra.addFlashAttribute("succ", "并发对比实验已完成");
+        }
         return "redirect:/admin_statistics.html";
     }
 

@@ -73,6 +73,10 @@ public class AiController {
         long readerId = readerCard.getReaderId();
         String readerName = readerCard.getName();
 
+        if (shouldUseFastLibraryMode(message)) {
+            return fallbackChat(message, readerId, readerName);
+        }
+
         // 没有 API Key → 降级到规则模式
         if (!aiClient.isConfigured()) return fallbackChat(message, readerId, readerName);
         try {
@@ -87,7 +91,7 @@ public class AiController {
     private Map<String, Object> toolCallingChat(String userMessage, long readerId, String readerName) throws Exception {
         String systemPrompt = aiService.getSystemPrompt(readerName);
         List<Map<String, Object>> tools = aiService.getTools();
-        List<Map<String, String>> messages = new ArrayList<>();
+        List<Map<String, Object>> messages = new ArrayList<>();
         messages.add(msg("user", userMessage));
 
         for (int round = 0; round < 5; round++) {
@@ -95,9 +99,12 @@ public class AiController {
             if (lmResp == null) return fallbackChat(userMessage, readerId, readerName);
 
             // assistant 消息
-            Map<String, String> assistantMsg = new LinkedHashMap<>();
+            Map<String, Object> assistantMsg = new LinkedHashMap<>();
             assistantMsg.put("role", "assistant");
             assistantMsg.put("content", lmResp.content != null ? lmResp.content : "");
+            if (lmResp.hasToolCalls()) {
+                assistantMsg.put("tool_calls", toToolCallMessages(lmResp.toolCalls));
+            }
             messages.add(assistantMsg);
 
             if (!lmResp.hasToolCalls()) {
@@ -113,7 +120,7 @@ public class AiController {
 
             for (AiClientUtil.ToolCall tc : lmResp.toolCalls) {
                 String toolResult = executeTool(tc.name, tc.arguments, readerId);
-                Map<String, String> toolMsg = new LinkedHashMap<>();
+                Map<String, Object> toolMsg = new LinkedHashMap<>();
                 toolMsg.put("role", "tool");
                 toolMsg.put("tool_call_id", tc.id);
                 toolMsg.put("content", toolResult);
@@ -130,17 +137,7 @@ public class AiController {
                 String query = args.getOrDefault("query", "");
                 List<Map<String, Object>> books = embeddingService.searchByVector(query, 10);
                 if (books.isEmpty()) {
-                    books = new ArrayList<>();
-                    if (bookService.matchBook(query)) {
-                        for (Book book : bookService.queryBook(query)) {
-                            Map<String, Object> item = new HashMap<>();
-                            item.put("bookId", book.getBookId());
-                            item.put("name", book.getName());
-                            item.put("author", book.getAuthor());
-                            item.put("className", book.getClassName());
-                            books.add(item);
-                        }
-                    }
+                    books = localSemanticSearch(query, 10);
                 }
                 Map<String, Object> resp = new HashMap<>();
                 resp.put("success", true);
@@ -477,7 +474,7 @@ public class AiController {
             for (String p : new String[]{"建议购买", "建议购", "荐购", "推荐购买", "我想建议"}) {
                 if (text.contains(p)) { isPurchase = true; break; }
             }
-            if (!isPurchase && !text.contains("收藏") && text.length() < 20) {
+            if (!isPurchase && !text.contains("收藏") && isGenericRecommendationText(text)) {
                 isRecReq = true;
             }
         }
@@ -515,19 +512,8 @@ public class AiController {
         // 搜索
         List<Map<String, Object>> books = embeddingService.searchByVector(userMessage, 10);
         if (books.isEmpty()) {
-            books = new ArrayList<>();
             String keyword = extractKeywordByRule(userMessage);
-            if (bookService.matchBook(keyword)) {
-                for (Book book : bookService.queryBook(keyword)) {
-                    Map<String, Object> item = new HashMap<>();
-                    item.put("bookId", book.getBookId());
-                    item.put("name", book.getName());
-                    item.put("author", book.getAuthor());
-                    item.put("className", book.getClassName());
-                    item.put("reason", "这本书和你的需求相关");
-                    books.add(item);
-                }
-            }
+            books = localSemanticSearch(keyword, 10);
         }
         result.put("books", books);
         if (books.isEmpty()) result.put("reply", "唔…我找了一圈没找到完全匹配的图书 😅 试试换个说法？");
@@ -550,14 +536,49 @@ public class AiController {
         return null;
     }
 
+    private boolean shouldUseFastLibraryMode(String message) {
+        if (message == null) return false;
+        String text = message.trim();
+        if (text.isEmpty()) return false;
+        String[] patterns = {
+                "帮我找", "找一本", "找几本", "搜", "搜索", "查找", "有没有",
+                "我想学习", "我想学", "我想了解", "相关的图书", "相关书籍",
+                "借", "还", "归还", "我的借阅", "我借了", "未归还",
+                "收藏", "我的收藏", "推荐几本书", "推荐一本", "推荐一些",
+                "操作系统", "人工智能", "数据库", "算法", "Java"
+        };
+        for (String p : patterns) {
+            if (text.contains(p)) return true;
+        }
+        return false;
+    }
+
+    private boolean isGenericRecommendationText(String text) {
+        if (text == null) return false;
+        String t = text.trim();
+        if (t.length() > 12) return false;
+        String[] topicHints = {"相关", "关于", "学习", "了解", "入门", "操作系统", "人工智能", "数据库", "算法", "Java"};
+        for (String hint : topicHints) {
+            if (t.contains(hint)) return false;
+        }
+        return true;
+    }
+
     private String extractKeywordByRule(String text) {
         String[] prefixes = {"我想学习", "我想学", "我想看", "我想读", "我想了解", "我要学习", "我要学",
-                "帮我找", "帮我推荐", "推荐", "有没有", "求推荐", "搜索", "搜一下", "找一下", "找一本"};
+                "帮我推荐一本", "帮我推荐几本", "帮我推荐一些", "帮我找一本", "帮我找几本",
+                "帮我找", "帮我推荐", "推荐一本", "推荐几本", "推荐一些", "推荐",
+                "有没有", "求推荐", "搜索", "搜一下", "找一下", "找一本", "找几本"};
         String cleaned = text;
         for (String p : prefixes) {
             if (cleaned.startsWith(p)) { cleaned = cleaned.substring(p.length()).trim(); break; }
         }
-        String[] suffixes = {"方面的书", "方面的书籍", "的书", "的书籍", "相关书籍", "相关图书", "入门书籍", "入门"};
+        String[] leadingWords = {"一本", "几本", "一些", "一部", "几部"};
+        for (String p : leadingWords) {
+            if (cleaned.startsWith(p)) { cleaned = cleaned.substring(p.length()).trim(); break; }
+        }
+        String[] suffixes = {"方面的书", "方面的书籍", "相关的图书", "相关的书籍", "相关的书",
+                "相关书籍", "相关图书", "的图书", "的书", "的书籍", "入门书籍", "入门"};
         for (String s : suffixes) {
             if (cleaned.endsWith(s)) { cleaned = cleaned.substring(0, cleaned.length() - s.length()).trim(); break; }
         }
@@ -576,11 +597,11 @@ public class AiController {
     }
 
     @SuppressWarnings("unchecked")
-    private List<Map<String, Object>> extractBooksFromMessages(List<Map<String, String>> messages) {
-        for (Map<String, String> m : messages) {
+    private List<Map<String, Object>> extractBooksFromMessages(List<Map<String, Object>> messages) {
+        for (Map<String, Object> m : messages) {
             if ("tool".equals(m.get("role"))) {
                 try {
-                    Map<String, Object> data = objectMapper.readValue(m.get("content"), Map.class);
+                    Map<String, Object> data = objectMapper.readValue(String.valueOf(m.get("content")), Map.class);
                     Object books = data.get("books");
                     if (books instanceof List) return (List<Map<String, Object>>) books;
                 } catch (Exception ignored) {}
@@ -589,8 +610,24 @@ public class AiController {
         return new ArrayList<>();
     }
 
-    private Map<String, String> msg(String role, String content) {
-        Map<String, String> m = new HashMap<>();
+    private List<Map<String, Object>> toToolCallMessages(List<AiClientUtil.ToolCall> toolCalls) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (AiClientUtil.ToolCall tc : toolCalls) {
+            Map<String, Object> function = new LinkedHashMap<>();
+            function.put("name", tc.name);
+            function.put("arguments", tc.arguments != null ? tc.arguments : "{}");
+
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", tc.id);
+            item.put("type", "function");
+            item.put("function", function);
+            result.add(item);
+        }
+        return result;
+    }
+
+    private Map<String, Object> msg(String role, String content) {
+        Map<String, Object> m = new HashMap<>();
         m.put("role", role);
         m.put("content", content);
         return m;
@@ -669,17 +706,7 @@ public class AiController {
         if (query == null || query.trim().isEmpty()) return error("请输入搜索关键词");
         List<Map<String, Object>> books = embeddingService.searchByVector(query, limit);
         if (books.isEmpty()) {
-            books = new ArrayList<>();
-            if (bookService.matchBook(query)) {
-                for (Book book : bookService.queryBook(query)) {
-                    Map<String, Object> item = new HashMap<>();
-                    item.put("bookId", book.getBookId());
-                    item.put("name", book.getName());
-                    item.put("author", book.getAuthor());
-                    item.put("className", book.getClassName());
-                    books.add(item);
-                }
-            }
+            books = localSemanticSearch(query, limit);
         }
         Map<String, Object> result = new HashMap<>();
         result.put("success", true);
@@ -738,5 +765,127 @@ public class AiController {
         r.put("success", true);
         r.put("message", msg);
         return r;
+    }
+
+    private List<Map<String, Object>> localSemanticSearch(String query, int limit) {
+        String cleaned = extractKeywordByRule(query == null ? "" : query.trim());
+        List<String> terms = buildSearchTerms(query, cleaned);
+        List<SearchHit> hits = new ArrayList<>();
+
+        for (Book book : bookService.getAllBooks()) {
+            double score = scoreBook(book, terms, cleaned);
+            if (score <= 0) {
+                continue;
+            }
+            hits.add(new SearchHit(book, score, buildReason(book, terms, cleaned)));
+        }
+
+        hits.sort((a, b) -> Double.compare(b.score, a.score));
+        if (hits.size() > limit) {
+            hits = hits.subList(0, limit);
+        }
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (SearchHit hit : hits) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("bookId", hit.book.getBookId());
+            item.put("name", hit.book.getName());
+            item.put("author", hit.book.getAuthor());
+            item.put("className", hit.book.getClassName());
+            item.put("reason", hit.reason);
+            item.put("score", Math.round(hit.score * 100.0) / 100.0);
+            result.add(item);
+        }
+        return result;
+    }
+
+    private List<String> buildSearchTerms(String original, String cleaned) {
+        LinkedHashSet<String> terms = new LinkedHashSet<>();
+        addTerm(terms, cleaned);
+        addTerm(terms, original);
+
+        String normalized = (cleaned == null ? "" : cleaned)
+                .replaceAll("[，。！？、；：,.!?;:()（）【】\\[\\]\"'“”]", " ")
+                .replace("我想", " ")
+                .replace("学习", " ")
+                .replace("了解", " ")
+                .replace("入门", " ")
+                .replace("相关", " ")
+                .replace("图书", " ")
+                .replace("书籍", " ")
+                .replace("推荐", " ");
+        for (String part : normalized.split("\\s+")) {
+            addTerm(terms, part);
+        }
+        return new ArrayList<>(terms);
+    }
+
+    private void addTerm(Set<String> terms, String term) {
+        if (term == null) return;
+        String t = term.trim().toLowerCase();
+        if (t.length() >= 2) {
+            terms.add(t);
+        }
+    }
+
+    private double scoreBook(Book book, List<String> terms, String cleaned) {
+        String name = safeLower(book.getName());
+        String author = safeLower(book.getAuthor());
+        String publish = safeLower(book.getPublish());
+        String className = safeLower(book.getClassName());
+        String intro = safeLower(book.getIntroduction());
+        String clean = safeLower(cleaned);
+        double score = 0;
+
+        for (String term : terms) {
+            if (name.contains(term)) score += 100;
+            if (className.contains(term) || (!className.isEmpty() && term.contains(className))) score += 70;
+            if (intro.contains(term)) score += 45;
+            if (author.contains(term)) score += 30;
+            if (publish.contains(term)) score += 12;
+        }
+        if (!clean.isEmpty()) {
+            if (name.contains(clean)) score += 80;
+            if (intro.contains(clean)) score += 35;
+        }
+        if (book.getRecommendFlag() > 0 && score > 0) {
+            score += 8;
+        }
+        return score;
+    }
+
+    private String buildReason(Book book, List<String> terms, String cleaned) {
+        String name = safeLower(book.getName());
+        String className = safeLower(book.getClassName());
+        String intro = safeLower(book.getIntroduction());
+        String clean = safeLower(cleaned);
+        if (!clean.isEmpty() && name.contains(clean)) {
+            return "书名直接匹配“" + cleaned + "”";
+        }
+        for (String term : terms) {
+            if (className.contains(term) || (!className.isEmpty() && term.contains(className))) {
+                return "分类与“" + term + "”相关";
+            }
+            if (intro.contains(term)) {
+                return "简介内容与“" + term + "”相关";
+            }
+        }
+        return "这本书和你的需求相关";
+    }
+
+    private String safeLower(String value) {
+        return value == null ? "" : value.toLowerCase();
+    }
+
+    private static class SearchHit {
+        final Book book;
+        final double score;
+        final String reason;
+
+        SearchHit(Book book, double score, String reason) {
+            this.book = book;
+            this.score = score;
+            this.reason = reason;
+        }
     }
 }

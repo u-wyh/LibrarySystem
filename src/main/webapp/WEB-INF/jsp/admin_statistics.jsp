@@ -22,6 +22,13 @@
         .status-on { color:#168a45; font-weight:700; }
         .status-off { color:#b23b3b; font-weight:700; }
         .muted { color:#78909c; }
+        .benchmark-actions { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+        .benchmark-actions .form-group { margin-bottom:0; }
+        .benchmark-table th { background:#f7f9fc; text-align:center; vertical-align:middle !important; }
+        .benchmark-table td { text-align:center; vertical-align:middle !important; }
+        .benchmark-table .off-head { background:#fdeaea; color:#a83232; }
+        .benchmark-table .on-head { background:#eaf7ed; color:#168a45; }
+        .improve { color:#168a45; font-weight:700; }
         @media (max-width: 992px) { .metric-grid { grid-template-columns:repeat(2, minmax(0,1fr)); } }
         @media (max-width: 560px) { .metric-grid { grid-template-columns:1fr; } }
     </style>
@@ -66,16 +73,17 @@
                 <p class="muted" style="margin-top:10px;">最近 Redis 连接信息：${cacheStatus.lastError}</p>
             </c:if>
             <hr>
-            <form class="form-inline" action="admin_cache_benchmark.html" method="post">
+            <form class="form-inline benchmark-actions" action="admin_cache_benchmark.html" method="post">
                 <div class="form-group">
                     <label>模拟用户数</label>
-                    <input type="number" min="1" max="200" class="form-control" name="users" value="20">
+                    <input type="number" min="1" max="500" class="form-control" name="users" value="50">
                 </div>
-                <div class="form-group" style="margin-left:10px;">
+                <div class="form-group">
                     <label>每用户请求数</label>
                     <input type="number" min="1" max="200" class="form-control" name="requestsPerUser" value="10">
                 </div>
-                <button type="submit" class="btn btn-success" style="margin-left:10px;">运行对比实验</button>
+                <button type="submit" class="btn btn-success">运行单组实验</button>
+                <button type="submit" name="suite" value="true" class="btn btn-info">运行多组对比实验</button>
             </form>
             <c:if test="${not empty benchmark}">
                 <div class="alert alert-info" style="margin-top:14px;">
@@ -83,6 +91,44 @@
                     未开启缓存 ${benchmark.noCacheMs} ms，开启缓存 ${benchmark.cacheMs} ms，
                     提升 ${benchmark.improvement}。
                 </div>
+            </c:if>
+            <c:if test="${not empty benchmarkSuite}">
+                <h4 style="margin-top:18px;">多组并发实验结果</h4>
+                <table class="table table-bordered benchmark-table">
+                    <thead>
+                    <tr>
+                        <th rowspan="2">并发用户数</th>
+                        <th rowspan="2">总请求数</th>
+                        <th colspan="3" class="off-head">未开启 Redis</th>
+                        <th colspan="3" class="on-head">开启 Redis</th>
+                        <th rowspan="2">提升幅度</th>
+                    </tr>
+                    <tr>
+                        <th>总耗时(ms)</th>
+                        <th>平均响应(ms)</th>
+                        <th>吞吐量(req/s)</th>
+                        <th>总耗时(ms)</th>
+                        <th>平均响应(ms)</th>
+                        <th>吞吐量(req/s)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="r" items="${benchmarkSuite.rows}">
+                        <tr>
+                            <td>${r.users}</td>
+                            <td>${r.totalRequests}</td>
+                            <td>${r.noCacheMs}</td>
+                            <td>${r.noCacheAvgMs}</td>
+                            <td>${r.noCacheThroughput}</td>
+                            <td>${r.cacheMs}</td>
+                            <td>${r.cacheAvgMs}</td>
+                            <td>${r.cacheThroughput}</td>
+                            <td class="improve">${r.improvement}</td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+                <p class="muted">实验请求会模拟访问首页推荐、图书详情和公告列表。若 Redis 服务未启动，系统会自动使用本地缓存兜底，页面模式会显示为 local-fallback。</p>
             </c:if>
         </div>
     </div>

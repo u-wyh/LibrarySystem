@@ -293,27 +293,24 @@ public class RecommendationService {
         normalizeScores(vecRecs);
         normalizeScores(collabRecs);
 
-        List<List<ScoredBook>> sources = new ArrayList<>();
-        if (!catRecs.isEmpty()) sources.add(catRecs);
-        if (!vecRecs.isEmpty()) sources.add(vecRecs);
-        if (!collabRecs.isEmpty()) sources.add(collabRecs);
+        List<RecommendationSource> sources = new ArrayList<>();
+        if (!catRecs.isEmpty()) sources.add(new RecommendationSource(catRecs, CATEGORY_WEIGHT));
+        if (!vecRecs.isEmpty()) sources.add(new RecommendationSource(vecRecs, VECTOR_WEIGHT));
+        if (!collabRecs.isEmpty()) sources.add(new RecommendationSource(collabRecs, COLLAB_WEIGHT));
         if (sources.isEmpty()) return new ArrayList<>();
-
-        double[] weights = {CATEGORY_WEIGHT, VECTOR_WEIGHT, COLLAB_WEIGHT};
 
         // 2. 轮询各策略取书，保证多样性
         Map<Long, ScoredBook> merged = new LinkedHashMap<>();
         Set<Long> seen = new HashSet<>();
-        int[] idx = new int[3];
+        int[] idx = new int[sources.size()];
         for (int round = 0; seen.size() < limit; round++) {
             boolean added = false;
             for (int si = 0; si < sources.size(); si++) {
-                List<ScoredBook> list = sources.get(si);
-                int originIdx = si; // 0=cat, 1=vec, 2=collab
-                while (idx[originIdx] < list.size()) {
-                    ScoredBook sb = list.get(idx[originIdx]++);
+                RecommendationSource source = sources.get(si);
+                while (idx[si] < source.books.size()) {
+                    ScoredBook sb = source.books.get(idx[si]++);
                     if (!seen.contains(sb.book.getBookId())) {
-                        sb.score = (sb.score / 100.0) * weights[originIdx];
+                        sb.score = (sb.score / 100.0) * source.weight;
                         seen.add(sb.book.getBookId());
                         merged.merge(sb.book.getBookId(), sb, (a, b) ->
                                 new ScoredBook(a.book, a.score + b.score, a.reason + " · " + b.reason));
@@ -423,6 +420,16 @@ public class RecommendationService {
             this.book = book;
             this.score = score;
             this.reason = reason;
+        }
+    }
+
+    private static class RecommendationSource {
+        final List<ScoredBook> books;
+        final double weight;
+
+        RecommendationSource(List<ScoredBook> books, double weight) {
+            this.books = books;
+            this.weight = weight;
         }
     }
 

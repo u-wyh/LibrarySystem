@@ -200,6 +200,7 @@
 </div>
 
 <script>
+var ctx = '${pageContext.request.contextPath}';
 var chatBody = document.getElementById('chatBody');
 var userInput = document.getElementById('userInput');
 var sendBtn = document.getElementById('sendBtn');
@@ -215,7 +216,7 @@ function sendMessage() {
     var loaderId = 'ld' + Date.now();
     appendMsg('bot', '<div class="typing-dots" id="' + loaderId + '"><span></span><span></span><span></span></div>');
     $.ajax({
-        url: '/ai/chat', type: 'POST', data: { message: message }, dataType: 'json', timeout: 35000,
+        url: ctx + '/ai/chat', type: 'POST', data: { message: message }, dataType: 'json', timeout: 35000,
         success: function (res) {
             removeLoader(loaderId);
             if (res.intent === 'myLends') {
@@ -249,9 +250,11 @@ function sendMessage() {
         },
         error: function (xhr, status) {
             removeLoader(loaderId);
-            var msg = '请求失败';
+            var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : '请求失败';
             if (status === 'timeout') msg = '⏱ 请求超时，请稍后重试';
-            else if (xhr.status === 403) msg = '🚫 无权限，请刷新页面重新登录';
+            else if (xhr.status === 401) msg = '登录已过期，请重新登录';
+            else if (xhr.status === 403) msg = '🚫 当前账号没有 AI 助手权限';
+            else if (xhr.status >= 500) msg = 'AI 接口异常，请稍后再试';
             else msg = '网络请求失败 (' + xhr.status + ')';
             appendMsg('bot', '<span class="hint-text">' + msg + '</span>');
             finish();
@@ -295,7 +298,7 @@ function showMyLends() {
     var loaderId = 'ld' + Date.now();
     appendMsg('bot', '<div class="typing-dots" id="' + loaderId + '"><span></span><span></span><span></span></div>');
     $.ajax({
-        url: '/ai/myLends', type: 'GET', dataType: 'json', timeout: 10000,
+        url: ctx + '/ai/myLends', type: 'GET', dataType: 'json', timeout: 10000,
         success: function (res) {
             removeLoader(loaderId);
             if (!res.success) { appendMsg('bot', '<span class="hint-text">' + (res.error || '查询失败') + '</span>'); return; }
@@ -313,7 +316,10 @@ function showMyLends() {
             }
             appendMsg('bot', html);
         },
-        error: function () { removeLoader(loaderId); appendMsg('bot', '<span class="hint-text">查询失败</span>'); }
+        error: function (xhr) {
+            removeLoader(loaderId);
+            appendMsg('bot', '<span class="hint-text">' + ((xhr.responseJSON && xhr.responseJSON.error) || '查询失败') + '</span>');
+        }
     });
 }
 
@@ -321,7 +327,7 @@ function borrowBook(bookId, bookName, btn) {
     if (btn.disabled) return;
     btn.disabled = true; btn.textContent = '借阅中…';
     $.ajax({
-        url: '/ai/borrow', type: 'POST', data: { bookId: bookId }, dataType: 'json', timeout: 10000,
+        url: ctx + '/ai/borrow', type: 'POST', data: { bookId: bookId }, dataType: 'json', timeout: 10000,
         success: function (res) {
             if (res.success) { btn.textContent = '已借阅'; btn.disabled = true;
                 appendMsg('bot', '<span class="suc">✅ ' + esc(res.message) + '</span>'); }
@@ -336,7 +342,7 @@ function returnBook(bookId, bookName, btn) {
     if (btn.disabled) return;
     btn.disabled = true; btn.textContent = '归还中…';
     $.ajax({
-        url: '/ai/return', type: 'POST', data: { bookId: bookId }, dataType: 'json', timeout: 10000,
+        url: ctx + '/ai/return', type: 'POST', data: { bookId: bookId }, dataType: 'json', timeout: 10000,
         success: function (res) {
             if (res.success) { btn.textContent = '已归还'; btn.disabled = true;
                 appendMsg('bot', '<span class="suc">✅ ' + esc(res.message) + '</span>'); }
@@ -357,8 +363,12 @@ var voiceBtn = document.getElementById('voiceBtn');
 var voiceAccum = '';
 
 function toggleVoice() {
+    if (!window.isSecureContext) {
+        appendMsg('bot', '<span class="hint-text">当前页面不是 HTTPS，浏览器会禁止语音识别。请使用 HTTPS 域名访问，或先使用文字输入。</span>');
+        return;
+    }
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-        appendMsg('bot', '<span class="hint-text">你的浏览器不支持语音识别，请使用 Chrome 浏览器 🫣</span>'); return;
+        appendMsg('bot', '<span class="hint-text">当前浏览器不支持语音识别，请使用 Chrome 或 Edge 浏览器。</span>'); return;
     }
     if (recognition) {
         var txt = userInput.value.trim();
@@ -396,11 +406,26 @@ function startVoice() {
         recognition = null;
         if (voiceAccum.trim()) { userInput.value = voiceAccum; sendMessage(); }
     };
-    recognition.onerror = function () {
+    recognition.onerror = function (event) {
         voiceBtn.textContent = '🎤'; voiceBtn.className = 'voice-btn'; voiceBtn.title = '语音输入';
         recognition = null; isListening = false;
+        var reason = event && event.error ? event.error : '';
+        var tip = '语音识别启动失败，请检查麦克风权限。';
+        if (reason === 'not-allowed' || reason === 'service-not-allowed') {
+            tip = '浏览器没有麦克风权限，或当前页面不是 HTTPS。请允许麦克风权限后重试。';
+        } else if (reason === 'no-speech') {
+            tip = '没有识别到语音，请靠近麦克风后重试。';
+        } else if (reason === 'network') {
+            tip = '语音识别服务连接失败，请检查浏览器网络或改用文字输入。';
+        }
+        appendMsg('bot', '<span class="hint-text">' + tip + '</span>');
     };
-    try { recognition.start(); } catch (e) { voiceBtn.textContent = '🎤'; recognition = null; isListening = false; }
+    try {
+        recognition.start();
+    } catch (e) {
+        voiceBtn.textContent = '🎤'; recognition = null; isListening = false;
+        appendMsg('bot', '<span class="hint-text">语音识别无法启动，请确认使用 HTTPS 页面并允许麦克风权限。</span>');
+    }
 }
 </script>
 </body>

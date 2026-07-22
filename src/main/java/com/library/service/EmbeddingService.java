@@ -54,8 +54,13 @@ public class EmbeddingService {
 
         for (Book book : allBooks) {
             // 跳过已有向量的书
-            if (bookEmbeddingDao.getByBookId(book.getBookId()) != null) {
-                continue;
+            try {
+                if (bookEmbeddingDao.getByBookId(book.getBookId()) != null) {
+                    continue;
+                }
+            } catch (Exception e) {
+                System.err.println("[EmbeddingService] 向量表不可用，跳过初始化: " + e.getMessage());
+                return success;
             }
 
             String text = buildEmbeddingText(book);
@@ -89,15 +94,18 @@ public class EmbeddingService {
         }
 
         Book book = bookDao.getBook(bookId);
-        if (book == null) {
-            return false;
-        }
+        if (book == null) return false;
 
         String text = buildEmbeddingText(book);
         float[] vector = embeddingUtil.getEmbedding(text);
         if (vector != null) {
-            bookEmbeddingDao.saveOrUpdate(bookId, embeddingUtil.vectorToJson(vector));
-            return true;
+            try {
+                bookEmbeddingDao.saveOrUpdate(bookId, embeddingUtil.vectorToJson(vector));
+                return true;
+            } catch (Exception e) {
+                System.err.println("[EmbeddingService] 保存向量失败: " + e.getMessage());
+                return false;
+            }
         }
         return false;
     }
@@ -132,9 +140,14 @@ public class EmbeddingService {
      */
     public List<Map<String, Object>> searchByVector(float[] queryVector, int limit) {
 
-        // 2. 取出所有图书向量
-        List<BookEmbedding> allEmbeddings = bookEmbeddingDao.getAll();
-        if (allEmbeddings.isEmpty()) {
+        List<BookEmbedding> allEmbeddings;
+        try {
+            allEmbeddings = bookEmbeddingDao.getAll();
+        } catch (Exception e) {
+            System.err.println("[EmbeddingService] 向量表不可用，降级为关键词搜索: " + e.getMessage());
+            return new ArrayList<>();
+        }
+        if (allEmbeddings == null || allEmbeddings.isEmpty()) {
             return new ArrayList<>();
         }
 

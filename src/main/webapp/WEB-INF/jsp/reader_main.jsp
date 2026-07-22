@@ -182,7 +182,7 @@
 $(function() {
     // 加载基于AI的个性化推荐（替换右侧列表）
     $.ajax({
-        url: '/ai/recommend',
+        url: '${pageContext.request.contextPath}/ai/recommend',
         type: 'GET',
         dataType: 'json',
         timeout: 15000,
