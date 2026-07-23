@@ -1,0 +1,11 @@
+<view class="page">
+  <view class="hero"><view class="title">🏆 热门图书榜单</view><view class="subtitle">数据来自真实借阅、收藏与评分记录</view></view>
+  <scroll-view class="tabs" scroll-x>
+    <view class="tab {{type === item.key ? 'active' : ''}}" wx:for="{{types}}" wx:key="key" data-type="{{item.key}}" bindtap="select">{{item.name}}</view>
+  </scroll-view>
+  <view class="card rank-card" wx:for="{{items}}" wx:key="bookId" data-id="{{item.bookId}}" bindtap="openBook">
+    <view class="rank-no">{{index + 1}}</view>
+    <view class="grow"><view class="list-title">《{{item.bookName}}》</view><view class="muted">{{item.author}} · {{item.className}}</view><view class="muted">借阅 {{item.borrowCount || 0}} · 收藏 {{item.favoriteCount || 0}} · 评分 {{item.averageRating || 0}}</view></view>
+  </view>
+  <view class="card empty" wx:if="{{items.length === 0}}"><text class="empty-icon">🏆</text>暂无榜单数据</view>
+</view>

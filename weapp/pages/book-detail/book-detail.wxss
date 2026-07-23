@@ -1,0 +1,6 @@
+.book-hero { padding: 46rpx 34rpx; text-align: center; background: #fff; border-radius: 28rpx; }
+.book-mark { font-size: 88rpx; }
+.stock { margin-top: 24rpx; color: #168f58; font-size: 28rpx; }
+.action-grid { display: flex; gap: 12rpx; margin: 22rpx 0; }
+.action-grid button { flex: 1; min-width: 0; margin: 0; padding: 0 6rpx; font-size: 26rpx; }
+.rating { color: #f0a51a; font-size: 40rpx; font-weight: 750; }

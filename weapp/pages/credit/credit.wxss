@@ -1,0 +1,5 @@
+.credit-hero { padding: 44rpx; color: #fff; text-align: center; background: linear-gradient(135deg,#f2ad2e,#ffcf5b); border-radius: 28rpx; box-shadow: 0 16rpx 36rpx rgba(242,173,46,.25); }
+.score { margin: 8rpx 0; font-size: 100rpx; font-weight: 800; }
+.metric-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 18rpx; margin-bottom: 22rpx; }
+.metric-card { padding: 28rpx 12rpx; text-align: center; background: #fff; border-radius: 20rpx; }
+.metric-small { color: #1677ff; font-size: 46rpx; font-weight: 750; }

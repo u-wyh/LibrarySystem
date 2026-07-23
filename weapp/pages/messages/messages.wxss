@@ -1,0 +1,7 @@
+.tabs { margin: 30rpx 0 20rpx; white-space: nowrap; }
+.tab { display: inline-block; margin-right: 14rpx; padding: 16rpx 26rpx; background: #fff; border-radius: 999rpx; }
+.tab.active { color: #fff; background: #1677ff; }
+.unread { border-left: 8rpx solid #1677ff; }
+.unread .list-title { color: #1677ff; }
+.content { margin: 18rpx 0; white-space: pre-wrap; }
+.mark-all { color: #1677ff; background: #fff; }

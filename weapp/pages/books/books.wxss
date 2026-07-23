@@ -1,0 +1,4 @@
+.search-box { margin: 28rpx 0 16rpx; padding: 18rpx; background: #fff; border-radius: 22rpx; box-shadow: 0 8rpx 24rpx rgba(31,45,61,.05); }
+.search-box input { min-height: 82rpx; }
+.search-button { width: 150rpx; min-height: 82rpx; margin: 0; line-height: 82rpx; }
+.result-count { margin: 18rpx 4rpx; }

@@ -1,0 +1,9 @@
+<view class="page">
+  <view class="book-hero"><view class="book-mark">📘</view><view class="title">《{{book.name}}》</view><view>{{book.author}}</view><view class="tag">{{book.className}}</view><view class="stock">馆藏可借 {{book.number}} 本</view></view>
+  <view class="action-grid"><button class="primary" bindtap="borrow">借阅</button><button class="secondary" bindtap="reserve">预约</button><button class="secondary" bindtap="favorite">{{favorite ? '取消收藏' : '收藏'}}</button></view>
+  <view class="section-title">图书信息</view><view class="card"><view class="muted">出版社：{{book.publish || '暂无'}}</view><view class="muted">ISBN：{{book.isbn || '暂无'}}</view><view class="divider"></view><view class="subtitle">{{book.introduction || '暂无内容简介'}}</view></view>
+  <view class="section-title">评论与评分</view>
+  <view class="card"><view class="rating">⭐ {{averageRating || 0}} <text class="muted">（{{ratingCount || 0}} 人评分）</text></view><view class="form-label">我的评分：{{score}} 分</view><slider activeColor="#1677ff" min="1" max="5" step="1" show-value value="{{score}}" bindchange="score"/><textarea maxlength="300" placeholder="写下你的读后感或评价" value="{{reviewContent}}" bindinput="content"/><button class="primary" bindtap="review">提交评论</button></view>
+  <view class="card" wx:for="{{reviews}}" wx:key="reviewId"><view class="row between"><view class="list-title">{{item.readerName || '读者'}}</view><view class="tag">{{item.rating || item.score}} 分</view></view><view class="subtitle">{{item.content}}</view><view class="muted">{{item.reviewDate || item.createDate}}</view></view>
+  <view class="card empty" wx:if="{{reviews.length === 0}}"><text class="empty-icon">💬</text>暂时还没有评论</view>
+</view>

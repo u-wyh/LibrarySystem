@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="hero">
+    <view class="title">你好，{{reader.name || '读者'}} 👋</view>
+    <view class="subtitle">信用分 {{credit.creditScore || 100}} · {{annualSummary.year}} 年已借阅 {{annualSummary.totalBorrowed || 0}} 本</view>
+    <view class="subtitle" wx:if="{{unreadCount > 0}}">你有 {{unreadCount}} 条未读消息</view>
+  </view>
+
+  <view class="section-title">常用服务</view>
+  <view class="menu-grid">
+    <view class="menu-item" data-url="/pages/lends/lends" bindtap="go"><text class="menu-icon">📖</text><text class="menu-text">我的借还</text></view>
+    <view class="menu-item" data-url="/pages/reservations/reservations" bindtap="go"><text class="menu-icon">📑</text><text class="menu-text">我的预约</text></view>
+    <view class="menu-item" data-url="/pages/favorites/favorites" bindtap="go"><text class="menu-icon">❤️</text><text class="menu-text">我的收藏</text></view>
+    <view class="menu-item" data-url="/pages/rank/rank" bindtap="go"><text class="menu-icon">🏆</text><text class="menu-text">热门榜单</text></view>
+    <view class="menu-item" data-url="/pages/purchase/purchase" bindtap="go"><text class="menu-icon">📝</text><text class="menu-text">图书荐购</text></view>
+    <view class="menu-item" data-url="/pages/credit/credit" bindtap="go"><text class="menu-icon">⭐</text><text class="menu-text">我的信用</text></view>
+    <view class="menu-item" data-url="/pages/annual-report/annual-report" bindtap="go"><text class="menu-icon">📊</text><text class="menu-text">年度报告</text></view>
+    <view class="menu-item" data-url="/pages/messages/messages" bindtap="go"><text class="menu-icon">📬</text><text class="menu-text">消息盒子</text></view>
+  </view>
+
+  <view class="section-title">为你推荐</view>
+  <view class="card" wx:for="{{recommendations}}" wx:key="bookId" data-id="{{item.bookId}}" bindtap="openBook">
+    <view class="list-title">《{{item.name}}》</view><view class="muted">{{item.author}}</view><view class="tag" wx:if="{{item.reason}}">{{item.reason}}</view>
+  </view>
+  <view class="card empty" wx:if="{{recommendations.length === 0}}"><text class="empty-icon">📚</text>暂时没有推荐图书</view>
+  <view class="section-title row between"><text>最新公告</text><text class="muted" data-url="/pages/announcements/announcements" bindtap="go">查看全部 ›</text></view>
+  <view class="card" wx:for="{{announcements}}" wx:key="annId" data-id="{{item.annId}}" bindtap="openAnnouncement">
+    <view class="list-title">{{item.title}}</view><view class="muted">{{item.publisherName}} · {{item.publishTime}}</view>
+  </view>
+  <view class="card empty" wx:if="{{announcements.length === 0}}"><text class="empty-icon">📢</text>暂时没有公告</view>
+</view>

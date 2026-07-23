@@ -1,0 +1,12 @@
+<view class="page">
+  <view class="report-hero"><view class="year">{{year}}</view><view>年度阅读报告</view><view class="big-number">{{totalBorrowed || 0}}</view><view>全年借阅图书（本）</view></view>
+  <scroll-view class="year-list" scroll-x wx:if="{{history.length > 0}}"><view class="year-chip {{year === item.year ? 'active' : ''}}" wx:for="{{history}}" wx:key="year" data-year="{{item.year}}" bindtap="selectYear">{{item.year}} 年</view></scroll-view>
+  <view class="section-title">阅读分类</view>
+  <view class="card" wx:for="{{categoryStats}}" wx:key="name"><view class="row between"><text>{{item.name}}</text><text>{{item.cnt}} 本</text></view><view class="bar"><view class="bar-fill" style="width:{{item.percent}}%"></view></view></view>
+  <view class="card empty" wx:if="{{categoryStats.length === 0}}">本年度还没有分类统计</view>
+  <view class="section-title">月度趋势</view>
+  <view class="card months"><view class="month" wx:for="{{monthlyStats}}" wx:key="month"><view class="month-count">{{item.count}}</view><view class="muted">{{item.month}}月</view></view></view>
+  <view class="section-title">年度推荐</view>
+  <view class="card" wx:for="{{recommendBooks}}" wx:key="bookId" data-id="{{item.bookId}}" bindtap="openBook"><view class="list-title">《{{item.name || item.bookName}}》</view><view class="muted">{{item.author}} · {{item.reason}}</view></view>
+  <view class="card empty" wx:if="{{recommendBooks.length === 0}}">暂无年度推荐，多借阅后再来看看吧</view>
+</view>

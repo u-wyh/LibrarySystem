@@ -35,6 +35,8 @@ public class PermissionInterceptor implements HandlerInterceptor {
             "/api/loginCheck",
             "/api/sessionStatus",
             "/api/registerReader",
+            "/api/v1/auth/login",
+            "/api/v1/auth/register",
             "/lib/login.html",
             "/lib/loginCheck",
             "/static/",
@@ -317,6 +319,10 @@ public class PermissionInterceptor implements HandlerInterceptor {
 
         // 未登录，跳转到登录页
         if (roleId == null) {
+            if (path.startsWith("/api/v1/")) {
+                writeApiError(response, HttpServletResponse.SC_UNAUTHORIZED, "请先登录");
+                return false;
+            }
             if (isAjaxOrApiRequest(request, path)) {
                 writeJsonError(response, HttpServletResponse.SC_UNAUTHORIZED, "登录已过期，请重新登录");
                 return false;
@@ -341,6 +347,10 @@ public class PermissionInterceptor implements HandlerInterceptor {
         }
 
         // 无权限，返回403
+        if (path.startsWith("/api/v1/")) {
+            writeApiError(response, HttpServletResponse.SC_FORBIDDEN, "当前账号没有访问该功能的权限");
+            return false;
+        }
         if (isAjaxOrApiRequest(request, path)) {
             writeJsonError(response, HttpServletResponse.SC_FORBIDDEN, "当前账号没有访问该功能的权限");
             return false;
@@ -385,6 +395,13 @@ public class PermissionInterceptor implements HandlerInterceptor {
         response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
         response.getWriter().write("{\"success\":false,\"error\":\"" + message + "\"}");
+    }
+
+    private void writeApiError(HttpServletResponse response, int status, String message) throws Exception {
+        response.setStatus(status);
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"code\":" + status + ",\"message\":\"" + message + "\",\"data\":null}");
     }
 
     /**

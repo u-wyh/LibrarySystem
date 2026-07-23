@@ -1,0 +1,9 @@
+<view class="page">
+  <view class="hero"><view class="title">🔎 图书查询</view><view class="subtitle">按书名、作者、ISBN 或分类查找馆藏</view></view>
+  <view class="search-box row"><input class="grow" placeholder="书名、作者或关键字" value="{{keyword}}" bindinput="input" bindconfirm="search" confirm-type="search"/><button class="primary search-button" bindtap="search">查询</button></view>
+  <view class="muted result-count">共找到 {{books.length}} 本图书</view>
+  <view class="card" wx:for="{{books}}" wx:key="bookId" data-id="{{item.bookId}}" bindtap="open">
+    <view class="row between"><view class="list-title grow">《{{item.name}}》</view><view class="tag">可借 {{item.number}} 本</view></view><view class="muted">{{item.author}} · {{item.className}}</view><view class="muted">{{item.publish}} · ISBN {{item.isbn}}</view>
+  </view>
+  <view class="card empty" wx:if="{{books.length === 0}}"><text class="empty-icon">🔍</text>没有找到符合条件的图书</view>
+</view>

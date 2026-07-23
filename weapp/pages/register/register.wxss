@@ -1,0 +1,41 @@
+.register-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 30rpx 30rpx 60rpx;
+  background: linear-gradient(165deg, #e8f2ff 0%, #f6f9fd 50%, #edf4ff 100%);
+}
+.register-hero {
+  padding: 34rpx;
+  color: #fff;
+  background: linear-gradient(135deg, #1559b7, #1677ff 62%, #55aaff);
+  border-radius: 26rpx 26rpx 0 0;
+}
+.hero-title { font-size: 38rpx; font-weight: 800; }
+.hero-desc { margin-top: 10rpx; color: rgba(255, 255, 255, .82); font-size: 25rpx; line-height: 1.6; }
+.register-card {
+  padding: 22rpx 32rpx 34rpx;
+  background: #fff;
+  border-radius: 0 0 26rpx 26rpx;
+  box-shadow: 0 16rpx 42rpx rgba(36, 87, 166, .12);
+}
+.form-label { margin-top: 24rpx; color: #34465b; font-size: 28rpx; font-weight: 650; }
+input, picker {
+  min-height: 94rpx;
+  color: #172a43;
+  background: #f7faff;
+  border-color: #d7e2ef;
+  font-size: 31rpx;
+}
+.picker-value { box-sizing: border-box; min-height: 48rpx; line-height: 48rpx; }
+.picker-placeholder, .placeholder { color: #9ba8b7; font-size: 28rpx; }
+.field-tip { margin: 10rpx 4rpx 0; color: #8795a5; font-size: 23rpx; }
+.submit-button { height: 92rpx; margin-top: 36rpx; font-size: 32rpx; line-height: 92rpx; }
+.back-button {
+  height: 86rpx;
+  margin-top: 16rpx;
+  color: #1677ff;
+  background: #fff;
+  border: 2rpx solid #b9d7ff;
+  font-size: 30rpx;
+  line-height: 82rpx;
+}

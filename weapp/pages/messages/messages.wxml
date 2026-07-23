@@ -1,0 +1,9 @@
+<view class="page">
+  <view class="hero"><view class="row between"><view><view class="title">📬 消息盒子</view><view class="subtitle">未读 {{unreadCount}} 条</view></view><button class="mini-button mark-all" bindtap="readAll">全部已读</button></view></view>
+  <scroll-view class="tabs" scroll-x><view class="tab {{type === item.key ? 'active' : ''}}" wx:for="{{types}}" wx:key="key" data-type="{{item.key}}" bindtap="select">{{item.name}}</view></scroll-view>
+  <view class="card {{item.isRead === 0 ? 'unread' : ''}}" wx:for="{{items}}" wx:key="msgId" data-id="{{item.msgId}}" data-read="{{item.isRead}}" bindtap="read">
+    <view class="row between"><view class="list-title grow">{{item.isRead === 0 ? '● ' : ''}}{{item.title}}</view><view class="tag">{{item.msgType}}</view></view>
+    <view class="subtitle content">{{item.content}}</view><view class="row between"><view class="muted">{{item.createDate}}</view><button class="danger mini-button" data-id="{{item.msgId}}" catchtap="remove">删除</button></view>
+  </view>
+  <view class="card empty" wx:if="{{items.length === 0}}"><text class="empty-icon">📭</text>暂无消息</view>
+</view>

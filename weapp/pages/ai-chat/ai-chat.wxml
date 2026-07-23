@@ -1,0 +1,8 @@
+<view class="page chat-page">
+  <view class="assistant-head"><view class="avatar">🤖</view><view><view class="list-title">小图 · AI 阅读助手</view><view class="muted">搜书 · 推荐 · 借还查询</view></view></view>
+  <view class="presets"><view class="preset" wx:for="{{presets}}" wx:key="*this" data-text="{{item}}" bindtap="preset">{{item}}</view></view>
+  <view class="message-row {{item.role}}" wx:for="{{messages}}" wx:key="index"><view class="bubble"><view>{{item.text}}</view><view class="book-link" wx:for="{{item.books}}" wx:for-item="book" wx:key="bookId" data-id="{{book.bookId}}" bindtap="openBook">《{{book.name || book.bookName}}》 {{book.author}} ›</view></view></view>
+  <view class="message-row assistant" wx:if="{{loading}}"><view class="bubble">正在思考…</view></view>
+  <view class="input-space"></view>
+  <view class="chat-input"><input class="grow" placeholder="输入你的阅读需求" value="{{input}}" bindinput="input" bindconfirm="send" confirm-type="send" /><button class="primary send" disabled="{{loading}}" bindtap="send">发送</button></view>
+</view>

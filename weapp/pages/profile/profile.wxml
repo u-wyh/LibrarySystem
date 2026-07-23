@@ -1,0 +1,14 @@
+<view class="page">
+  <view class="hero"><view class="title">👤 {{reader.name}}</view><view class="subtitle">读者编号 {{reader.readerId}} · {{reader.readerType}}</view></view>
+  <view class="section-title">信息修改</view>
+  <view class="card">
+    <view class="form-label">姓名</view><input value="{{form.name}}" data-field="name" bindinput="input" />
+    <view class="form-label">学号 / 工号</view><input value="{{form.readerNo}}" data-field="readerNo" bindinput="input" />
+    <view class="form-label">性别</view><picker range="{{sexes}}" value="{{sexIndex}}" bindchange="sexChange"><view class="picker-box">{{form.sex}}</view></picker>
+    <view class="form-label">出生日期</view><picker mode="date" value="{{form.birth}}" bindchange="birthChange"><view class="picker-box">{{form.birth || '请选择日期'}}</view></picker>
+    <view class="form-label">联系地址</view><input value="{{form.address}}" data-field="address" bindinput="input" />
+    <button class="primary" loading="{{saving}}" disabled="{{saving}}" bindtap="save">保存个人信息</button>
+  </view>
+  <view class="section-title">阅读兴趣画像</view>
+  <view class="card"><view class="row wrap"><view class="tag" wx:for="{{categoryStats}}" wx:key="name">{{item.name}} {{item.count}} 次</view></view><view class="divider"></view><view class="muted">活跃等级：{{interest.activeLevel || '暂无'}} · 借阅 {{interest.borrowCount || 0}} · 收藏 {{interest.favoriteCount || 0}} · 评论 {{interest.reviewCount || 0}}</view></view>
+</view>

@@ -1,0 +1,10 @@
+<view class="page">
+  <view class="hero"><view class="title">❤️ 我的收藏</view><view class="subtitle">收藏的图书会帮助系统生成更合适的推荐</view></view>
+  <view class="section-title">收藏图书（{{items.length}}）</view>
+  <view class="card" wx:for="{{items}}" wx:key="favoriteId">
+    <view class="list-title" data-id="{{item.bookId}}" bindtap="openBook">《{{item.bookName}}》</view>
+    <view class="muted">{{item.author}} · {{item.className}}</view>
+    <button class="danger mini-button" data-id="{{item.bookId}}" bindtap="remove">取消收藏</button>
+  </view>
+  <view class="card empty" wx:if="{{items.length === 0}}"><text class="empty-icon">🤍</text>暂无收藏图书</view>
+</view>

@@ -1,0 +1,21 @@
+<view class="page">
+  <view class="hero"><view class="title">📋 图书荐购</view><view class="subtitle">把希望图书馆购买的好书告诉我们</view></view>
+  <view class="section-title">提交荐购</view>
+  <view class="card">
+    <view class="form-label">书名 *</view><input placeholder="请输入图书名称" value="{{form.bookName}}" data-field="bookName" bindinput="input" />
+    <view class="form-label">作者</view><input placeholder="作者姓名" value="{{form.author}}" data-field="author" bindinput="input" />
+    <view class="form-label">出版社</view><input placeholder="出版社名称（选填）" value="{{form.publisher}}" data-field="publisher" bindinput="input" />
+    <view class="form-label">ISBN</view><input placeholder="ISBN（选填）" value="{{form.isbn}}" data-field="isbn" bindinput="input" />
+    <view class="form-label">推荐理由</view><textarea maxlength="300" placeholder="说说为什么推荐这本书" value="{{form.reason}}" data-field="reason" bindinput="input" />
+    <button class="primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">提交荐购</button>
+  </view>
+  <view class="section-title">我的荐购记录</view>
+  <view class="card" wx:for="{{items}}" wx:key="suggId">
+    <view class="row between"><view class="list-title grow">《{{item.bookName}}》</view><view class="tag">{{item.status}}</view></view>
+    <view class="muted">{{item.author || '作者未填写'}} · {{item.publisher || '出版社未填写'}}</view>
+    <view class="subtitle" wx:if="{{item.reason}}">推荐理由：{{item.reason}}</view>
+    <view class="subtitle" wx:if="{{item.auditOpinion}}">处理意见：{{item.auditOpinion}}</view>
+    <button class="danger mini-button" wx:if="{{item.status === '待审核'}}" data-id="{{item.suggId}}" bindtap="withdraw">撤回</button>
+  </view>
+  <view class="card empty" wx:if="{{items.length === 0}}"><text class="empty-icon">📝</text>暂无荐购记录</view>
+</view>

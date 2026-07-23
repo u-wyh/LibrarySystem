@@ -1,0 +1,12 @@
+<view class="page">
+  <view class="hero"><view class="title">📖 我的借还</view><view class="subtitle">查看全部借阅记录，并归还尚未归还的图书</view></view>
+  <view class="section-title">借还记录（{{items.length}}）</view>
+  <view class="card" wx:for="{{items}}" wx:key="ser_num">
+    <view class="row between"><view class="list-title grow" data-id="{{item.bookId}}" bindtap="openBook">《{{item.bookName}}》</view><view class="tag">{{item.backDate ? '已归还' : '借阅中'}}</view></view>
+    <view class="muted">借阅日期：{{item.lendDate || '暂无'}}</view>
+    <view class="muted">归还日期：{{item.backDate || '尚未归还'}}</view>
+    <view class="warning" wx:if="{{item.overdueDays > 0}}">已逾期 {{item.overdueDays}} 天</view>
+    <button class="primary mini-button" wx:if="{{!item.backDate}}" data-id="{{item.bookId}}" bindtap="returnBook">还书</button>
+  </view>
+  <view class="card empty" wx:if="{{items.length === 0}}"><text class="empty-icon">📖</text>暂无借阅记录</view>
+</view>

@@ -1,0 +1,13 @@
+.chat-page { padding-bottom: 150rpx; }
+.assistant-head { display: flex; gap: 20rpx; align-items: center; padding: 28rpx; background: #fff; border-radius: 24rpx; }
+.avatar { width: 82rpx; height: 82rpx; background: #eef1ff; border-radius: 50%; text-align: center; font-size: 46rpx; line-height: 82rpx; }
+.presets { margin: 22rpx 0; white-space: nowrap; overflow-x: auto; }
+.preset { display: inline-block; margin-right: 12rpx; padding: 14rpx 22rpx; color: #5361d7; background: #eef1ff; border-radius: 999rpx; font-size: 25rpx; }
+.message-row { display: flex; margin: 22rpx 0; }
+.message-row.user { justify-content: flex-end; }
+.bubble { max-width: 78%; padding: 22rpx 26rpx; background: #fff; border-radius: 22rpx 22rpx 22rpx 6rpx; line-height: 1.65; box-shadow: 0 6rpx 20rpx rgba(31,45,61,.06); }
+.user .bubble { color: #fff; background: #5966dd; border-radius: 22rpx 22rpx 6rpx 22rpx; }
+.book-link { margin-top: 14rpx; padding-top: 14rpx; color: #5361d7; border-top: 1rpx solid #e4e8f0; }
+.chat-input { position: fixed; z-index: 10; right: 0; bottom: 0; left: 0; display: flex; gap: 14rpx; align-items: center; padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -8rpx 24rpx rgba(31,45,61,.08); }
+.chat-input input { min-height: 78rpx; }
+.send { width: 150rpx; min-height: 78rpx; margin: 0; line-height: 78rpx; }

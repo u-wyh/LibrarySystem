@@ -1,0 +1,80 @@
+.login-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 44rpx 34rpx 64rpx;
+  background: linear-gradient(165deg, #e8f2ff 0%, #f6f9fd 48%, #edf4ff 100%);
+}
+.brand-panel {
+  padding: 40rpx 34rpx 34rpx;
+  color: #fff;
+  background: linear-gradient(135deg, #1559b7 0%, #1677ff 58%, #55aaff 100%);
+  border-radius: 30rpx;
+  box-shadow: 0 18rpx 44rpx rgba(21, 89, 183, .23);
+}
+.brand-head { display: flex; align-items: center; }
+.logo {
+  width: 92rpx;
+  height: 92rpx;
+  margin-right: 22rpx;
+  text-align: center;
+  line-height: 92rpx;
+  font-size: 62rpx;
+  background: rgba(255, 255, 255, .17);
+  border-radius: 24rpx;
+}
+.brand { font-size: 42rpx; font-weight: 800; letter-spacing: 2rpx; }
+.school { margin-top: 7rpx; color: rgba(255, 255, 255, .84); font-size: 25rpx; }
+.slogan {
+  margin: 28rpx 0 24rpx;
+  padding-top: 24rpx;
+  color: rgba(255, 255, 255, .91);
+  border-top: 1rpx solid rgba(255, 255, 255, .22);
+  text-align: center;
+  font-size: 27rpx;
+  letter-spacing: 1rpx;
+}
+.feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16rpx; }
+.feature-item {
+  position: relative;
+  min-height: 98rpx;
+  box-sizing: border-box;
+  padding: 18rpx 12rpx 16rpx 78rpx;
+  background: rgba(255, 255, 255, .14);
+  border: 1rpx solid rgba(255, 255, 255, .16);
+  border-radius: 18rpx;
+}
+.feature-icon { position: absolute; left: 18rpx; top: 24rpx; font-size: 36rpx; }
+.feature-name { font-size: 27rpx; font-weight: 700; }
+.feature-desc { margin-top: 6rpx; color: rgba(255, 255, 255, .73); font-size: 21rpx; }
+.login-card {
+  margin-top: 28rpx;
+  padding: 38rpx 34rpx 34rpx;
+  background: rgba(255, 255, 255, .98);
+  border: 1rpx solid rgba(213, 225, 241, .8);
+  border-radius: 28rpx;
+  box-shadow: 0 16rpx 42rpx rgba(36, 87, 166, .12);
+}
+.welcome { color: #172a43; font-size: 38rpx; font-weight: 800; }
+.login-subtitle { margin: 8rpx 0 24rpx; color: #7b8794; font-size: 26rpx; }
+.form-label { margin: 20rpx 0 12rpx; color: #34465b; font-size: 28rpx; font-weight: 650; }
+.login-input {
+  height: 100rpx;
+  margin-bottom: 8rpx;
+  padding: 0 26rpx;
+  color: #172a43;
+  background: #f7faff;
+  border: 2rpx solid #d7e2ef;
+  border-radius: 17rpx;
+  font-size: 33rpx;
+}
+.placeholder { color: #9ba8b7; font-size: 30rpx; }
+.login-button { height: 94rpx; margin-top: 30rpx; font-size: 33rpx; line-height: 94rpx; }
+.register-button {
+  height: 88rpx;
+  margin-top: 18rpx;
+  color: #1677ff;
+  background: #fff;
+  border: 2rpx solid #b9d7ff;
+  font-size: 31rpx;
+  line-height: 84rpx;
+}

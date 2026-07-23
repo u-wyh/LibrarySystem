@@ -1,0 +1,10 @@
+.profile-hero { display: flex; gap: 24rpx; align-items: center; padding: 38rpx 32rpx; color: #fff; background: linear-gradient(135deg,#1677ff,#56b4ff); border-radius: 28rpx; }
+.avatar { width: 100rpx; height: 100rpx; color: #1677ff; background: #fff; border-radius: 50%; text-align: center; font-size: 42rpx; font-weight: 700; line-height: 100rpx; }
+.profile-hero .title { margin-bottom: 8rpx; }
+.stats { display: grid; grid-template-columns: repeat(4,1fr); margin-top: 22rpx; padding: 24rpx 8rpx; background: #fff; border-radius: 22rpx; }
+.stat { text-align: center; border-right: 1rpx solid #edf1f7; }
+.stat:last-child { border-right: 0; }
+.number { color: #1677ff; font-size: 38rpx; font-weight: 750; }
+.menu-list { padding-top: 0; padding-bottom: 0; }
+.menu-row { display: flex; justify-content: space-between; padding: 30rpx 4rpx; border-bottom: 1rpx solid #edf1f7; font-size: 31rpx; }
+.menu-row:last-child { border-bottom: 0; }

@@ -1,0 +1,45 @@
+<view class="login-page">
+  <view class="brand-panel">
+    <view class="brand-head">
+      <view class="logo">📚</view>
+      <view>
+        <view class="brand">图书管理系统</view>
+        <view class="school">上海大学图书馆</view>
+      </view>
+    </view>
+    <view class="slogan">智能借阅 · 预约排队 · 信用体系</view>
+    <view class="feature-grid">
+      <view class="feature-item">
+        <view class="feature-icon">🔍</view>
+        <view class="feature-name">图书检索</view>
+        <view class="feature-desc">快速查找馆藏</view>
+      </view>
+      <view class="feature-item">
+        <view class="feature-icon">📖</view>
+        <view class="feature-name">在线借还</view>
+        <view class="feature-desc">随时管理借阅</view>
+      </view>
+      <view class="feature-item">
+        <view class="feature-icon">📋</view>
+        <view class="feature-name">预约排队</view>
+        <view class="feature-desc">到馆借阅更省心</view>
+      </view>
+      <view class="feature-item">
+        <view class="feature-icon">⭐</view>
+        <view class="feature-name">信用体系</view>
+        <view class="feature-desc">守信享更多权益</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="login-card">
+    <view class="welcome">欢迎回来</view>
+    <view class="login-subtitle">请登录您的读者账号</view>
+    <view class="form-label">账号</view>
+    <input class="login-input" type="number" maxlength="12" placeholder="请输入账号" placeholder-class="placeholder" value="{{readerId}}" bindinput="onReaderId" />
+    <view class="form-label">密码</view>
+    <input class="login-input" password maxlength="32" placeholder="请输入密码" placeholder-class="placeholder" value="{{password}}" bindinput="onPassword" bindconfirm="login" confirm-type="done" />
+    <button class="primary login-button" loading="{{loading}}" disabled="{{loading}}" bindtap="login">登录</button>
+    <button class="register-button" disabled="{{loading}}" bindtap="register">读者注册</button>
+  </view>
+</view>

@@ -1,0 +1,1 @@
+.picker-box { min-height: 92rpx; box-sizing: border-box; padding: 24rpx; background: #f9fbfd; border: 2rpx solid #dfe6ee; border-radius: 16rpx; font-size: 31rpx; }

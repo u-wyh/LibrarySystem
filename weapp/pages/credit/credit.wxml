@@ -1,0 +1,19 @@
+<view class="page">
+  <view class="credit-hero">
+    <view>我的信用分</view><view class="score">{{info.creditScore || 100}}</view><view>{{info.creditLevel || '信用良好'}}</view>
+  </view>
+  <view class="section-title">借阅权益</view>
+  <view class="metric-grid">
+    <view class="metric-card"><view class="metric-small">{{borrowLimit}}</view><view class="muted">最多借阅（本）</view></view>
+    <view class="metric-card"><view class="metric-small">{{borrowDays}}</view><view class="muted">借阅期限（天）</view></view>
+    <view class="metric-card"><view class="metric-small">{{finePerDay}}</view><view class="muted">日逾期费（元）</view></view>
+    <view class="metric-card"><view class="metric-small">{{minCreditScore}}</view><view class="muted">最低信用分</view></view>
+  </view>
+  <view class="card"><view class="list-title {{hasPermission ? 'success' : 'warning'}}">{{hasPermission ? '✓ 当前可以正常借阅' : '⚠ 当前信用分不足，暂不能借阅'}}</view><view class="muted">按时还书可维护良好信用，逾期、丢失会影响信用分。</view></view>
+  <view class="section-title">超期明细</view>
+  <view class="card" wx:for="{{overdueItems}}" wx:key="ser_num"><view class="list-title">《{{item.bookName}}》</view><view class="warning">逾期 {{item.overdueDays}} 天</view><view class="muted">借阅日期：{{item.lendDate}}</view></view>
+  <view class="card empty" wx:if="{{overdueItems.length === 0}}"><text class="empty-icon">✅</text>当前没有超期图书</view>
+  <view class="section-title">信用分记录</view>
+  <view class="card" wx:for="{{events}}" wx:key="index"><view class="row between"><view>{{item.reason || item.title}}</view><view>{{item.delta}}</view></view><view class="muted">{{item.time || item.date}}</view></view>
+  <view class="card empty" wx:if="{{events.length === 0}}">暂无近期信用分变动</view>
+</view>

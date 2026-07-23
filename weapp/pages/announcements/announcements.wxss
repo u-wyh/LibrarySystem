@@ -1,0 +1,1 @@
+.preview { display: -webkit-box; margin-top: 12rpx; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

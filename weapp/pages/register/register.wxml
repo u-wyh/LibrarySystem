@@ -1,0 +1,37 @@
+<view class="register-page">
+  <view class="register-hero">
+    <view class="hero-title">创建读者账号</view>
+    <view class="hero-desc">填写真实信息，注册成功后系统会生成登录账号</view>
+  </view>
+
+  <view class="register-card">
+    <view class="form-label">姓名</view>
+    <input data-field="name" value="{{name}}" maxlength="30" placeholder="请输入姓名" placeholder-class="placeholder" bindinput="onInput" />
+
+    <view class="form-label">性别</view>
+    <picker mode="selector" range="{{sexOptions}}" value="{{sexIndex}}" bindchange="onSexChange">
+      <view class="picker-value">{{sexOptions[sexIndex]}}</view>
+    </picker>
+
+    <view class="form-label">生日</view>
+    <picker mode="date" value="{{birth}}" end="{{today}}" bindchange="onBirthChange">
+      <view class="picker-value {{birth ? '' : 'picker-placeholder'}}">{{birth || '请选择出生日期'}}</view>
+    </picker>
+
+    <view class="form-label">地址</view>
+    <input data-field="address" value="{{address}}" maxlength="100" placeholder="请输入联系地址" placeholder-class="placeholder" bindinput="onInput" />
+
+    <view class="form-label">学号 / 工号</view>
+    <input data-field="readerNo" value="{{readerNo}}" type="number" maxlength="8" placeholder="学生 0 开头，老师 1 开头，共 8 位" placeholder-class="placeholder" bindinput="onInput" />
+    <view class="field-tip">用于识别读者身份，不是登录账号</view>
+
+    <view class="form-label">密码</view>
+    <input data-field="password" value="{{password}}" password maxlength="32" placeholder="请设置至少 6 位密码" placeholder-class="placeholder" bindinput="onInput" />
+
+    <view class="form-label">确认密码</view>
+    <input data-field="confirmPassword" value="{{confirmPassword}}" password maxlength="32" placeholder="请再次输入密码" placeholder-class="placeholder" bindinput="onInput" bindconfirm="submit" confirm-type="done" />
+
+    <button class="primary submit-button" loading="{{loading}}" disabled="{{loading}}" bindtap="submit">提交注册</button>
+    <button class="back-button" disabled="{{loading}}" bindtap="back">返回登录</button>
+  </view>
+</view>

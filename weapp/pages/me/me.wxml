@@ -1,0 +1,22 @@
+<view class="page">
+  <view class="profile-hero" data-url="/pages/profile/profile" bindtap="go"><view class="avatar">{{avatarName}}</view><view class="grow"><view class="title">{{reader.name || '读者'}}</view><view class="subtitle">读者编号 {{reader.readerId}} · {{reader.readerType}}</view></view><view>›</view></view>
+  <view class="stats">
+    <view class="stat" data-url="/pages/lends/lends" bindtap="go"><view class="number">{{lends.length}}</view><view class="muted">借还记录</view></view>
+    <view class="stat" data-url="/pages/reservations/reservations" bindtap="go"><view class="number">{{reservations.length}}</view><view class="muted">预约</view></view>
+    <view class="stat" data-url="/pages/favorites/favorites" bindtap="go"><view class="number">{{favorites.length}}</view><view class="muted">收藏</view></view>
+    <view class="stat" data-url="/pages/credit/credit" bindtap="go"><view class="number">{{credit.creditScore || 100}}</view><view class="muted">信用分</view></view>
+  </view>
+  <view class="section-title">我的图书馆</view>
+  <view class="menu-list card">
+    <view class="menu-row" data-url="/pages/lends/lends" bindtap="go"><text>📖　我的借还</text><text>›</text></view>
+    <view class="menu-row" data-url="/pages/reservations/reservations" bindtap="go"><text>📑　我的预约</text><text>›</text></view>
+    <view class="menu-row" data-url="/pages/favorites/favorites" bindtap="go"><text>❤️　我的收藏</text><text>›</text></view>
+    <view class="menu-row" data-url="/pages/purchase/purchase" bindtap="go"><text>📝　图书荐购</text><text>›</text></view>
+    <view class="menu-row" data-url="/pages/credit/credit" bindtap="go"><text>⭐　我的信用</text><text>›</text></view>
+    <view class="menu-row" data-url="/pages/annual-report/annual-report" bindtap="go"><text>📊　年度报告</text><text>›</text></view>
+    <view class="menu-row" data-url="/pages/messages/messages" bindtap="go"><text>📬　消息盒子</text><text>›</text></view>
+  </view>
+  <view class="section-title">账号设置</view>
+  <view class="menu-list card"><view class="menu-row" data-url="/pages/profile/profile" bindtap="go"><text>👤　个人信息</text><text>›</text></view><view class="menu-row" data-url="/pages/password/password" bindtap="go"><text>🔐　密码修改</text><text>›</text></view></view>
+  <button class="danger" bindtap="logout">退出登录</button>
+</view>

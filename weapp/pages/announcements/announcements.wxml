@@ -1,0 +1,6 @@
+<view class="page">
+  <view class="hero"><view class="title">📢 公告通知</view><view class="subtitle">查看图书馆最新通知和服务安排</view></view>
+  <view class="section-title">全部公告（{{items.length}}）</view>
+  <view class="card" wx:for="{{items}}" wx:key="annId" data-id="{{item.annId}}" bindtap="open"><view class="list-title">{{item.title}}</view><view class="muted">{{item.publisherName}} · {{item.publishTime}}</view><view class="subtitle preview">{{item.content}}</view></view>
+  <view class="card empty" wx:if="{{items.length === 0}}"><text class="empty-icon">📢</text>暂时没有公告</view>
+</view>
