@@ -1,0 +1,61 @@
+\contentsline {section}{\numberline {1}规划}{4}{section.1}%
+\contentsline {subsection}{\numberline {1.1}项目背景与开发目的}{4}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}技术选型与架构规划}{4}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}阶段性迭代规划}{5}{subsection.1.3}%
+\contentsline {section}{\numberline {2}需求分析}{6}{section.2}%
+\contentsline {subsection}{\numberline {2.1}功能性需求}{6}{subsection.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.1}管理员端需求}{6}{subsubsection.2.1.1}%
+\contentsline {subsubsection}{\numberline {2.1.2}馆员端需求}{7}{subsubsection.2.1.2}%
+\contentsline {subsubsection}{\numberline {2.1.3}读者端需求}{7}{subsubsection.2.1.3}%
+\contentsline {subsection}{\numberline {2.2}非功能性需求}{8}{subsection.2.2}%
+\contentsline {section}{\numberline {3}概念设计}{9}{section.3}%
+\contentsline {subsection}{\numberline {3.1}核心实体设计}{9}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}实体关系分析}{10}{subsection.3.2}%
+\contentsline {section}{\numberline {4}逻辑设计}{11}{section.4}%
+\contentsline {subsection}{\numberline {4.1}架构分层设计}{11}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}数据库表设计}{12}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}基础业务表}{12}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}管理员表（admin）}{13}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}图书分类表（class\_info）}{13}{subsubsection.4.2.3}%
+\contentsline {subsubsection}{\numberline {4.2.4}图书信息表（book\_info）}{14}{subsubsection.4.2.4}%
+\contentsline {subsubsection}{\numberline {4.2.5}读者信息表（reader\_info）}{15}{subsubsection.4.2.5}%
+\contentsline {subsubsection}{\numberline {4.2.6}读者证表（reader\_card）}{15}{subsubsection.4.2.6}%
+\contentsline {subsubsection}{\numberline {4.2.7}借阅记录表（lend\_list）}{16}{subsubsection.4.2.7}%
+\contentsline {subsubsection}{\numberline {4.2.8}注册资格表（register\_qualification）}{16}{subsubsection.4.2.8}%
+\contentsline {subsubsection}{\numberline {4.2.9}下学期扩展表与数据库对象}{16}{subsubsection.4.2.9}%
+\contentsline {subsection}{\numberline {4.3}表间关系说明}{19}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}数据流转与权限控制逻辑}{19}{subsection.4.4}%
+\contentsline {section}{\numberline {5}系统功能介绍}{20}{section.5}%
+\contentsline {subsection}{\numberline {5.1}身份认证与统一拦截模块}{20}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}藏书全生命周期管理模块}{22}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}读者账户与个人中心模块}{27}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}核心业务：借阅、归还与库存联动模块}{28}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}第二阶段新增一：预约排队与到馆取书模块}{31}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}第二阶段新增二：信用分与借阅约束模块}{32}{subsection.5.6}%
+\contentsline {subsection}{\numberline {5.7}第二阶段新增三：年度阅读报告与消息通知模块}{34}{subsection.5.7}%
+\contentsline {subsection}{\numberline {5.8}第二阶段新增四：馆员工作台与系统管理模块}{36}{subsection.5.8}%
+\contentsline {subsection}{\numberline {5.9}读者互动、公告与荐购模块}{41}{subsection.5.9}%
+\contentsline {subsection}{\numberline {5.10}微信小程序读者端}{41}{subsection.5.10}%
+\contentsline {section}{\numberline {6}关键技术与创新设计}{44}{section.6}%
+\contentsline {subsection}{\numberline {6.1}AI 阅读助手：从自然语言到受控业务工具}{44}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Embedding 智能语义搜索}{45}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Redis Cache-Aside 与一致性处理}{45}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}openGauss 与应用层协同保证一致性}{46}{subsection.6.4}%
+\contentsline {section}{\numberline {7}系统测试与结果分析}{47}{section.7}%
+\contentsline {subsection}{\numberline {7.1}测试方法}{47}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}主要功能测试}{47}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Redis 并发实验结果}{47}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}测试局限与改进方向}{48}{subsection.7.4}%
+\contentsline {section}{\numberline {8}使用说明}{48}{section.8}%
+\contentsline {subsection}{\numberline {8.1}系统依赖与环境准备}{48}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}快速编译部署指南}{49}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}访问入口与操作指引}{49}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}对前期功能的延续与修正说明}{50}{subsection.8.4}%
+\contentsline {section}{\numberline {9}感想}{52}{section.9}%
+\contentsline {subsection}{\numberline {9.1}陈铮天 23121751}{52}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}聂冬亮 23121776}{52}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}邹佳乐 23121779}{52}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}吴宇辉 23121855}{52}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}苏志昊 23121876}{53}{subsection.9.5}%
+\contentsline {section}{\numberline {10}小组分工}{53}{section.10}%
+\contentsline {section}{\numberline {11}参考资料}{53}{section.11}%
