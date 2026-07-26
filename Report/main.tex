@@ -47,14 +47,14 @@
     \item \textbf{表现层（UI 侧）}：网页端使用 JSP、Bootstrap 和 jQuery；移动端使用微信小程序 WXML、WXSS 和 JavaScript。两个前端入口共享同一套账号、馆藏和业务结果。
     \item \textbf{控制与应用层}：Spring MVC 负责请求路由、参数校验和视图解析；\texttt{ApiController} 提供统一的 \texttt{/api/v1} JSON 接口；权限与信用拦截器承担横切校验。
     \item \textbf{持久层（数据交互）}：选用 \texttt{MyBatis} 作为 ORM 框架，通过 XML 映射文件（如 \texttt{book.xml}、\texttt{lend.xml}、\texttt{reservation.xml} 等）实现复杂 SQL 的灵活组装与执行。
-    \item \textbf{存储底座（数据库）}：系统采用 \textbf{openGauss} 作为关系型数据库，负责图书信息、读者信息、借阅记录、预约队列、信用分、系统日志等核心业务数据的持久化存储；在后续版本中进一步使用触发器与存储过程下沉部分关键业务逻辑。
+    \item \textbf{存储底座（数据库）}：系统采用 \textbf{openGauss} 作为关系型数据库，负责图书信息、读者信息、借阅记录、预约队列、信用分、系统日志等核心业务数据的持久化存储；同时使用触发器与存储过程下沉部分关键业务逻辑。
     \item \textbf{智能服务层}：通过 OpenAI 兼容协议接入 DeepSeek-V3.2 大语言模型，通过 BGE-M3 生成 768 维文本向量，实现受控工具调用和语义相似度检索；外部服务不可用时降级为关键词搜索。
     \item \textbf{缓存与性能层}：使用 Jedis 访问 Redis，对馆藏列表、图书详情、首页推荐和公告实施 Cache-Aside 缓存；写操作后主动失效相关键，Redis 不可用时回退到本地缓存或数据库。
     \item \textbf{运行环境}：Java 11、Tomcat 9、openGauss 6.x 和 Redis，部署环境为 Ubuntu 22.04；微信开发者工具运行于 Windows。
 \end{itemize}
 
 \subsection{阶段性迭代规划}
-项目的阶段性规划并非简单叠加页面，而是围绕数据库课程中“建模、约束、过程控制、性能优化”的核心要求逐步展开。上学期侧重基础业务闭环，下学期侧重扩展业务、数据库对象和系统管理能力，具体区分如下：
+项目的阶段性规划并非简单叠加页面，而是围绕数据库课程中“建模、约束、过程控制、性能优化”的核心要求逐步展开。第一阶段侧重基础业务闭环，第二阶段侧重扩展业务、数据库对象和系统管理能力，具体区分如下：
 \begin{table}[H]
 \centering
 \caption{项目递进式开发阶段}
@@ -64,7 +64,7 @@
 \toprule
 \textbf{阶段} & \textbf{主要目标} & \textbf{具体开发内容} \\
 \midrule
-上学期 & 完成基础借阅平台 & 统一登录与会话管理；管理员图书增删改查、批量导入；读者注册、资料维护、密码修改；借书、还书、借还记录查询与导出；基础数据库表 \texttt{admin}、\texttt{book\_info}、\texttt{reader\_info}、\texttt{reader\_card}、\texttt{lend\_list} 等。 \\
+第一阶段 & 完成基础借阅平台 & 统一登录与会话管理；管理员图书增删改查、批量导入；读者注册、资料维护、密码修改；借书、还书、借还记录查询与导出；基础数据库表 \texttt{admin}、\texttt{book\_info}、\texttt{reader\_info}、\texttt{reader\_card}、\texttt{lend\_list} 等。 \\
 \addlinespace
 第二阶段 & 扩展真实业务并增强一致性 & 新增预约排队、信用约束、年度报告、消息通知、馆员工作台、角色权限、系统日志、备份恢复和资产看板；增加触发器、存储过程、唯一约束和索引。 \\
 \addlinespace
@@ -73,10 +73,10 @@
 \end{tabular}
 \end{table}
 
-因此，本文既说明基础业务与数据库设计，也将 AI、Redis 和多端复用作为最终版本的重点。
+因此，本文既说明基础业务与数据库设计，也将 AI、Redis 和多端复用作为当前系统的重点。
 \section{需求分析}
 
-为保证系统覆盖完整的图书借阅生命周期，我们将系统主要用户抽象为三类：\textbf{系统管理员（Admin）}、\textbf{馆员（Librarian）}和\textbf{读者（Reader）}。上学期系统主要围绕管理员与读者展开，完成基础借阅闭环；下学期迭代后，馆员角色被正式纳入系统，用于承接预约确认、逾期处理、荐购审核、库存盘点等具体业务。以下从功能性需求与非功能性需求两方面展开分析。
+为保证系统覆盖完整的图书借阅生命周期，我们将系统主要用户抽象为三类：\textbf{系统管理员（Admin）}、\textbf{馆员（Librarian）}和\textbf{读者（Reader）}。第一阶段系统主要围绕管理员与读者展开，完成基础借阅闭环；第二阶段迭代后，馆员角色被正式纳入系统，用于承接预约确认、逾期处理、荐购审核、库存盘点等具体业务。以下从功能性需求与非功能性需求两方面展开分析。
 
 \subsection{功能性需求}
 
@@ -87,7 +87,7 @@
           \item 能录入单本图书的基本信息，包括书名、作者、出版社、ISBN、价格、简介以及库存数量。
           \item 可以对已有图书的信息进行编辑修改，也可以直接删除。
           \item 支持通过 CSV / XLS / XLSX 文件批量导入图书信息，方便新书集中入库时使用。
-          \item 在后续版本中会逐步加入图书状态、馆藏位置、书架编号和总库存等扩展字段，让馆藏管理更贴近真实使用场景。
+          \item 在扩展阶段会逐步加入图书状态、馆藏位置、书架编号和总库存等扩展字段，让馆藏管理更贴近真实使用场景。
       \end{itemize}
       \item \textbf{读者账户与资料管理}：
       \begin{itemize}
@@ -127,7 +127,7 @@
           \item 查看当前在借图书、历史借阅记录和逾期记录，并在规定期限内完成归还。
           \item 修改个人登录密码，保障账户安全。
       \end{itemize}
-      \item \textbf{下学期新增需求}：
+      \item \textbf{扩展需求}：
       \begin{itemize}
           \item 当目标图书没有库存时，可以发起预约排队，查看当前排队状态，并在图书到馆后收到消息通知。
           \item 查看个人信用分、信用等级、借阅上限、借阅期限、扣分记录以及信用分变化规则。
@@ -147,7 +147,7 @@
       \item \textbf{健壮性与事务一致性}：借书、还书、预约确认等操作往往会同时改动多张数据表，比如借书时既要往
   \texttt{lend\_list} 表里写新记录，也要同步更新 \texttt{book\_info}
   表中的库存；预约确认时则需要更新预约状态、写入借阅记录并发出通知，因此这些操作必须保证事务一致。
-      \item \textbf{审计性}：下学期会加入系统日志功能，对管理员和馆员的关键操作进行留痕，方便后续排查问题和追责。
+      \item \textbf{审计性}：后续会加入系统日志功能，对管理员和馆员的关键操作进行留痕，方便后续排查问题和追责。
       \item \textbf{可维护性}：随着功能越来越多，系统需要保持清晰的分层结构，让控制层、业务层、持久层和数据库对象之间的
   边界尽量清楚，方便后续继续扩展。
       \item \textbf{性能与响应性}：在预约、日志、权限关联等新场景加入之后，系统需要通过建立索引和优化查询等方式，保证常
@@ -160,7 +160,7 @@
 \input{system_diagrams}
 
  \section{概念设计}
-本系统是对现实图书馆运作流程的一个抽象建模。上学期已经搭起以"管理员—图书—读者—借阅"为主体的核心结构；这学期又经过一轮迭代，补充了预约、信用、消息、权限、馆员以及系统运维相关的内容，整个模型比之前更加完善。
+本系统是对现实图书馆运作流程的一个抽象建模。第一阶段已经搭起以"管理员—图书—读者—借阅"为主体的核心结构；随后又经过一轮迭代，补充了预约、信用、消息、权限、馆员以及系统运维相关的内容，整个模型比之前更加完善。
 
   \subsection{核心实体设计}
   \begin{enumerate}
@@ -202,20 +202,20 @@
 
 \section{逻辑设计}
 
-系统遵循典型的三层架构（MVC 设计模式）进行详细逻辑分解，并在最终版本中通过拦截器、存储过程和触发器形成应用层与数据库层的协同控制。
+系统遵循典型的三层架构（MVC 设计模式）进行详细逻辑分解，并通过拦截器、存储过程和触发器形成应用层与数据库层的协同控制。
 
 \subsection{架构分层设计}
 \begin{itemize}
     \item \textbf{表现层（View - JSP \& Static）}：
     \begin{itemize}
         \item 位于 \texttt{src/main/webapp/}\newline\texttt{WEB-INF/jsp} 下，按照不同角色划分为 \texttt{admin\_}、\texttt{reader\_}、\texttt{lib\_} 等前缀页面。
-        \item 后期对管理员头部导航、读者滚动导航、信用分页面、预约页面、统计看板页面进行了统一样式优化，使不同角色的操作入口更清晰。
+        \item 后续对管理员头部导航、读者滚动导航、信用分页面、预约页面、统计看板页面进行了统一样式优化，使不同角色的操作入口更清晰。
         \item 微信小程序位于 \texttt{weapp/}，包含 19 个读者端页面，通过 \texttt{utils/request.js} 统一发送 HTTP 请求和维护 \texttt{JSESSIONID}。
     \end{itemize}
     \item \textbf{控制层（Controller）}：
     \begin{itemize}
         \item 响应浏览器请求，例如 \texttt{BookController.java}、\texttt{LendController.java}、\newline\texttt{ReservationController.java}、\texttt{CreditController.java} 等分别负责图书、借阅、预约、信用等业务路由。
-        \item 后期新增 \texttt{AdminRoleController}、\texttt{AdminLibrarianController}、\newline\texttt{AdminDataBackupController}、\texttt{AnnualReportController}、\newline\texttt{MessageController}、\texttt{AiController} 和 \texttt{StatisticsController} 等控制器。
+        \item 后续新增 \texttt{AdminRoleController}、\texttt{AdminLibrarianController}、\newline\texttt{AdminDataBackupController}、\texttt{AnnualReportController}、\newline\texttt{MessageController}、\texttt{AiController} 和 \texttt{StatisticsController} 等控制器。
         \item \texttt{ApiController} 以 \texttt{/api/v1} 为前缀提供 35 个小程序业务端点，成功和失败响应统一为 \texttt{code}、\texttt{message}、\texttt{data} 三个字段。
     \end{itemize}
     \item \textbf{业务层（Service）}：
@@ -226,7 +226,7 @@
     \item \textbf{数据持久层（DAO 级）}：
     \begin{itemize}
         \item 由 \texttt{dao} 包内接口结合 \texttt{resources/MyBatis/*.xml} SQL 脚本构成，避免硬编码 SQL。
-        \item 后期引入 \texttt{MapperScannerConfigurer} 自动扫描 DAO 接口，降低配置成本，也为新增角色权限、馆员、日志等 DAO 提供统一注入支持。
+        \item 后续引入 \texttt{MapperScannerConfigurer} 自动扫描 DAO 接口，降低配置成本，也为新增角色权限、馆员、日志等 DAO 提供统一注入支持。
     \end{itemize}
     \item \textbf{横切控制层（Interceptor）}：
     \begin{itemize}
@@ -236,7 +236,7 @@
 \end{itemize}
 
 \subsection{数据库表设计}
-底层系统运行在 openGauss，将实体映射为结构化数据表，并在最终版本中分为“基础业务表”和“后续扩展表”两部分。
+底层系统运行在 openGauss，将实体映射为结构化数据表，并将实体映射为结构化数据表，并分为“基础业务表”和“后续扩展表”两部分。
 
 \subsubsection{基础业务表}
 \begin{itemize}
@@ -246,7 +246,7 @@
     \item \texttt{reader\_info} 表：用于记录读者的基础信息（如姓名、性别、地址等），用于业务管理。
     \item \texttt{reader\_card} 表：用于存储读者登录认证信息，与 \texttt{reader\_info} 表通过读者 ID 建立一一对应关系，实现身份验证功能。
     \item \texttt{lend\_list} 表：用于记录图书借阅业务数据，通过 \texttt{book\_id} 和 \texttt{reader\_id} 关联图书与读者，并记录借阅时间与归还时间。
-    \item \texttt{register\_qualification} 表：前期用于记录读者注册资格及审核状态，后期虽然不再作为开放注册的前置约束，但仍保留在数据库中用于兼容前期结构和展示项目演进过程。
+    \item \texttt{register\_qualification} 表：早期用于记录读者注册资格及审核状态，后续虽然不再作为开放注册的前置约束，但仍保留在数据库中用于兼容前期结构和展示项目演进过程。
 \end{itemize}
 
 \subsubsection{管理员表（admin）}
@@ -379,7 +379,7 @@ back\_date & TIMESTAMP & 可为空 & 归还时间 \\
 \subsubsection{注册资格表（register\_qualification）}
 \begin{table}[H]
 \centering
-\caption{注册资格表 register\_qualification（前期结构保留）}
+\caption{注册资格表 register\_qualification（早期结构保留）}
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{c c c c}
 \toprule
@@ -394,12 +394,12 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \end{tabular}
 \end{table}
 
-\subsubsection{下学期扩展表与数据库对象}
-下学期新增的数据库对象较多。为避免论文仅停留在基础表结构上，这里将扩展表、约束与过程对象做统一归纳。
+\subsubsection{扩展表与数据库对象}
+扩展的数据库对象较多。为避免论文仅停留在基础表结构上，这里将扩展表、约束与过程对象做统一归纳。
 
 \begin{table}[H]
 \centering
-\caption{下学期新增主要业务表}
+\caption{新增主要业务表}
 \renewcommand{\arraystretch}{1.3}
 \footnotesize
 \begin{tabular}{>{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}p{8.8cm}}
@@ -426,7 +426,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{table}[H]
 \centering
-\caption{下学期新增触发器、存储过程与约束}
+\caption{新增触发器、存储过程与约束}
 \renewcommand{\arraystretch}{1.3}
 \footnotesize
 \begin{tabular}{>{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}p{8.8cm}}
@@ -444,7 +444,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \end{tabular}
 \end{table}
 
-值得说明的是，最终版本\textbf{未新增数据库视图}。年度报告、馆长看板与统计页面主要通过 MyBatis 中的聚合 SQL 查询生成，而不是通过数据库视图实现。这一选择有助于保持统计逻辑与页面需求同步调整，但也意味着查询语句更多地保存在映射文件中。
+值得说明的是，当前版本\textbf{未新增数据库视图}。年度报告、馆长看板与统计页面主要通过 MyBatis 中的聚合 SQL 查询生成，而不是通过数据库视图实现。这一选择有助于保持统计逻辑与页面需求同步调整，但也意味着查询语句更多地保存在映射文件中。
 
 \subsection{表间关系说明}
 \begin{table}[H]
@@ -475,7 +475,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \end{table}
 
 \subsection{数据流转与权限控制逻辑}
-最终版本中，系统的关键数据流转逻辑可以概括为以下几条链路：
+系统的关键数据流转逻辑可以概括为以下几条链路：
 \begin{itemize}
     \item \textbf{借书链路}：读者发起借书请求 $\rightarrow$ 控制层检查会话与权限 $\rightarrow$ 信用拦截器校验信用分是否满足借阅条件 $\rightarrow$ 服务层检查借阅上限 $\rightarrow$ 插入 \texttt{lend\_list} 记录 $\rightarrow$ 触发器自动扣减库存并更新图书状态。
     \item \textbf{还书链路}：读者或管理员确认还书 $\rightarrow$ 服务层补写归还时间 \newline$\rightarrow$ 触发器自动恢复库存并更新图书状态 $\rightarrow$ 服务层根据借阅时长调整信用分 \newline$\rightarrow$ 若队列中有预约者，则触发器自动锁定首位预约者并发送通知。
@@ -489,12 +489,12 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \subsection{身份认证与统一拦截模块}
 系统的登录流程主要由 \texttt{LoginController.java} 和 \texttt{LoginService.java} 串联完成。管理员和读者统一通过 \texttt{/login.html} 进入系统，系统会根据身份单选框分别校验 \texttt{admin} 表和 \texttt{reader\_card} 表中的账号密码信息。登录成功后，系统会将用户信息写入 \texttt{Session}，同时补充写入角色编号、角色名称以及读者信用分等辅助数据，为后续的权限拦截和信用分拦截提供上下文。
 
-和前期版本相比，最终版本中的登录模块已经不只是判断“能否登录成功”，还承担了后续流程初始化的任务。比如读者登录后会把信用分缓存到会话中，管理员和馆员登录后则会把角色信息写入会话，方便 \texttt{PermissionInterceptor} 统一完成访问控制。
+和初版相比，当前登录模块已经不只是判断“能否登录成功”，还承担了后续流程初始化的任务。比如读者登录后会把信用分缓存到会话中，管理员和馆员登录后则会把角色信息写入会话，方便 \texttt{PermissionInterceptor} 统一完成访问控制。
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/login_current.png}
-    \caption{最终版本登录界面}
+    \caption{登录界面}
     \label{fig:index}
 \end{figure}
 
@@ -503,7 +503,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_home_current.png}
-    \caption{最终版本管理员主界面}
+    \caption{管理员主界面}
     \label{fig:adminmain}
 \end{figure}
 
@@ -514,14 +514,14 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{itemize}
     \item \textbf{手工上架}：管理员可在后台页面填写书名、作者、出版社、ISBN、分类、价格、库存等基本信息，系统在校验必填字段后将数据写入 \texttt{book\_info} 表。
     \item \textbf{批量建档}：系统提供统一的图书导入模板，支持管理员按模板整理图书数据后一次性导入。后端接收上传文件后，会逐行读取记录，完成字段解析和合法性校验，再批量写入数据库。
-    \item \textbf{检索与查阅}：系统前后端都提供图书查询功能，支持按书名、作者等关键字进行模糊检索。后期读者端又进一步支持多关键字组合搜索。
-    \item \textbf{扩展属性维护}：后期版本在图书表中补充了状态、馆藏位置、书架编号和总库存等字段，使图书管理不再只停留在“能不能借出”，还可以反映“放在哪里、是否损坏、是否遗失”等更贴近实际管理的问题。
+    \item \textbf{检索与查阅}：系统前后端都提供图书查询功能，支持按书名、作者等关键字进行模糊检索。后续读者端又进一步支持多关键字组合搜索。
+    \item \textbf{扩展属性维护}：扩展版本在图书表中补充了状态、馆藏位置、书架编号和总库存等字段，使图书管理不再只停留在“能不能借出”，还可以反映“放在哪里、是否损坏、是否遗失”等更贴近实际管理的问题。
 \end{itemize}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_books_current.png}
-    \caption{最终版本管理员图书管理页面}
+    \caption{管理员图书管理页面}
     \label{fig:adminbooks}
 \end{figure}
 
@@ -532,7 +532,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/reader_books_current.png}
-    \caption{最终版本读者图书查询页面}
+    \caption{读者图书查询页面}
     \label{fig:readersearch}
 \end{figure}
 
@@ -546,16 +546,16 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/reader_home_current.png}
-    \caption{最终版本读者首页与功能入口}
+    \caption{读者首页与功能入口}
     \label{fig:readermainnav}
 \end{figure}
 
-读者端首页采用卡片式布局集中展示各功能入口，顶部导航栏包含图书查询、我的借还、我的预约、我的信用、年度报告、个人信息和消息中心。下学期新增入口与原有功能自然融合，整体操作路径也比较清晰。
+读者端首页采用卡片式布局集中展示各功能入口，顶部导航栏包含图书查询、我的借还、我的预约、我的信用、年度报告、个人信息和消息中心。新增入口与原有功能自然融合，整体操作路径也比较清晰。
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/reader_profile_current.png}
-    \caption{最终版本读者个人中心}
+    \caption{读者个人中心}
     \label{fig:readerinfo}
 \end{figure}
 
@@ -564,17 +564,17 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \subsection{核心业务：借阅、归还与库存联动模块}
 \begin{itemize}
     \item \textbf{发起借阅}：读者在图书详情页面确认借阅后，控制层会将请求转交给 \texttt{LendService}。服务层会先检查信用分是否达到借阅下限，再检查当前在借数量是否已达到上限；若通过校验，则向 \texttt{lend\_list} 插入记录。
-    \item \textbf{库存联动}：在最终版本中，库存扣减不再完全依赖应用层显式更新，而是由数据库触发器 \texttt{trg\_lend\_insert} 在借阅记录写入后自动完成。这样可以减少应用层遗漏更新库存的风险。
+    \item \textbf{库存联动}：在当前版本中，库存扣减不再完全依赖应用层显式更新，而是由数据库触发器 \texttt{trg\_lend\_insert} 在借阅记录写入后自动完成。这样可以减少应用层遗漏更新库存的风险。
     \item \textbf{在线归还}：在“我的借还记录”中点击归还后，服务层会补写 \texttt{back\_date}，数据库触发器 \texttt{trg\_lend\_update\_back} 会自动恢复库存，并将图书状态改回“在馆”。之后，服务层再根据借阅时长判断是否逾期，并对读者信用分执行加分或扣分处理。
     \item \textbf{记录导出}：管理员可在借还记录页面导出 CSV 明细，馆员还可以导出全馆逾期名单，用于线下统计、留档和核查。
 \end{itemize}
 
-这一部分是上学期基础系统和下学期优化衔接最明显的模块。上学期版本已经具备借还闭环，下学期版本则在此基础上进一步引入了信用约束、库存触发器和预约联动，从而把“借得出去”和“借得合理”结合了起来。
+这一部分是基础系统和优化衔接最明显的模块。基础版本已经具备借还闭环，扩展版本则在此基础上进一步引入了信用约束、库存触发器和预约联动，从而把“借得出去”和“借得合理”结合了起来。
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_lends_current.png}
-    \caption{最终版本管理员端借还记录页面}
+    \caption{管理员端借还记录页面}
     \label{fig:lendlist}
 \end{figure}
 
@@ -583,11 +583,11 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/reader_lends_current.png}
-    \caption{最终版本读者“我的借还”页面}
+    \caption{读者“我的借还”页面}
     \label{fig:lendsuccess}
 \end{figure}
 
-读者完成借阅后，系统会将该图书加入个人借阅记录列表，展示书名、借出时间、应还时间等信息，读者也可以在这里直接执行归还操作。下学期版本中，这一流程还进一步叠加了信用分校验和库存触发器联动。
+读者完成借阅后，系统会将该图书加入个人借阅记录列表，展示书名、借出时间、应还时间等信息，读者也可以在这里直接执行归还操作。后续版本中，这一流程还进一步叠加了信用分校验和库存触发器联动。
 
 \subsection{第二阶段新增一：预约排队与到馆取书模块}
 预约模块解决“热门图书无库存时读者如何排队、到馆后如何取书”的问题。具体流程如下：
@@ -604,7 +604,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/reader_reservations_current.png}
-    \caption{最终版本读者预约排队页面}
+    \caption{读者预约排队页面}
     \label{fig:readerreservation}
 \end{figure}
 
@@ -626,7 +626,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/reader_credit_current.png}
-    \caption{最终版本读者信用分与信用等级页面}
+    \caption{读者信用分与信用等级页面}
     \label{fig:readercredit}
 \end{figure}
 
@@ -644,7 +644,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/reader_annual_report_current.png}
-    \caption{最终版本读者年度阅读报告页面}
+    \caption{读者年度阅读报告页面}
     \label{fig:readerannualreport}
 \end{figure}
 
@@ -653,14 +653,14 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/reader_messages_current.png}
-    \caption{最终版本读者消息中心页面}
+    \caption{读者消息中心页面}
     \label{fig:readermessages}
 \end{figure}
 
 消息中心用于统一展示系统发送给读者的各类通知，包括催还通知、到馆通知、系统通知和罚金通知，帮助读者及时了解图书到期、预约到馆等重要动态。
 
 \subsection{第二阶段新增四：馆员工作台与系统管理模块}
-下学期的一个重要变化，是把“系统管理员”和“馆员”这两个角色真正分离出来。系统管理员负责角色权限、馆员账户、系统日志、数据备份与全馆看板等全局性管理任务；馆员则主要处理预约确认、逾期催还、荐购审核、图书损坏/遗失登记与库存盘点等业务性任务。
+系统的一个重要变化，是把”系统管理员”和”馆员”这两个角色真正分离出来。系统管理员负责角色权限、馆员账户、系统日志、数据备份与全馆看板等全局性管理任务；馆员则主要处理预约确认、逾期催还、荐购审核、图书损坏/遗失登记与库存盘点等业务性任务。
 
 \begin{itemize}
     \item \textbf{角色权限}：\texttt{sys\_role}、\texttt{sys\_permission} 与 \texttt{sys\_role\_permission} 三张表共同支撑细粒度访问控制，\texttt{PermissionInterceptor} 将 URL 与权限码映射，未授权访问统一进入 \texttt{403.jsp}。
@@ -672,14 +672,14 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/librarian_home_current.png}
-    \caption{馆员工作台最终版本}
+    \caption{馆员工作台}
     \label{fig:librarianhomecurrent}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_roles_current.png}
-    \caption{最终版本角色权限管理页面}
+    \caption{角色权限管理页面}
     \label{fig:adminrolemgmt}
 \end{figure}
 
@@ -688,7 +688,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_librarians_current.png}
-    \caption{最终版本馆员账户管理页面}
+    \caption{馆员账户管理页面}
     \label{fig:adminlibrarianmgmt}
 \end{figure}
 
@@ -697,7 +697,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_credit_current.png}
-    \caption{最终版本管理员信用分管理页面}
+    \caption{管理员信用分管理页面}
     \label{fig:admincreditlist}
 \end{figure}
 
@@ -706,7 +706,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_logs_current.png}
-    \caption{最终版本系统日志查询页面}
+    \caption{系统日志查询页面}
     \label{fig:systemlog}
 \end{figure}
 
@@ -715,7 +715,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_backup_current.png}
-    \caption{最终版本数据备份与恢复页面}
+    \caption{数据备份与恢复页面}
     \label{fig:databackup}
 \end{figure}
 
@@ -724,14 +724,14 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_dashboard_current.png}
-    \caption{最终版本全馆资产统计看板}
+    \caption{全馆资产统计看板}
     \label{fig:dashboard}
 \end{figure}
 
 全馆资产看板展示馆藏总量、读者总数、月借阅量、月逾期率和月新增图书量等关键运营指标，同时通过图表呈现采购分类占比和借阅趋势，为管理决策提供数据支撑。
 
 \subsection{读者互动、公告与荐购模块}
-在基础借阅闭环之外，最终版本补充了收藏、评论、评分、热门榜单、公告和荐购功能。读者可在图书详情页收藏图书，并提交 1--5 分评分和文字评论；数据库分别使用 \texttt{favorite}、\texttt{rating} 和 \texttt{review} 表保存数据，并通过唯一约束防止重复记录。系统根据真实借阅量、收藏量和平均评分生成不同类型榜单，而不是使用固定演示数据。
+在基础借阅闭环之外，系统补充了收藏、评论、评分、热门榜单、公告和荐购功能。读者可在图书详情页收藏图书，并提交 1--5 分评分和文字评论；数据库分别使用 \texttt{favorite}、\texttt{rating} 和 \texttt{review} 表保存数据，并通过唯一约束防止重复记录。系统根据真实借阅量、收藏量和平均评分生成不同类型榜单，而不是使用固定演示数据。
 
 公告模块由管理员维护，支持草稿、发布、停用和按角色展示。荐购模块允许读者填写书名、作者、出版社、ISBN 与理由，馆员或管理员在后台给出通过、驳回及处理意见。AI 阅读助手也可以协助荐购，但必须先通过网络检索核实书目信息，不能仅凭模型记忆生成采购数据。
 
@@ -748,7 +748,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
     \includegraphics[width=\linewidth]{figures/reader_rank_current.png}
     \small (b) 热门榜单
 \end{minipage}
-\caption{读者互动功能最终版本}
+\caption{读者互动功能}
 \label{fig:interactioncurrent}
 \end{figure}
 
@@ -1025,7 +1025,7 @@ Redis & 冷缓存可回源并写入，修改数据后相关键失效，断开 Re
 
 \section{使用说明}
 
-为了保证本项目程序在评测环境与现场演示时的顺利运行，下面给出环境配置、部署流程与主要操作指引。与前期版本相比，最终版本在数据库初始化时需要同时导入基础脚本与后续迁移脚本，因此在部署步骤上也有所调整。
+为了保证本项目程序在评测环境与现场演示时的顺利运行，下面给出环境配置、部署流程与主要操作指引。与初版相比，当前版本在数据库初始化时需要同时导入基础脚本与后续迁移脚本，因此在部署步骤上也有所调整。
 
 \subsection{系统依赖与环境准备}
 系统后端服务运行要求标准 Linux 服务器环境：
@@ -1056,35 +1056,35 @@ Redis & 冷缓存可回源并写入，修改数据后相关键失效，断开 Re
 \subsection{访问入口与操作指引}
 \begin{enumerate}
     \item \textbf{系统登录}：在部署机或网络联通环境中打开浏览器，访问 \newline \texttt{http://[服务器IP]:8081/login.html}。登录页仍保留管理员和读者两个入口，馆员登录入口可按实际演示账号配置。
-    \item \textbf{管理员操作}：使用预置管理员账户登录后，\newline{}除上学期已有的图书管理、读者管理、借还记录管理外，\newline{}还可通过顶部导航进入角色管理、馆员管理、信用分管理、\newline{}系统日志、数据备份和全馆资产看板等下学期新增菜单。
+    \item \textbf{管理员操作}：使用预置管理员账户登录后，\newline{}除基础功能的图书管理、读者管理、借还记录管理外，\newline{}还可通过顶部导航进入角色管理、馆员管理、信用分管理、\newline{}系统日志、数据备份和全馆资产看板等扩展功能菜单。
     \item \textbf{馆员操作}：使用馆员账户登录后，可进入馆员工作台，处理预约队列、到馆确认取书、逾期催还、荐购审核、图书损坏/遗失登记和库存盘点。
     \item \textbf{读者操作}：读者登录后，除查询、借还和个人资料外，还可使用预约、信用、年度报告、消息、收藏评论、榜单、荐购、语义搜索和 AI 阅读助手。
     \item \textbf{小程序操作}：使用读者账号登录，所有页面通过公网地址访问 Linux 后端；小程序借出或收藏图书后，网页版应立即查询到同一业务结果。
     \item \textbf{推荐演示路径}：基础功能只演示一条“查询—借阅—归还”联动链；随后重点演示自然语言语义搜索、AI 查询真实馆藏并执行受控业务，以及管理员统计页中 Redis 开关和并发对比结果；最后用小程序展示同一账号和数据。
 \end{enumerate}
 
-\subsection{对前期功能的延续与修正说明}
-为了尽量保持论文主线一致，同时真实反映最终版本，这里对前期文档中若干已发生变化的部分进行说明：
+\subsection{对初版功能的延续与修正说明}
+为了尽量保持论文主线一致，同时真实反映当前版本，这里对初版文档中若干已发生变化的部分进行说明：
 \begin{itemize}
-    \item 前期文档中曾出现“注册白名单/注册审核”界面与流程说明。该模块在开发过程中被取消为强制前置条件，系统改为开放注册，但为兼容前期结构仍保留了相关表与截图资料。
-    \item 上学期版本中的借还库存联动主要由应用层完成；最终版本中，这部分逻辑已经迁移到数据库触发器中，应用层负责发起业务动作和处理附加规则。
-    \item 前期系统主要区分管理员与读者；下学期版本已经形成管理员、馆员、教师、学生等更细粒度的角色体系。
-    \item 上学期说明中未覆盖预约、信用、互动、AI、Redis、小程序、馆员工作台和系统运维等新增功能；本文已经按最终代码补充。
+    \item 初版文档中曾出现“注册白名单/注册审核”界面与流程说明。该模块在开发过程中被取消为强制前置条件，系统改为开放注册，但为兼容早期结构仍保留了相关表与截图资料。
+    \item 初版中的借还库存联动主要由应用层完成；当前版本中，这部分逻辑已经迁移到数据库触发器中，应用层负责发起业务动作和处理附加规则。
+    \item 初版系统主要区分管理员与读者；后续版本已经形成管理员、馆员、教师、学生等更细粒度的角色体系。
+    \item 初版说明中未覆盖预约、信用、互动、AI、Redis、小程序、馆员工作台和系统运维等新增功能；本文已经按最终代码补充。
 \end{itemize}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_register.png}
-    \caption{前期版本中的注册白名单界面}
+    \caption{初版中的注册白名单界面}
     \label{fig:oldregister}
 \end{figure}
 
-上图对应的是前期版本中的注册白名单界面。该设计在课程中期用于控制注册资格，但在后续优化中，我们认为其对系统演示与读者初次使用造成了一定阻碍，因此改为开放注册，再利用角色与信用分规则做后续约束。保留该图也有助于体现系统在开发过程中的真实演化轨迹。
+上图对应的是初版中的注册白名单界面。该设计在课程中期用于控制注册资格，但在后续优化中，我们认为其对系统演示与读者初次使用造成了一定阻碍，因此改为开放注册，再利用角色与信用分规则做后续约束。保留该图也有助于体现系统在开发过程中的真实演化轨迹。
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{figures/admin_add_regis.png}
-    \caption{前期版本中的白名单录入界面}
+    \caption{初版中的白名单录入界面}
     \label{fig:oldregisteradd}
 \end{figure}
 
@@ -1144,7 +1144,7 @@ Redis & 冷缓存可回源并写入，修改数据后相关键失效，断开 Re
 陈铮天 & 23121751 &
 负责借阅提醒、统计与性能优化；实现到期/逾期通知、统计大屏、Redis Cache-Aside、缓存失效与并发对比实验。 \\
 聂冬亮 & 23121776 &
-负责 AI 阅读助手、智能语义搜索与推荐算法；实现 LLM Tool Calling、BGE-M3 Embedding、向量检索、推荐降级和 AI 权限接入。 \\
+负责 AI 阅读助手、智能语义搜索与推荐算法；实现 LLM Tool Calling、BGE-M3 Embedding、向量检索、推荐降级和 AI 权限接入，同时参与报告撰写与润色。 \\
 邹佳乐 & 23121779 &
 负责微信小程序；实现 19 个读者端页面、35 个统一 JSON 业务端点、Session/Cookie 会话保持和多端业务联调。 \\
 吴宇辉 & 23121855 &
