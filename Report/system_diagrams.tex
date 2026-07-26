@@ -1,0 +1,209 @@
+\section{系统建模与流程设计}
+
+在需求分析基础上，本节从功能结构、业务执行顺序和数据流三个角度对系统进行建模。功能结构图说明不同角色能够使用的模块；系统流程图描述一次请求从登录鉴权到业务处理和数据持久化的完整过程；数据流图进一步明确外部参与者、处理过程与数据存储之间的信息交换。
+
+\subsection{系统功能结构图}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+  root/.style={draw, rounded corners=3pt, fill=blue!16, minimum width=4.2cm, minimum height=0.9cm, font=\bfseries},
+  group/.style={draw, rounded corners=2pt, fill=cyan!10, text width=3.85cm, minimum height=0.82cm, align=center, font=\bfseries},
+  item/.style={draw, rounded corners=2pt, fill=gray!7, text width=3.85cm, minimum height=2.0cm, align=center, font=\small},
+  line/.style={draw, -{Stealth[length=2mm]}, thick}
+]
+\node[root] (root) at (0,0) {智能图书管理系统};
+\node[group] (reader) at (-6.9,-2.0) {读者端（网页/小程序）};
+\node[group] (librarian) at (-2.3,-2.0) {馆员工作台};
+\node[group] (admin) at (2.3,-2.0) {系统管理员端};
+\node[group] (smart) at (6.9,-2.0) {智能与基础设施};
+
+\node[item] (readeritems) at (-6.9,-4.35)
+{登录注册、馆藏查询、借还\\预约排队、信用与消息\\收藏评论、榜单、荐购\\年度报告、AI 阅读助手};
+\node[item] (libitems) at (-2.3,-4.35)
+{预约确认与到馆取书\\逾期催还、损坏/遗失登记\\荐购审核、库存盘点};
+\node[item] (adminitems) at (2.3,-4.35)
+{图书、读者与借还管理\\角色权限、馆员、公告规则\\日志、备份、统计看板};
+\node[item] (smartitems) at (6.9,-4.35)
+{LLM Tool Calling\\BGE-M3 语义检索\\Redis Cache-Aside\\openGauss 触发器与存储过程};
+
+\draw[line] (root) -- ++(0,-0.8) -| (reader);
+\draw[line] (root) -- ++(0,-0.8) -| (librarian);
+\draw[line] (root) -- ++(0,-0.8) -| (admin);
+\draw[line] (root) -- ++(0,-0.8) -| (smart);
+\draw[line] (reader) -- (readeritems);
+\draw[line] (librarian) -- (libitems);
+\draw[line] (admin) -- (adminitems);
+\draw[line] (smart) -- (smartitems);
+\end{tikzpicture}
+}
+\caption{系统功能结构图}
+\label{fig:functionstructure}
+\end{figure}
+
+如图 \ref{fig:functionstructure} 所示，系统按读者、馆员和管理员划分职责。网页端与小程序端共享读者业务，馆员处理馆内流转，管理员负责全局配置与运维；AI、Redis 与 openGauss 则作为各业务模块共用的技术支撑。
+
+\subsection{系统总体业务流程图}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.91\textwidth}{!}{
+\begin{tikzpicture}[
+  startstop/.style={ellipse, draw, fill=gray!10, minimum width=2.5cm, minimum height=0.72cm, align=center},
+  process/.style={rectangle, draw, rounded corners=2pt, fill=blue!7, text width=4.1cm, minimum height=0.8cm, align=center, font=\small},
+  decision/.style={diamond, draw, aspect=2.2, fill=yellow!12, minimum width=3.0cm, minimum height=0.8cm, align=center, inner sep=1pt},
+  rolebox/.style={rectangle, draw, rounded corners=2pt, fill=cyan!10, text width=3.8cm, minimum height=1.25cm, align=center},
+  datastore/.style={cylinder, shape border rotate=90, draw, fill=green!10, minimum width=4.0cm, minimum height=1.0cm, align=center, aspect=0.25},
+  ext/.style={rectangle, draw, dashed, rounded corners=2pt, fill=purple!6, text width=3.7cm, minimum height=1.0cm, align=center},
+  flow/.style={-{Stealth[length=2mm]}, thick},
+  lab/.style={font=\small, fill=white, inner sep=1pt}
+]
+\node[startstop] (start) at (0,0) {开始访问};
+\node[process] (login) at (0,-1.35) {输入账号、密码与身份};
+\node[process] (auth) at (0,-2.75) {登录鉴权并写入 Session};
+\node[decision] (ok) at (0,-4.25) {认证成功？};
+\node[startstop] (fail) at (-5.4,-4.25) {返回错误};
+
+\node[rolebox] (reader) at (-5.0,-6.3) {\textbf{读者业务}\\查询、借还、预约、互动与 AI};
+\node[rolebox] (lib) at (0,-6.3) {\textbf{馆员业务}\\取书确认、催还、审核与盘点};
+\node[rolebox] (admin) at (5.0,-6.3) {\textbf{管理员业务}\\基础管理、权限、备份与统计};
+
+\node[process] (service) at (0,-8.7) {拦截器与 Service 统一校验\\权限、信用、库存、借阅上限};
+\node[ext] (ai) at (6.6,-8.7) {受控工具调用\\LLM / Embedding\\不持有业务数据};
+\node[decision] (rw) at (0,-10.75) {请求类型};
+\node[process] (read) at (-3.8,-12.45) {读请求：Cache-Aside\\Redis 未命中则查询数据库};
+\node[process] (write) at (3.8,-12.45) {写请求：事务执行业务\\写后主动失效相关缓存};
+\node[datastore] (db) at (0,-14.65) {openGauss\\约束、触发器与存储过程};
+\node[process] (response) at (0,-16.75) {返回 JSP 页面或统一 JSON\\同步网页端与小程序端状态};
+\node[startstop] (end) at (0,-18.45) {流程结束};
+
+\draw[flow] (start) -- (login);
+\draw[flow] (login) -- (auth);
+\draw[flow] (auth) -- (ok);
+\draw[flow] (ok) -- node[lab, above]{否} (fail);
+\draw[flow] (fail) |- (login);
+\draw[flow] (ok) -- node[lab, right]{是} ++(0,-0.9) -| (reader);
+\draw[flow] (ok) -- node[lab, right]{是} (lib);
+\draw[flow] (ok) -- node[lab, right]{是} ++(0,-0.9) -| (admin);
+\draw[flow] (reader) |- (service);
+\draw[flow] (lib) -- (service);
+\draw[flow] (admin) |- (service);
+\draw[<->, dashed, thick] (service) -- (ai);
+\draw[flow] (service) -- (rw);
+\draw[flow] (rw) -- node[lab, above left]{读取} (read);
+\draw[flow] (rw) -- node[lab, above right]{写入} (write);
+\draw[flow] (read) -- (db);
+\draw[flow] (write) -- (db);
+\draw[flow] (db) -- (response);
+\draw[flow] (response) -- (end);
+\end{tikzpicture}
+}
+\caption{系统总体业务流程图}
+\label{fig:systemflow}
+\end{figure}
+
+系统首先完成身份认证和角色识别，随后由拦截器执行权限、信用和业务前置条件校验。读请求采用 Cache-Aside 策略，缓存未命中时访问 openGauss；写请求由 Service 发起事务，并继续受到唯一约束、触发器和存储过程保护。AI 请求也必须进入相同校验链，模型不能直接操作数据库。
+
+\subsection{上下文数据流图}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.88\textwidth}{!}{
+\begin{tikzpicture}[
+  entity/.style={rectangle, draw, fill=gray!8, text width=3.6cm, minimum height=1.0cm, align=center, font=\bfseries},
+  system/.style={ellipse, draw, very thick, fill=blue!12, minimum width=5.0cm, minimum height=2.0cm, align=center, font=\bfseries},
+  data/.style={-{Stealth[length=2mm]}, thick},
+  lab/.style={font=\small, fill=white, inner sep=1pt}
+]
+\node[system] (system) at (0,0) {P0\\智能图书管理系统};
+\node[entity] (reader) at (-7,0) {读者（网页/小程序）};
+\node[entity] (admin) at (7,0) {系统管理员};
+\node[entity] (ai) at (0,4.0) {LLM / Embedding 服务};
+\node[entity] (lib) at (0,-4.0) {馆员};
+
+\draw[data] (reader) to[bend left=12] node[lab, above]{查询、借还、预约、互动、AI 请求} (system);
+\draw[data] (system) to[bend left=12] node[lab, below]{馆藏、状态、信用、消息与报告} (reader);
+\draw[data] (admin) to[bend left=12] node[lab, below]{数据维护、权限、规则与运维指令} (system);
+\draw[data] (system) to[bend left=12] node[lab, above]{统计、日志、备份与处理结果} (admin);
+\draw[data] (system) to[bend left=12] node[lab, left]{提示词、工具定义、待编码文本} (ai);
+\draw[data] (ai) to[bend left=12] node[lab, right]{工具参数、回复与向量} (system);
+\draw[data] (lib) to[bend left=12] node[lab, right]{取书、催还、审核与盘点结果} (system);
+\draw[data] (system) to[bend left=12] node[lab, left]{队列、逾期清单与业务反馈} (lib);
+\end{tikzpicture}
+}
+\caption{系统上下文数据流图（DFD-0）}
+\label{fig:dfdcontext}
+\end{figure}
+
+上下文图把整套系统视为一个处理过程。读者、馆员和管理员是三类主要外部实体；LLM 与 Embedding 服务只提供意图理解和向量计算，不持有系统业务事实。所有馆藏、库存和借阅结果仍由系统内部业务层与数据库产生。
+
+\clearpage
+\begin{landscape}
+\subsection{一级数据流图}
+\begin{figure}[H]
+\centering
+\resizebox{0.94\linewidth}{!}{
+\begin{tikzpicture}[
+  entity/.style={rectangle, draw, fill=gray!8, text width=3.2cm, minimum height=0.85cm, align=center, font=\bfseries},
+  proc/.style={ellipse, draw, fill=blue!10, text width=3.8cm, minimum height=1.05cm, align=center},
+  store/.style={rectangle, draw, double, double distance=1.5pt, fill=green!8, text width=4.1cm, minimum height=0.9cm, align=center},
+  data/.style={-{Stealth[length=1.8mm]}, thick},
+  session/.style={-{Stealth[length=1.5mm]}, dashed, thick, gray},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt}
+]
+\node[entity] (e1) at (-9.3,5.0) {E1 读者/馆员/管理员};
+\node[entity] (e2) at (-9.3,2.5) {E2 读者};
+\node[entity] (e3) at (-9.3,0) {E3 读者/馆员};
+\node[entity] (e4) at (-9.3,-2.5) {E4 读者};
+\node[entity] (e5) at (-9.3,-5.0) {E5 系统管理员};
+
+\node[proc] (p1) at (0,5.0) {P1 身份认证与权限控制};
+\node[proc] (p2) at (0,2.5) {P2 馆藏查询、语义检索与 AI};
+\node[proc] (p3) at (0,0) {P3 借还、预约与信用控制};
+\node[proc] (p4) at (0,-2.5) {P4 互动、消息与年度报告};
+\node[proc] (p5) at (0,-5.0) {P5 后台管理与系统运维};
+
+\node[store] (d1) at (9.3,5.0) {D1 用户、角色与权限};
+\node[store] (d2) at (9.3,2.5) {D2 图书、分类、向量与 Redis};
+\node[store] (d3) at (9.3,0) {D3 借阅、预约与信用};
+\node[store] (d4) at (9.3,-2.5) {D4 收藏、评论、消息与报告};
+\node[store] (d5) at (9.3,-5.0) {D5 公告、规则、日志与备份};
+
+\draw[data] (e1) to[bend left=8] node[lab, above]{登录凭证与访问请求} (p1);
+\draw[data] (p1) to[bend left=8] node[lab, below]{会话与权限结果} (e1);
+\draw[data] (p1) to[bend left=8] node[lab, above]{账户/角色查询} (d1);
+\draw[data] (d1) to[bend left=8] node[lab, below]{用户与权限数据} (p1);
+
+\draw[data] (e2) to[bend left=8] node[lab, above]{关键词/自然语言需求} (p2);
+\draw[data] (p2) to[bend left=8] node[lab, below]{真实馆藏与推荐结果} (e2);
+\draw[data] (p2) to[bend left=8] node[lab, above]{检索与缓存读写} (d2);
+\draw[data] (d2) to[bend left=8] node[lab, below]{书目、库存与向量} (p2);
+
+\draw[data] (e3) to[bend left=8] node[lab, above]{借还、预约、取书请求} (p3);
+\draw[data] (p3) to[bend left=8] node[lab, below]{业务状态与信用反馈} (e3);
+\draw[data] (p3) to[bend left=8] node[lab, above]{业务记录更新} (d3);
+\draw[data] (d3) to[bend left=8] node[lab, below]{借阅、队列与信用数据} (p3);
+
+\draw[data] (e4) to[bend left=8] node[lab, above]{收藏、评分、消息/报告请求} (p4);
+\draw[data] (p4) to[bend left=8] node[lab, below]{互动结果、通知与统计} (e4);
+\draw[data] (p4) to[bend left=8] node[lab, above]{行为与反馈写入} (d4);
+\draw[data] (d4) to[bend left=8] node[lab, below]{互动、消息与报告数据} (p4);
+
+\draw[data] (e5) to[bend left=8] node[lab, above]{管理、规则与运维指令} (p5);
+\draw[data] (p5) to[bend left=8] node[lab, below]{处理结果与统计数据} (e5);
+\draw[data] (p5) to[bend left=8] node[lab, above]{配置、审计与备份写入} (d5);
+\draw[data] (d5) to[bend left=8] node[lab, below]{公告、规则与日志数据} (p5);
+
+\draw[session] (p1.south) -- node[lab, right]{会话身份与权限上下文} (p2.north);
+\draw[session] (p2.south) -- (p3.north);
+\draw[session] (p3.south) -- (p4.north);
+\draw[session] (p4.south) -- (p5.north);
+\end{tikzpicture}
+}
+\caption{系统一级数据流图（DFD-1）}
+\label{fig:dfdlevel1}
+\end{figure}
+\end{landscape}
+
+一级数据流图将系统拆分为五个主要处理过程，并把数据分别归入用户权限、馆藏向量、借阅信用、互动消息和系统运维等存储域。各处理过程最终都通过统一数据层共享真实状态，避免网页端、小程序端和 AI 助手形成相互独立的数据孤岛。

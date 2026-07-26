@@ -7,7 +7,8 @@
 \usepackage{graphicx}
 \usepackage{array}
 \usepackage{tabularx}
-\usetikzlibrary{shapes.geometric, arrows, positioning}
+\usepackage{pdflscape}
+\usetikzlibrary{shapes.geometric, arrows, arrows.meta, positioning, calc, fit, backgrounds, matrix}
 
 %%-------------------------------正文开始---------------------------%%
 \begin{document}
@@ -156,6 +157,8 @@
       \item \textbf{多端一致性}：网页端和小程序端应共用业务层与 openGauss 数据库，避免复制业务逻辑造成库存和状态不一致；小程序接口采用统一 JSON 格式并以服务端 Session 识别当前读者。
   \end{itemize}
 
+\input{system_diagrams}
+
  \section{概念设计}
 本系统是对现实图书馆运作流程的一个抽象建模。上学期已经搭起以"管理员—图书—读者—借阅"为主体的核心结构；这学期又经过一轮迭代，补充了预约、信用、消息、权限、馆员以及系统运维相关的内容，整个模型比之前更加完善。
 
@@ -193,12 +196,7 @@
 \item \textbf{图书与向量关系}：每本已完成向量化的图书对应一条 \texttt{book\_embedding} 记录；图书删除时相应向量应同步清理，图书信息变更后应重新生成。
 \end{itemize}
 
-% \begin{figure}[H]
-%       \centering
-%       \includegraphics[height=0.7\textheight]{figures/ER2.png}
-%       \caption{系统基础 E-R 图}
-%       \label{fig:er}
-% \end{figure}
+\input{er_diagram}
 
 最终模型在原“管理员—图书—读者—借阅”主线上，增加预约、信用、消息、互动、画像、向量、角色权限、馆员、日志和年度报告等扩展实体。AI 模型本身不作为业务数据源，模型输出只有经业务层查询或校验后才能影响这些实体。
 
@@ -495,8 +493,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/index.png}
-    \caption{登录界面}
+    \includegraphics[width=0.8\textwidth]{figures/login_current.png}
+    \caption{最终版本登录界面}
     \label{fig:index}
 \end{figure}
 
@@ -504,19 +502,12 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_main.png}
-    \caption{管理员主界面}
+    \includegraphics[width=0.8\textwidth]{figures/admin_home_current.png}
+    \caption{最终版本管理员主界面}
     \label{fig:adminmain}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_main_new_menu.png}
-    \caption{管理员界面——系统管理下拉菜单}
-    \label{fig:adminmainmenu}
-\end{figure}
-
-管理员登录后会进入上图所示的主界面，顶部导航栏包含图书管理、读者管理、借还管理和系统管理等功能。其中系统管理下又包含角色管理、馆员管理、信用分管理、系统日志、数据备份和资产大盘等下学期新增入口，能够覆盖基础业务和扩展管理任务。
+管理员登录后会进入上图所示的主界面，导航区域包含图书管理、读者管理、借还管理和系统管理等功能。其中系统管理又包含角色管理、馆员管理、信用分管理、系统日志、数据备份和资产大盘等新增入口，能够覆盖基础业务和扩展管理任务。
 
 \subsection{藏书全生命周期管理模块}
 该模块主要负责图书从录入、维护到查询的完整流程，具体功能如下：
@@ -529,41 +520,20 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_books_show.png}
-    \caption{管理员图书管理页面}
+    \includegraphics[width=0.8\textwidth]{figures/admin_books_current.png}
+    \caption{最终版本管理员图书管理页面}
     \label{fig:adminbooks}
 \end{figure}
 
 管理员可以在图书管理页面统一查看和检索馆藏图书，并在同一页面完成新增、编辑、删除以及通过文件批量导入等操作，是图书管理模块的核心界面。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/manager_add_book.png}
-    \caption{管理员单独添加新书}
-    \label{fig:addbook}
-\end{figure}
+该页面同时提供新增、编辑、删除和批量导入入口。管理员既可以逐本填写图书信息完成手工上架，也可以通过模板文件批量导入，从而提高新书集中入库的效率。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_batch_add_book.png}
-    \caption{管理员批量导入图书}
-    \label{fig:batchbook}
-\end{figure}
-
-管理员既可以逐本填写图书信息完成手工上架，也可以通过模板文件批量导入，这样能明显提高新书集中入库的效率。
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_search_book.png}
-    \caption{读者图书查询页面}
+    \includegraphics[width=0.8\textwidth]{figures/reader_books_current.png}
+    \caption{最终版本读者图书查询页面}
     \label{fig:readersearch}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/multi-keywords_search.png}
-    \caption{读者多关键字组合搜索}
-    \label{fig:multisearch}
 \end{figure}
 
 读者端同样提供图书检索功能，支持按书名、作者等关键字进行模糊搜索，也可以组合多个关键字来更准确地定位目标图书。
@@ -575,8 +545,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_main_new_nav.png}
-    \caption{读者端首页——集成各功能入口}
+    \includegraphics[width=0.8\textwidth]{figures/reader_home_current.png}
+    \caption{最终版本读者首页与功能入口}
     \label{fig:readermainnav}
 \end{figure}
 
@@ -584,19 +554,12 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_modify_personal_information.png}
-    \caption{读者修改个人信息页面}
+    \includegraphics[width=0.8\textwidth]{figures/reader_profile_current.png}
+    \caption{最终版本读者个人中心}
     \label{fig:readerinfo}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_modify_passwords.png}
-    \caption{读者修改登录密码页面}
-    \label{fig:readerpwd}
-\end{figure}
-
-读者可以在个人信息页面更新地址等资料，也可以在密码修改页面更换登录密码，从而提高账户安全性。
+读者可以在个人中心查看和更新资料，并进入密码修改页面更换登录密码，从而提高账户安全性。
 
 \subsection{核心业务：借阅、归还与库存联动模块}
 \begin{itemize}
@@ -610,24 +573,17 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_lend.png}
-    \caption{管理员端借还记录页面}
+    \includegraphics[width=0.8\textwidth]{figures/admin_lends_current.png}
+    \caption{最终版本管理员端借还记录页面}
     \label{fig:lendlist}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_export_lend.png}
-    \caption{管理员导出借还记录}
-    \label{fig:exportlend}
 \end{figure}
 
 管理员可以在借还记录页面查看当前馆藏流转状态和历史借阅情况，并支持将业务数据导出为 CSV 文件，方便后续线下统计和留档。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_lend_book_successfully.png}
-    \caption{读者我的借还页面}
+    \includegraphics[width=0.8\textwidth]{figures/reader_lends_current.png}
+    \caption{最终版本读者“我的借还”页面}
     \label{fig:lendsuccess}
 \end{figure}
 
@@ -647,8 +603,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_reservation.png}
-    \caption{读者预约排队页面}
+    \includegraphics[width=0.8\textwidth]{figures/reader_reservations_current.png}
+    \caption{最终版本读者预约排队页面}
     \label{fig:readerreservation}
 \end{figure}
 
@@ -669,21 +625,14 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_credit.png}
-    \caption{读者信用分与信用等级页面}
+    \includegraphics[width=0.8\textwidth]{figures/reader_credit_current.png}
+    \caption{最终版本读者信用分与信用等级页面}
     \label{fig:readercredit}
 \end{figure}
 
 该页面展示了读者的当前信用分、信用等级、借阅上限、借阅期限以及累计借还次数。信用分采用基于读者借阅行为动态调整的计分规则，是控制读者借阅权限的重要依据。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_credit_history.png}
-    \caption{读者信用变化历史记录}
-    \label{fig:readercredithistory}
-\end{figure}
-
-读者还可在信用变化记录页面查看每次信用分变动的日期、变动类型、变动原因和变动分值，帮助读者了解信用分的升降规则，从而自觉遵守借阅规范。
+该页面还提供信用变化记录，展示每次信用分变动的日期、类型、原因和分值，帮助读者了解信用分的升降规则。
 
 \subsection{第二阶段新增三：年度阅读报告与消息通知模块}
 年度阅读报告模块由 \texttt{AnnualReportService} 根据读者某一年的借阅数据自动生成。服务层统计分类借阅分布、月度借阅趋势、阅读偏好和推荐图书列表，并将结果保存至 \texttt{reader\_annual\_report} 表；读者可在 \texttt{reader\_annual\_report.jsp} 查看年度总结，也可在读者首页看到阅读速览。
@@ -694,8 +643,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_annual_report.png}
-    \caption{读者年度阅读报告页面}
+    \includegraphics[width=0.8\textwidth]{figures/reader_annual_report_current.png}
+    \caption{最终版本读者年度阅读报告页面}
     \label{fig:readerannualreport}
 \end{figure}
 
@@ -703,8 +652,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_messages.png}
-    \caption{读者消息中心页面}
+    \includegraphics[width=0.8\textwidth]{figures/reader_messages_current.png}
+    \caption{最终版本读者消息中心页面}
     \label{fig:readermessages}
 \end{figure}
 
@@ -729,8 +678,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_role_mgmt.png}
-    \caption{角色权限管理页面}
+    \includegraphics[width=0.8\textwidth]{figures/admin_roles_current.png}
+    \caption{最终版本角色权限管理页面}
     \label{fig:adminrolemgmt}
 \end{figure}
 
@@ -738,8 +687,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_librarian_mgmt.png}
-    \caption{馆员账户管理页面}
+    \includegraphics[width=0.8\textwidth]{figures/admin_librarians_current.png}
+    \caption{最终版本馆员账户管理页面}
     \label{fig:adminlibrarianmgmt}
 \end{figure}
 
@@ -747,8 +696,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_credit_list.png}
-    \caption{管理员信用分管理页面}
+    \includegraphics[width=0.8\textwidth]{figures/admin_credit_current.png}
+    \caption{最终版本管理员信用分管理页面}
     \label{fig:admincreditlist}
 \end{figure}
 
@@ -756,8 +705,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_system_log.png}
-    \caption{系统日志查询页面}
+    \includegraphics[width=0.8\textwidth]{figures/admin_logs_current.png}
+    \caption{最终版本系统日志查询页面}
     \label{fig:systemlog}
 \end{figure}
 
@@ -765,8 +714,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_data_backup.png}
-    \caption{数据备份与恢复页面}
+    \includegraphics[width=0.8\textwidth]{figures/admin_backup_current.png}
+    \caption{最终版本数据备份与恢复页面}
     \label{fig:databackup}
 \end{figure}
 
@@ -774,8 +723,8 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{figures/director_dashboard.png}
-    \caption{全馆资产统计看板}
+    \includegraphics[width=0.8\textwidth]{figures/admin_dashboard_current.png}
+    \caption{最终版本全馆资产统计看板}
     \label{fig:dashboard}
 \end{figure}
 
@@ -1113,6 +1062,14 @@ Redis & 冷缓存可回源并写入，修改数据后相关键失效，断开 Re
     \label{fig:oldregisteradd}
 \end{figure}
 
+\section{总结与展望}
+
+本项目完成了一套面向高校图书馆场景的多角色、多端智能图书管理系统。系统以 openGauss 为业务数据底座，使用 Spring、Spring MVC 与 MyBatis 组织应用逻辑，在图书、读者和借还等基础功能之上，进一步实现预约排队、信用约束、消息通知、互动评价、荐购审核、年度报告、角色权限、馆员工作台、日志备份和统计看板，形成了较完整的图书馆业务闭环。网页端与微信小程序端共用 Service 和数据库，避免了多端重复实现导致的库存和状态不一致。
+
+项目的主要创新集中在智能交互与性能优化两方面。AI 阅读助手利用 Tool Calling 将自然语言意图转换为受控的后端工具调用，馆藏、库存和借阅结果均来自真实数据库；BGE-M3 Embedding 为传统关键词查询补充语义检索能力。Redis 则用于缓存首页、馆藏详情、公告和排行榜等高频读数据，并通过 Cache-Aside、写后失效和故障降级保证性能优化不会破坏业务正确性。并发实验与功能联调证明了上述设计在当前数据规模下的可行性。
+
+系统仍有继续完善的空间。后续可把内存线性向量计算迁移至专业向量索引，引入更完整的 JUnit、MockMvc 和持续集成测试，并通过 HTTPS 域名、正式 AppID 和微信审核完成小程序发布。在更大规模部署中，还应继续验证缓存击穿、并发写入、数据库主备与长时间运行稳定性。通过本次实践，小组不仅完成了功能开发，也对数据库一致性、分层架构、多端接口、智能服务边界和性能实验形成了更系统的认识。
+
 \section{感想}
 
 \subsection{陈铮天 23121751}
@@ -1131,9 +1088,9 @@ Embedding 语义搜索让我把向量、余弦相似度等算法概念落到了�
 在联调登录、借阅、预约、收藏、消息和 AI 助手时，我进一步认识到，前端显示正常并不代表业务已经完成，必须检查请求参数、服务端状态和数据库结果是否一致。最终网页端与小程序共享库存和账号，体现了复用业务层带来的价值。
 
 \subsection{吴宇辉 23121855}
-我主要负责公告、首页推荐、借阅规则、用户画像和图书荐购等图书馆业务模块。开发过程中，我对“可配置规则”有了更清晰的认识：借阅数量、期限、罚金和最低信用分不应散落在代码常量中，而应由数据库配置并由业务层统一读取。
+我主要负责公告、首页推荐、借阅规则、用户画像和图书荐购等图书馆业务模块，同时参与项目实践报告的编写、内容整理与最终校对。开发过程中，我对“可配置规则”有了更清晰的认识：借阅数量、期限、罚金和最低信用分不应散落在代码常量中，而应由数据库配置并由业务层统一读取。
 
-公告按角色展示、荐购审核和用户画像也让我更熟悉 Controller、Service、DAO、MyBatis 到 openGauss 的完整调用链。通过联调不同角色的页面，我进一步理解了业务状态、权限和用户体验必须共同设计。
+公告按角色展示、荐购审核和用户画像也让我更熟悉 Controller、Service、DAO、MyBatis 到 openGauss 的完整调用链。报告编写过程促使我重新梳理系统需求、数据库设计、功能实现和测试结果，并核对文字说明与实际程序是否一致。通过联调不同角色的页面和整理项目文档，我进一步理解了业务状态、权限、用户体验与技术表达必须共同设计。
 
 \subsection{苏志昊 23121876}
 我主要负责收藏、评论、评分、热门榜单和读者行为数据。实现这些功能时，我体会到互动功能并不是简单增加几个按钮，而是要处理重复收藏、评分范围、评论状态和数据统计口径等细节。通过数据库唯一约束与业务层校验配合，系统能够保持互动数据的正确性。
@@ -1158,7 +1115,7 @@ Embedding 语义搜索让我把向量、余弦相似度等算法概念落到了�
 邹佳乐 & 23121779 &
 负责微信小程序；实现 19 个读者端页面、35 个统一 JSON 业务端点、Session/Cookie 会话保持和多端业务联调。 \\
 吴宇辉 & 23121855 &
-负责图书馆业务管理；实现公告管理、首页推荐、借阅规则配置、用户兴趣画像和图书荐购及审核流程。 \\
+负责图书馆业务管理与实践报告编写；实现公告管理、首页推荐、借阅规则配置、用户兴趣画像和图书荐购及审核流程，并承担报告内容整理与最终校对。 \\
 苏志昊 & 23121876 &
 负责图书互动模块；实现收藏、评论、评分、热门榜单和读者行为记录，为用户画像与推荐提供真实行为数据。 \\
 \bottomrule

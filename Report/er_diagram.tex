@@ -1,0 +1,95 @@
+\subsection{核心业务实体关系图}
+
+\begin{landscape}
+\begin{figure}[H]
+\centering
+\resizebox{0.94\linewidth}{!}{
+\begin{tikzpicture}[
+  entity/.style={rectangle, draw, rounded corners=2pt, fill=green!9,
+                 text width=3.4cm, minimum height=1.0cm, align=center},
+  core/.style={entity, fill=cyan!14, very thick},
+  assoc/.style={rectangle, draw, rounded corners=2pt, fill=yellow!12,
+                text width=2.9cm, minimum height=1.05cm, align=center, font=\small},
+  rel/.style={-{Stealth[length=1.8mm]}, thick},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt}
+]
+\node[entity] (class) at (-6.0,5.0) {\textbf{ClassInfo}\\\underline{class\_id}};
+\node[core] (book) at (0,5.0) {\textbf{BookInfo}\\\underline{book\_id}};
+\node[entity] (embedding) at (6.0,5.0) {\textbf{BookEmbedding}\\\underline{book\_id}};
+
+\node[assoc] (lend) at (-7.6,1.4) {\textbf{LendList}\\\underline{ser\_num}, book\_id, reader\_id};
+\node[assoc] (reservation) at (-3.8,1.4) {\textbf{Book}\\\textbf{Reservation}\\\underline{resv\_id}, book\_id, reader\_id};
+\node[assoc] (favorite) at (0,1.4) {\textbf{Favorite}\\\underline{reader\_id,}\\\underline{book\_id}};
+\node[assoc] (reviewrating) at (3.8,1.4) {\textbf{Review / Rating}\\reader\_id, book\_id};
+\node[assoc] (behavior) at (7.6,1.4) {\textbf{UserBehavior}\\\underline{id}, reader\_id, book\_id};
+
+\node[core] (reader) at (0,-2.2) {\textbf{ReaderInfo}\\\underline{reader\_id}};
+\node[entity] (card) at (-8.0,-5.6) {\textbf{ReaderCard}\\\underline{reader\_id}};
+\node[entity] (credit) at (-4.0,-5.6) {\textbf{ReaderCredit}\\\underline{reader\_id}};
+\node[entity] (annual) at (0,-5.6) {\textbf{AnnualReport}\\\underline{report\_id}, reader\_id};
+\node[entity] (message) at (4.0,-5.6) {\textbf{MessageBox}\\\underline{message\_id}, reader\_id};
+\node[entity] (profile) at (8.0,-5.6) {\textbf{UserProfile}\\\underline{reader\_id}};
+
+\draw[rel] (class) -- node[lab, above]{1 : N 分类} (book);
+\draw[rel] (book) -- node[lab, above]{1 : 0..1 向量} (embedding);
+
+\draw[rel] (book) -- node[lab, above, sloped]{1 : N} (lend);
+\draw[rel] (book) -- node[lab, above, sloped]{1 : N} (reservation);
+\draw[rel] (book) -- node[lab, right]{1 : N} (favorite);
+\draw[rel] (book) -- node[lab, above, sloped]{1 : N} (reviewrating);
+\draw[rel] (book) -- node[lab, above, sloped]{1 : N} (behavior);
+
+\draw[rel] (reader) -- node[lab, below, sloped]{1 : N} (lend);
+\draw[rel] (reader) -- node[lab, below, sloped]{1 : N} (reservation);
+\draw[rel] (reader) -- node[lab, right]{1 : N} (favorite);
+\draw[rel] (reader) -- node[lab, below, sloped]{1 : N} (reviewrating);
+\draw[rel] (reader) -- node[lab, below, sloped]{1 : N} (behavior);
+
+\draw[rel] (reader) -- node[lab, above, sloped]{1 : 1 账户} (card);
+\draw[rel] (reader) -- node[lab, above, sloped]{1 : 1 信用} (credit);
+\draw[rel] (reader) -- node[lab, right]{1 : N} (annual);
+\draw[rel] (reader) -- node[lab, above, sloped]{1 : N} (message);
+\draw[rel] (reader) -- node[lab, above, sloped]{1 : 0..1} (profile);
+\end{tikzpicture}
+}
+\caption{馆藏、借阅与读者服务核心 E-R 图}
+\label{fig:coreER}
+\end{figure}
+\end{landscape}
+
+图 \ref{fig:coreER} 以 \texttt{ReaderInfo} 和 \texttt{BookInfo} 为核心实体。借阅、预约、收藏、评论评分和行为记录分别表达两者之间不同业务语义的多对多关系；账户、信用和画像等表保存读者扩展属性，分类和向量表保存图书扩展属性。
+
+\subsection{角色权限实体关系图}
+
+\begin{landscape}
+\begin{figure}[H]
+\centering
+\resizebox{0.92\linewidth}{!}{
+\begin{tikzpicture}[
+  entity/.style={rectangle, draw, rounded corners=2pt, fill=green!9,
+                 text width=3.0cm, minimum height=0.95cm, align=center, font=\small},
+  core/.style={entity, fill=cyan!14, very thick},
+  assoc/.style={entity, fill=yellow!12},
+  rel/.style={-{Stealth[length=1.8mm]}, thick},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt}
+]
+\node[entity] (reader) at (-8.0,4.6) {\textbf{ReaderInfo}\\\underline{reader\_id}, role\_id};
+\node[entity] (admin) at (-8.0,2.3) {\textbf{Admin}\\\underline{admin\_id}, role\_id};
+\node[entity] (librarian) at (-8.0,0) {\textbf{Librarian}\\\underline{librarian\_id}, role\_id};
+\node[core] (role) at (-2.8,2.3) {\textbf{SysRole}\\\underline{role\_id}};
+\node[assoc] (roleperm) at (2.4,2.3) {\textbf{SysRole}\\\textbf{Permission}\\\underline{role\_id, perm\_id}};
+\node[entity] (permission) at (7.6,2.3) {\textbf{SysPermission}\\\underline{perm\_id}};
+
+\draw[rel] (reader) -- node[lab, above, sloped]{N : 1} (role);
+\draw[rel] (admin) -- node[lab, above]{N : 1} (role);
+\draw[rel] (librarian) -- node[lab, below, sloped]{N : 1} (role);
+\draw[rel] (role) -- node[lab, above]{1 : N} (roleperm);
+\draw[rel] (roleperm) -- node[lab, above]{N : 1} (permission);
+\end{tikzpicture}
+}
+\caption{系统角色权限 E-R 图}
+\label{fig:permissionER}
+\end{figure}
+\end{landscape}
+
+图 \ref{fig:permissionER} 展示 RBAC 主线。管理员、馆员和读者通过 \texttt{role\_id} 归属于系统角色，角色和权限再由 \texttt{SysRolePermission} 建立多对多关系。荐购、公告、通知、借阅规则和系统日志等运维实体在后续表结构设计中逐表说明，它们分别支撑业务审核、信息发布、规则配置与审计追踪。两张 E-R 图中的下划线字段表示主键或联合主键。
