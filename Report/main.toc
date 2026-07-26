@@ -45,25 +45,26 @@
 \contentsline {subsection}{\numberline {6.10}微信小程序读者端}{42}{subsection.6.10}%
 \contentsline {section}{\numberline {7}关键技术与创新设计}{45}{section.7}%
 \contentsline {subsection}{\numberline {7.1}AI 阅读助手：从自然语言到受控业务工具}{45}{subsection.7.1}%
-\contentsline {subsection}{\numberline {7.2}Embedding 智能语义搜索}{46}{subsection.7.2}%
-\contentsline {subsection}{\numberline {7.3}Redis Cache-Aside 与一致性处理}{46}{subsection.7.3}%
-\contentsline {subsection}{\numberline {7.4}openGauss 与应用层协同保证一致性}{47}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.2}Embedding 智能语义搜索}{47}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}个性化推荐引擎：基于行为与内容的混合推荐}{47}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Redis Cache-Aside 与一致性处理}{47}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}openGauss 与应用层协同保证一致性}{48}{subsection.7.5}%
 \contentsline {section}{\numberline {8}系统测试与结果分析}{48}{section.8}%
 \contentsline {subsection}{\numberline {8.1}测试方法}{48}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}主要功能测试}{48}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Redis 并发实验结果}{48}{subsection.8.3}%
-\contentsline {subsection}{\numberline {8.4}测试局限与改进方向}{49}{subsection.8.4}%
-\contentsline {section}{\numberline {9}使用说明}{49}{section.9}%
-\contentsline {subsection}{\numberline {9.1}系统依赖与环境准备}{49}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}快速编译部署指南}{50}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}访问入口与操作指引}{50}{subsection.9.3}%
-\contentsline {subsection}{\numberline {9.4}对前期功能的延续与修正说明}{51}{subsection.9.4}%
-\contentsline {section}{\numberline {10}总结与展望}{52}{section.10}%
-\contentsline {section}{\numberline {11}感想}{53}{section.11}%
-\contentsline {subsection}{\numberline {11.1}陈铮天 23121751}{53}{subsection.11.1}%
-\contentsline {subsection}{\numberline {11.2}聂冬亮 23121776}{53}{subsection.11.2}%
-\contentsline {subsection}{\numberline {11.3}邹佳乐 23121779}{54}{subsection.11.3}%
-\contentsline {subsection}{\numberline {11.4}吴宇辉 23121855}{54}{subsection.11.4}%
-\contentsline {subsection}{\numberline {11.5}苏志昊 23121876}{54}{subsection.11.5}%
-\contentsline {section}{\numberline {12}小组分工}{55}{section.12}%
-\contentsline {section}{\numberline {13}参考资料}{55}{section.13}%
+\contentsline {subsection}{\numberline {8.2}主要功能测试}{49}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Redis 并发实验结果}{49}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}测试局限与改进方向}{50}{subsection.8.4}%
+\contentsline {section}{\numberline {9}使用说明}{50}{section.9}%
+\contentsline {subsection}{\numberline {9.1}系统依赖与环境准备}{50}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}快速编译部署指南}{51}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}访问入口与操作指引}{51}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}对前期功能的延续与修正说明}{52}{subsection.9.4}%
+\contentsline {section}{\numberline {10}总结与展望}{53}{section.10}%
+\contentsline {section}{\numberline {11}感想}{54}{section.11}%
+\contentsline {subsection}{\numberline {11.1}陈铮天 23121751}{54}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}聂冬亮 23121776}{54}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}邹佳乐 23121779}{55}{subsection.11.3}%
+\contentsline {subsection}{\numberline {11.4}吴宇辉 23121855}{55}{subsection.11.4}%
+\contentsline {subsection}{\numberline {11.5}苏志昊 23121876}{55}{subsection.11.5}%
+\contentsline {section}{\numberline {12}小组分工}{56}{section.12}%
+\contentsline {section}{\numberline {13}参考资料}{56}{section.13}%

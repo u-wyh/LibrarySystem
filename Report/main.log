@@ -1,6 +1,7 @@
-This is XeTeX, Version 3.141592653-2.6-0.999993 (TeX Live 2022/dev/Debian) (preloaded format=xelatex 2026.7.25)  26 JUL 2026 11:08
+This is XeTeX, Version 3.141592653-2.6-0.999993 (TeX Live 2022/dev/Debian) (preloaded format=xelatex 2026.7.26)  26 JUL 2026 13:25
 entering extended mode
  restricted \write18 enabled.
+ file:line:error style messages enabled.
  %&-line parsing enabled.
 **main.tex
 (./main.tex
@@ -1383,30 +1384,30 @@ File: figures/weapp_messages.png Graphic file (type bmp)
 <figures/weapp_messages.png>
 File: figures/weapp_ai.png Graphic file (type bmp)
 <figures/weapp_ai.png>
- [44]
+ [44] [45]
 File: figures/reader_ai_current.png Graphic file (type bmp)
 <figures/reader_ai_current.png>
- [45] [46]
+ [46] [47]
 File: figures/admin_statistics_redis_current.png Graphic file (type bmp)
 <figures/admin_statistics_redis_current.png>
- [47] [48] [49] [50]
+ [48] [49] [50] [51]
 File: figures/admin_register.png Graphic file (type bmp)
 <figures/admin_register.png>
- [51]
+ [52]
 File: figures/admin_add_regis.png Graphic file (type bmp)
 <figures/admin_add_regis.png>
- [52] [53] [54] [55]
+ [53] [54] [55] [56]
 (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: A2615763084CACC14DBE6CA7665A7C2B;10765.
+(rerunfilecheck)             Checksum: D5272638A5FC49A81D9B5C311DF69EE8;11006.
  ) 
 Here is how much of TeX's memory you used:
- 33950 strings out of 477756
- 756664 string characters out of 5843518
+ 33990 strings out of 477756
+ 759601 string characters out of 5843518
  1083378 words of memory out of 5000000
- 53921 multiletter control sequences out of 15000+600000
+ 53961 multiletter control sequences out of 15000+600000
  492426 words of font info for 168 fonts, out of 8000000 for 9000
  264 hyphenation exceptions out of 8191
  102i,13n,105p,1221b,943s stack positions out of 5000i,500n,10000p,200000b,80000s
 
-Output written on main.pdf (55 pages).
+Output written on main.pdf (56 pages).
