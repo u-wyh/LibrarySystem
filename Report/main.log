@@ -1,7 +1,6 @@
-This is XeTeX, Version 3.141592653-2.6-0.999993 (TeX Live 2022/dev/Debian) (preloaded format=xelatex 2026.4.15)  26 JUL 2026 14:28
+This is XeTeX, Version 3.141592653-2.6-0.999993 (TeX Live 2022/dev/Debian) (preloaded format=xelatex 2026.7.25)  28 JUL 2026 15:55
 entering extended mode
  restricted \write18 enabled.
- file:line:error style messages enabled.
  %&-line parsing enabled.
 **main.tex
 (./main.tex
@@ -1407,12 +1406,12 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: A1ACE654537EA046A50346DDD05B8C9A;10982.
  ) 
 Here is how much of TeX's memory you used:
- 34008 strings out of 476191
- 760102 string characters out of 5812072
- 1087215 words of memory out of 5000000
- 54076 multiletter control sequences out of 15000+600000
+ 34008 strings out of 477756
+ 760102 string characters out of 5843518
+ 1083376 words of memory out of 5000000
+ 53977 multiletter control sequences out of 15000+600000
  492426 words of font info for 168 fonts, out of 8000000 for 9000
- 1348 hyphenation exceptions out of 8191
+ 264 hyphenation exceptions out of 8191
  102i,13n,105p,1221b,943s stack positions out of 5000i,500n,10000p,200000b,80000s
 
 Output written on main.pdf (58 pages).
