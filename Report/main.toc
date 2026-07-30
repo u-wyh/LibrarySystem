@@ -29,7 +29,7 @@
 \contentsline {subsubsection}{\numberline {5.2.6}读者证表（reader\_card）}{23}{subsubsection.5.2.6}%
 \contentsline {subsubsection}{\numberline {5.2.7}借阅记录表（lend\_list）}{24}{subsubsection.5.2.7}%
 \contentsline {subsubsection}{\numberline {5.2.8}注册资格表（register\_qualification）}{24}{subsubsection.5.2.8}%
-\contentsline {subsubsection}{\numberline {5.2.9}下学期扩展表与数据库对象}{24}{subsubsection.5.2.9}%
+\contentsline {subsubsection}{\numberline {5.2.9}扩展表与数据库对象}{24}{subsubsection.5.2.9}%
 \contentsline {subsection}{\numberline {5.3}表间关系说明}{27}{subsection.5.3}%
 \contentsline {subsection}{\numberline {5.4}数据流转与权限控制逻辑}{27}{subsection.5.4}%
 \contentsline {section}{\numberline {6}系统功能介绍}{28}{section.6}%
@@ -58,13 +58,13 @@
 \contentsline {subsection}{\numberline {9.1}系统依赖与环境准备}{51}{subsection.9.1}%
 \contentsline {subsection}{\numberline {9.2}快速编译部署指南}{52}{subsection.9.2}%
 \contentsline {subsection}{\numberline {9.3}访问入口与操作指引}{52}{subsection.9.3}%
-\contentsline {subsection}{\numberline {9.4}对前期功能的延续与修正说明}{53}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.4}对初版功能的延续与修正说明}{53}{subsection.9.4}%
 \contentsline {section}{\numberline {10}总结与展望}{54}{section.10}%
 \contentsline {section}{\numberline {11}感想}{55}{section.11}%
-\contentsline {subsection}{\numberline {11.1}陈铮天 23121751}{55}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.1}陈峥天 23121751}{55}{subsection.11.1}%
 \contentsline {subsection}{\numberline {11.2}聂冬亮 23121776}{55}{subsection.11.2}%
 \contentsline {subsection}{\numberline {11.3}邹佳乐 23121779}{56}{subsection.11.3}%
 \contentsline {subsection}{\numberline {11.4}吴宇辉 23121855}{56}{subsection.11.4}%
-\contentsline {subsection}{\numberline {11.5}苏志昊 23121876}{56}{subsection.11.5}%
-\contentsline {section}{\numberline {12}小组分工}{57}{section.12}%
-\contentsline {section}{\numberline {13}参考资料}{57}{section.13}%
+\contentsline {subsection}{\numberline {11.5}苏志昊 23121876}{57}{subsection.11.5}%
+\contentsline {section}{\numberline {12}小组分工}{58}{section.12}%
+\contentsline {section}{\numberline {13}参考资料}{58}{section.13}%
