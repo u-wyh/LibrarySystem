@@ -6,12 +6,15 @@
 package com.library.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.library.agent.AiAgent;
+import com.library.agent.AgentResult;
 import com.library.bean.Book;
 import com.library.bean.Favorite;
 import com.library.bean.Lend;
 import com.library.bean.ReaderCard;
 import com.library.service.AiService;
 import com.library.service.BookService;
+import com.library.service.ChatMemoryService;
 import com.library.service.EmbeddingService;
 import com.library.service.FavoriteService;
 import com.library.service.LendService;
@@ -48,6 +51,10 @@ public class AiController {
     private RecommendationService recommendationService;
     @Autowired
     private AiClientUtil aiClient;
+    @Autowired
+    private ChatMemoryService chatMemoryService;
+    @Autowired
+    private AiAgent aiAgent;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @RequestMapping("/chat.html")
@@ -73,10 +80,6 @@ public class AiController {
         long readerId = readerCard.getReaderId();
         String readerName = readerCard.getName();
 
-        if (shouldUseFastLibraryMode(message)) {
-            return fallbackChat(message, readerId, readerName);
-        }
-
         // 没有 API Key → 降级到规则模式
         if (!aiClient.isConfigured()) return fallbackChat(message, readerId, readerName);
         try {
@@ -90,225 +93,18 @@ public class AiController {
 
     private Map<String, Object> toolCallingChat(String userMessage, long readerId, String readerName) throws Exception {
         String systemPrompt = aiService.getSystemPrompt(readerName);
-        List<Map<String, Object>> tools = aiService.getTools();
-        List<Map<String, Object>> messages = new ArrayList<>();
-        messages.add(msg("user", userMessage));
-
-        for (int round = 0; round < 5; round++) {
-            AiClientUtil.LmResponse lmResp = aiClient.chatWithTools(systemPrompt, messages, tools);
-            if (lmResp == null) return fallbackChat(userMessage, readerId, readerName);
-
-            // assistant 消息
-            Map<String, Object> assistantMsg = new LinkedHashMap<>();
-            assistantMsg.put("role", "assistant");
-            assistantMsg.put("content", lmResp.content != null ? lmResp.content : "");
-            if (lmResp.hasToolCalls()) {
-                assistantMsg.put("tool_calls", toToolCallMessages(lmResp.toolCalls));
-            }
-            messages.add(assistantMsg);
-
-            if (!lmResp.hasToolCalls()) {
-                List<Map<String, Object>> books = extractBooksFromMessages(messages);
-                Map<String, Object> result = new HashMap<>();
-                result.put("success", true);
-                result.put("message", userMessage);
-                result.put("reply", lmResp.content != null ? lmResp.content : "好的，已为你处理～");
-                result.put("books", books);
-                result.put("intent", "tool_calling");
-                return result;
-            }
-
-            for (AiClientUtil.ToolCall tc : lmResp.toolCalls) {
-                String toolResult = executeTool(tc.name, tc.arguments, readerId);
-                Map<String, Object> toolMsg = new LinkedHashMap<>();
-                toolMsg.put("role", "tool");
-                toolMsg.put("tool_call_id", tc.id);
-                toolMsg.put("content", toolResult);
-                messages.add(toolMsg);
-            }
+        AgentResult result = aiAgent.run(userMessage, readerId, readerName, systemPrompt);
+        if (!result.isSuccess()) {
+            Map<String, Object> fallback = fallbackChat(userMessage, readerId, readerName);
+            // AI 服务不可用时，在 fallback 回复前加一句提示
+            String originalReply = (String) fallback.get("reply");
+            fallback.put("reply", "⚠️ AI 智能服务暂时不可用，已切换为本地馆藏搜索模式。\n\n" + (originalReply != null ? originalReply : ""));
+            fallback.put("aiOffline", true);
+            return fallback;
         }
-        return fallbackChat(userMessage, readerId, readerName);
-    }
-
-    private String executeTool(String toolName, String argsJson, long readerId) throws Exception {
-        switch (toolName) {
-            case "searchBooks": {
-                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
-                String query = args.getOrDefault("query", "");
-                List<Map<String, Object>> books = embeddingService.searchByVector(query, 10);
-                if (books.isEmpty()) {
-                    books = localSemanticSearch(query, 10);
-                }
-                Map<String, Object> resp = new HashMap<>();
-                resp.put("success", true);
-                resp.put("books", books);
-                resp.put("total", books.size());
-                return objectMapper.writeValueAsString(resp);
-            }
-            case "borrowBook": {
-                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
-                String bookName = args.getOrDefault("bookName", "");
-                Book book = findBookByName(bookName);
-                if (book == null) return "{\"success\": false, \"error\": \"没有找到《" + bookName + "》\"}";
-                try {
-                    lendService.lendBook(book.getBookId(), readerId);
-                    return "{\"success\": true, \"bookName\": \"" + book.getName() + "\", \"message\": \"借阅成功\"}";
-                } catch (IllegalStateException e) {
-                    return "{\"success\": false, \"error\": \"" + e.getMessage().replace("\"", "'") + "\"}";
-                }
-            }
-            case "returnBook": {
-                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
-                String bookName = args.getOrDefault("bookName", "");
-                Book book = findBookByName(bookName);
-                if (book == null) return "{\"success\": false, \"error\": \"没有找到《" + bookName + "》\"}";
-                try {
-                    if (lendService.returnBook(book.getBookId(), readerId)) {
-                        return "{\"success\": true, \"bookName\": \"" + book.getName() + "\"}";
-                    }
-                    return "{\"success\": false, \"error\": \"该书不在你的借阅中\"}";
-                } catch (Exception e) {
-                    return "{\"success\": false, \"error\": \"" + e.getMessage().replace("\"", "'") + "\"}";
-                }
-            }
-            case "listMyBorrowedBooks": {
-                ArrayList<Lend> lends = lendService.myLendList(readerId);
-                List<Map<String, Object>> activeList = new ArrayList<>();
-                for (Lend lend : lends) {
-                    if (lend.getBackDate() == null) {
-                        Map<String, Object> item = new HashMap<>();
-                        item.put("bookName", lend.getBookName());
-                        item.put("lendDate", lend.getLendDate() != null ? lend.getLendDate().toString() : "");
-                        activeList.add(item);
-                    }
-                }
-                Map<String, Object> resp = new HashMap<>();
-                resp.put("success", true);
-                resp.put("books", activeList);
-                resp.put("total", activeList.size());
-                return objectMapper.writeValueAsString(resp);
-            }
-            case "searchWeb": {
-                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
-                String query = args.getOrDefault("query", "");
-                if (query.isEmpty()) return "{\"success\": false, \"error\": \"搜索词不能为空\"}";
-                String result = webSearchUtil.searchBook(query);
-                return result != null ? result : "{\"success\": false, \"error\": \"未找到相关图书信息\"}";
-            }
-            case "fetchWebPage": {
-                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
-                String url = args.getOrDefault("url", "");
-                if (url.isEmpty()) return "{\"success\": false, \"error\": \"URL 不能为空\"}";
-                String result = webSearchUtil.fetchUrl(url);
-                return result != null ? result : "{\"success\": false, \"error\": \"获取页面内容失败\"}";
-            }
-            case "addFavorite": {
-                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
-                String bookName = args.getOrDefault("bookName", "");
-                Book book = findBookByName(bookName);
-                if (book == null) return "{\"success\": false, \"error\": \"没有找到《" + bookName + "》\"}";
-                favoriteService.setFavorite(readerId, book.getBookId(), true);
-                boolean isFav = favoriteService.isFavorite(readerId, book.getBookId());
-                Map<String, Object> favResp = new HashMap<>();
-                favResp.put("success", isFav);
-                favResp.put("bookName", book.getName());
-                favResp.put("message", isFav ? "收藏成功" : "收藏失败");
-                return objectMapper.writeValueAsString(favResp);
-            }
-            case "listMyFavorites": {
-                List<Favorite> favorites = favoriteService.listByReader(readerId);
-                List<Map<String, Object>> favList = new ArrayList<>();
-                for (Favorite f : favorites) {
-                    Map<String, Object> item = new HashMap<>();
-                    item.put("bookName", f.getBookName());
-                    item.put("author", f.getAuthor());
-                    item.put("publish", f.getPublish());
-                    item.put("createTime", f.getCreateTime() != null ? f.getCreateTime().toString() : "");
-                    favList.add(item);
-                }
-                Map<String, Object> favResp = new HashMap<>();
-                favResp.put("success", true);
-                favResp.put("books", favList);
-                favResp.put("total", favList.size());
-                return objectMapper.writeValueAsString(favResp);
-            }
-            case "recommendBooks": {
-                List<Map<String, Object>> recs = recommendationService.getPersonalized(readerId, 8);
-                Map<String, Object> recResp = new HashMap<>();
-                recResp.put("success", true);
-                recResp.put("books", recs);
-                recResp.put("total", recs.size());
-                recResp.put("message", recs.isEmpty()
-                        ? "暂时没有足够的借阅数据来生成个性化推荐，试试多借几本书吧 📚"
-                        : "根据你的借阅和收藏记录，为你推荐以下图书 👇");
-                return objectMapper.writeValueAsString(recResp);
-            }
-            case "suggestPurchase": {
-                Map<String, String> args = objectMapper.readValue(argsJson, Map.class);
-                String bookName = args.getOrDefault("bookName", "");
-                String isbn = args.getOrDefault("isbn", "");
-                String author = args.getOrDefault("author", "");
-                String publisher = args.getOrDefault("publisher", "");
-                String reason = args.getOrDefault("reason", "");
-                if (bookName.isEmpty()) {
-                    return "{\"success\": false, \"error\": \"书名不能为空\"}";
-                }
-
-                // ---- 自动搜索补全：如果ISBN、作者、出版社都为空，尝试网络搜索 ----
-                boolean infoMissing = (isbn.isEmpty() && author.isEmpty() && publisher.isEmpty());
-                if (infoMissing) {
-                    try {
-                        String searchResult = webSearchUtil.searchBook(bookName);
-                        if (searchResult != null) {
-                            @SuppressWarnings("unchecked")
-                            Map<String, Object> searchResp = objectMapper.readValue(searchResult, Map.class);
-                            List<Map<String, Object>> books = (List<Map<String, Object>>) searchResp.get("books");
-                            if (books != null && !books.isEmpty()) {
-                                Map<String, Object> first = books.get(0);
-                                if (isbn.isEmpty()) {
-                                    String s = (String) first.getOrDefault("isbn", "");
-                                    if (!s.isEmpty()) isbn = s;
-                                }
-                                if (author.isEmpty()) {
-                                    String s = (String) first.getOrDefault("author", "");
-                                    if (!s.isEmpty()) author = s;
-                                }
-                                if (publisher.isEmpty()) {
-                                    String s = (String) first.getOrDefault("publisher", "");
-                                    if (!s.isEmpty()) publisher = s;
-                                }
-                                if (reason.isEmpty() || "读者荐购".equals(reason)) {
-                                    String pubYear = (String) first.getOrDefault("publishYear", "");
-                                    if (!pubYear.isEmpty()) {
-                                        reason = "读者荐购（" + pubYear + "年出版）";
-                                    }
-                                }
-                            }
-                        }
-                    } catch (Exception e) {
-                        System.err.println("[AiController] suggestPurchase搜索异常: " + e.getMessage());
-                    }
-                }
-
-                boolean ok = purchaseService.submit(readerId, bookName, isbn, author, publisher, reason);
-                Map<String, Object> purResp = new HashMap<>();
-                purResp.put("success", ok);
-                purResp.put("bookName", bookName);
-                purResp.put("author", author);
-                purResp.put("publisher", publisher);
-                purResp.put("isbn", isbn);
-                purResp.put("reason", reason);
-                purResp.put("message", ok ? "荐购申请已提交，等待馆员处理" : "提交失败，请至少填写书名，并填写作者或推荐理由");
-
-                // 调试信息：告知搜索结果
-                if (infoMissing) {
-                    purResp.put("debug", "已尝试搜索豆瓣，author=" + author + ", publisher=" + publisher + ", isbn=" + isbn);
-                }
-                return objectMapper.writeValueAsString(purResp);
-            }
-            default:
-                return "{\"error\": \"未知工具: " + toolName + "\"}";
-        }
+        Map<String, Object> response = result.toMap();
+        response.put("message", userMessage);
+        return response;
     }
 
     // ============================================================
@@ -325,12 +121,16 @@ public class AiController {
         for (String p : new String[]{"还", "归还"}) {
             if (text.startsWith(p) || text.contains("帮我还") || text.contains("帮我归还")) {
                 String bookName = extractBookName(text, p);
+                if (bookName == null) {
+                    bookName = chatMemoryService.getLastBookName(readerId);
+                }
                 if (bookName != null) {
                     Book book = findBookByName(bookName);
                     if (book != null) {
                         try {
                             lendService.returnBook(book.getBookId(), readerId);
                             result.put("reply", "✅《" + book.getName() + "》已成功归还！📚");
+                            chatMemoryService.invalidateLastBook(readerId);
                             result.put("books", new ArrayList<>());
                             return result;
                         } catch (Exception ignored) { }
@@ -342,12 +142,17 @@ public class AiController {
         for (String p : new String[]{"借"}) {
             if (text.startsWith(p) || text.contains("帮我借") || text.contains("我想借")) {
                 String bookName = extractBookName(text, p);
+                if (bookName == null) {
+                    // 从上下文记忆中取最近提到的书名
+                    bookName = chatMemoryService.getLastBookName(readerId);
+                }
                 if (bookName != null) {
                     Book book = findBookByName(bookName);
                     if (book != null) {
                         try {
                             lendService.lendBook(book.getBookId(), readerId);
                             result.put("reply", "✅《" + book.getName() + "》借阅成功！📚");
+                            chatMemoryService.invalidateLastBook(readerId);
                         } catch (Exception e) {
                             result.put("reply", "😅 " + e.getMessage());
                         }
@@ -375,11 +180,15 @@ public class AiController {
             }
             if (text.startsWith(p) || text.contains("帮我收藏") || text.contains("我想收藏")) {
                 String bookName = extractBookName(text, p);
+                if (bookName == null) {
+                    bookName = chatMemoryService.getLastBookName(readerId);
+                }
                 if (bookName != null) {
                     Book book = findBookByName(bookName);
                     if (book != null) {
                         favoriteService.setFavorite(readerId, book.getBookId(), true);
                         result.put("reply", "✅《" + book.getName() + "》已加入我的收藏 ❤️");
+                        chatMemoryService.invalidateLastBook(readerId);
                         result.put("books", new ArrayList<>());
                         return result;
                     } else {
@@ -517,8 +326,20 @@ public class AiController {
         }
         result.put("books", books);
         if (books.isEmpty()) result.put("reply", "唔…我找了一圈没找到完全匹配的图书 😅 试试换个说法？");
-        else if (books.size() == 1) result.put("reply", "找到啦！图书馆有《" + ((Map)books.get(0)).get("name") + "》这本书 📚");
-        else result.put("reply", "帮你找到了 " + books.size() + " 本相关图书！😊");
+        else if (books.size() == 1) {
+            Map<String, Object> firstBook = (Map<String, Object>) books.get(0);
+            chatMemoryService.setLastBook(readerId,
+                    firstBook.get("name") != null ? firstBook.get("name").toString() : null,
+                    firstBook.get("bookId") != null ? Long.valueOf(firstBook.get("bookId").toString()) : null);
+            result.put("reply", "找到啦！图书馆有《" + firstBook.get("name") + "》这本书 📚");
+        } else {
+            // 搜索有多本结果，仍然记录第一本，但优先用用户发起借阅请求时的第一本
+            Map<String, Object> firstBook = (Map<String, Object>) books.get(0);
+            chatMemoryService.setLastBook(readerId,
+                    firstBook.get("name") != null ? firstBook.get("name").toString() : null,
+                    firstBook.get("bookId") != null ? Long.valueOf(firstBook.get("bookId").toString()) : null);
+            result.put("reply", "帮你找到了 " + books.size() + " 本相关图书！😊");
+        }
         return result;
     }
 
@@ -534,23 +355,6 @@ public class AiController {
             }
         }
         return null;
-    }
-
-    private boolean shouldUseFastLibraryMode(String message) {
-        if (message == null) return false;
-        String text = message.trim();
-        if (text.isEmpty()) return false;
-        String[] patterns = {
-                "帮我找", "找一本", "找几本", "搜", "搜索", "查找", "有没有",
-                "我想学习", "我想学", "我想了解", "相关的图书", "相关书籍",
-                "借", "还", "归还", "我的借阅", "我借了", "未归还",
-                "收藏", "我的收藏", "推荐几本书", "推荐一本", "推荐一些",
-                "操作系统", "人工智能", "数据库", "算法", "Java"
-        };
-        for (String p : patterns) {
-            if (text.contains(p)) return true;
-        }
-        return false;
     }
 
     private boolean isGenericRecommendationText(String text) {
@@ -596,35 +400,6 @@ public class AiController {
         return null;
     }
 
-    @SuppressWarnings("unchecked")
-    private List<Map<String, Object>> extractBooksFromMessages(List<Map<String, Object>> messages) {
-        for (Map<String, Object> m : messages) {
-            if ("tool".equals(m.get("role"))) {
-                try {
-                    Map<String, Object> data = objectMapper.readValue(String.valueOf(m.get("content")), Map.class);
-                    Object books = data.get("books");
-                    if (books instanceof List) return (List<Map<String, Object>>) books;
-                } catch (Exception ignored) {}
-            }
-        }
-        return new ArrayList<>();
-    }
-
-    private List<Map<String, Object>> toToolCallMessages(List<AiClientUtil.ToolCall> toolCalls) {
-        List<Map<String, Object>> result = new ArrayList<>();
-        for (AiClientUtil.ToolCall tc : toolCalls) {
-            Map<String, Object> function = new LinkedHashMap<>();
-            function.put("name", tc.name);
-            function.put("arguments", tc.arguments != null ? tc.arguments : "{}");
-
-            Map<String, Object> item = new LinkedHashMap<>();
-            item.put("id", tc.id);
-            item.put("type", "function");
-            item.put("function", function);
-            result.add(item);
-        }
-        return result;
-    }
 
     private Map<String, Object> msg(String role, String content) {
         Map<String, Object> m = new HashMap<>();
@@ -758,6 +533,16 @@ public class AiController {
             result.put("error", e.getMessage());
         }
         return result;
+    }
+
+    @RequestMapping("/ai/clearMemory")
+    @ResponseBody
+    public Map<String, Object> clearMemory(HttpSession session) {
+        ReaderCard rc = (ReaderCard) session.getAttribute("readercard");
+        if (rc != null) {
+            chatMemoryService.clear(rc.getReaderId());
+        }
+        return ok("记忆已清除");
     }
 
     private Map<String, Object> ok(String msg) {

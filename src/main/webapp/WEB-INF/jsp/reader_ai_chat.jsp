@@ -70,6 +70,43 @@
             border-bottom-left-radius:4px;
             box-shadow: 0 1px 6px rgba(0,0,0,0.06);
         }
+        /* ---- 思维链（AI 思考过程） ---- */
+        .thought-toggle {
+            display:inline-flex; align-items:center; gap:4px;
+            font-size:12px; color:#8c8f9c; cursor:pointer;
+            padding:3px 10px; border-radius:10px;
+            background:#f0f2f6; margin-bottom:8px;
+            transition:0.15s; user-select:none;
+        }
+        .thought-toggle:hover { background:#e4e7ee; color:#5563DE; }
+        .thought-toggle .arrow { transition:transform 0.2s; display:inline-block; }
+        .thought-toggle .arrow.open { transform:rotate(90deg); }
+        .thought-chain { display:none; margin-bottom:10px; }
+        .thought-chain.open { display:block; }
+        .thought-step {
+            padding:8px 12px; margin-bottom:6px;
+            border-left:3px solid #d0d5dd;
+            border-radius:0 6px 6px 0;
+            background:#f8f9fc; font-size:13px; line-height:1.5;
+        }
+        .thought-step.thought { border-left-color:#5563DE; }
+        .thought-step.action { border-left-color:#52c41a; }
+        .thought-step.observation { border-left-color:#fa8c16; }
+        .thought-step.final { border-left-color:#ff4d4f; }
+        .thought-step .step-label {
+            font-size:11px; font-weight:600; text-transform:uppercase;
+            letter-spacing:0.5px; margin-bottom:4px;
+        }
+        .thought-step .step-label.thought-label { color:#5563DE; }
+        .thought-step .step-label.action-label { color:#52c41a; }
+        .thought-step .step-label.observation-label { color:#fa8c16; }
+        .thought-step .step-label.final-label { color:#ff4d4f; }
+        .thought-step .step-text { color:#333; word-break:break-word; }
+        .thought-step .step-mono {
+            font-family:'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size:12px; color:#666; background:#f0f2f6;
+            padding:2px 6px; border-radius:4px; word-break:break-all;
+        }
         .msg-bubble.bot .hint-text { color:#999; font-size:13px; }
         .msg-bubble .book-item {
             padding:8px 0; border-top:1px solid #eef0f4;
@@ -229,7 +266,47 @@ function sendMessage() {
                 finish(); return;
             }
             var reply = res.reply || '为你找到 ' + (res.books ? res.books.length : 0) + ' 本相关图书';
-            var html = '<div style="margin-bottom:6px;">' + reply + '</div>';
+            var html = '';
+
+            // 思维链（AI 思考过程）
+            if (res.thoughts && res.thoughts.length > 0) {
+                html += '<div class="thought-toggle" onclick="toggleThought(this)">'
+                    + '🧠 小图的思考过程 <span class="arrow">▸</span>'
+                    + '</div>';
+                html += '<div class="thought-chain">';
+                for (var t = 0; t < res.thoughts.length; t++) {
+                    var st = res.thoughts[t];
+                    // 无工具调用时，thought 即是 final 回答中的推理部分
+                    if (st.isFinal && !st.action && res.thoughts.length === 1) {
+                        // 单一步骤：把 thought 当推理显示
+                        html += '<div class="thought-step thought">'
+                            + '<div class="step-label thought-label">💭 推理</div>'
+                            + '<div class="step-text">' + esc(st.thought) + '</div></div>';
+                    } else if (st.thought && !st.isFinal) {
+                        html += '<div class="thought-step thought">'
+                            + '<div class="step-label thought-label">💭 推理（第' + (st.round+1) + '步）</div>'
+                            + '<div class="step-text">' + esc(st.thought) + '</div></div>';
+                    }
+                    if (st.action) {
+                        html += '<div class="thought-step action">'
+                            + '<div class="step-label action-label">🔧 行动：' + esc(st.action) + '</div>'
+                            + '<div class="step-mono">' + esc(st.actionArgs || '') + '</div></div>';
+                    }
+                    if (st.observation) {
+                        html += '<div class="thought-step observation">'
+                            + '<div class="step-label observation-label">📊 观察结果</div>'
+                            + '<div class="step-text">' + esc(st.observation) + '</div></div>';
+                    }
+                    if (st.isFinal) {
+                        html += '<div class="thought-step final">'
+                            + '<div class="step-label final-label">✅ 最终回答</div>'
+                            + '<div class="step-text">' + esc(st.thought) + '</div></div>';
+                    }
+                }
+                html += '</div>';
+            }
+
+            html += '<div style="margin-bottom:6px;">' + reply + '</div>';
             if (res.books && res.books.length > 0) {
                 for (var i = 0; i < res.books.length; i++) {
                     var b = res.books[i];
@@ -280,12 +357,22 @@ function appendMsg(role, html) {
     chatBody.scrollTop = chatBody.scrollHeight;
 }
 
+function toggleThought(el) {
+    var chain = el.nextElementSibling;
+    var arrow = el.querySelector('.arrow');
+    if (chain && chain.classList.contains('thought-chain')) {
+        chain.classList.toggle('open');
+        arrow.classList.toggle('open');
+    }
+}
+
 function removeLoader(id) {
     var el = document.getElementById(id);
     if (el) { var b = el.closest('.msg-row'); if (b) b.remove(); }
 }
 
 function clearChat() {
+    $.ajax({ url: ctx + '/ai/clearMemory', method: 'POST' });
     chatBody.innerHTML = '<div class="empty-state" id="emptyState">'
         + '<div class="big-icon">📚</div>'
         + '<p>跟我说你的需求，例如：<br>'

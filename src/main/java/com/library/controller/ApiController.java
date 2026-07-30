@@ -446,9 +446,6 @@ public class ApiController {
         if (body == null || isBlank(body.message)) throw new IllegalArgumentException("请输入你的阅读需求");
         long id = readerId(request);
         String message = body.message.trim();
-        if (shouldUseSafeAi(message)) {
-            return ApiResponse.ok("已使用本地馆藏服务回答", safeAiFallback(message, id));
-        }
         try {
             Map<String, Object> result = aiController.chat(message, request.getSession());
             if (!Boolean.FALSE.equals(result.get("success"))) return ApiResponse.ok(result);
@@ -569,15 +566,6 @@ public class ApiController {
         String lower = text.toLowerCase();
         for (String word : words) if (lower.contains(word.toLowerCase())) return true;
         return false;
-    }
-
-    private boolean shouldUseSafeAi(String message) {
-        return containsAny(message, "你好", "您好", "嗨", "hello", "hi",
-                "我借", "借了哪些", "借阅情况", "借阅记录",
-                "我的收藏", "收藏了哪些", "收藏记录",
-                "推荐", "好书", "看什么",
-                "找", "搜索", "查询", "我想学", "我想学习", "我想看", "我想读", "我想了解",
-                "讲了什么", "讲什么", "内容是什么", "这本书怎么样");
     }
 
     private String fallbackKeyword(String message) {
