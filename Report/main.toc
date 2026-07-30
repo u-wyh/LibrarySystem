@@ -61,7 +61,7 @@
 \contentsline {subsection}{\numberline {9.4}对初版功能的延续与修正说明}{53}{subsection.9.4}%
 \contentsline {section}{\numberline {10}总结与展望}{54}{section.10}%
 \contentsline {section}{\numberline {11}感想}{55}{section.11}%
-\contentsline {subsection}{\numberline {11.1}陈铮天 23121751}{55}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.1}陈峥天 23121751}{55}{subsection.11.1}%
 \contentsline {subsection}{\numberline {11.2}聂冬亮 23121776}{55}{subsection.11.2}%
 \contentsline {subsection}{\numberline {11.3}邹佳乐 23121779}{56}{subsection.11.3}%
 \contentsline {subsection}{\numberline {11.4}吴宇辉 23121855}{56}{subsection.11.4}%
