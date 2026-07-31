@@ -7,41 +7,55 @@
 \usepackage{graphicx}
 \usepackage{array}
 \usepackage{tabularx}
-\usepackage{pdflscape}
 \usetikzlibrary{shapes.geometric, arrows, arrows.meta, positioning, calc, fit, backgrounds, matrix}
 
 %%-------------------------------正文开始---------------------------%%
 \begin{document}
+\raggedbottom
 
 %%-----------------------封面--------------------%%
 \cover
 
-
-\thispagestyle{empty} % 首页不显示页码
-
 %%--------------------------目录页------------------------%%
-\newpage
+\pagestyle{empty}
+\pagenumbering{gobble}
 \tableofcontents
 
 %%------------------------正文页从这里开始-------------------%%
-\newpage
+\clearpage
 %%------------------摘要-------------%%
 \begin{abstract}
+\fontsize{12pt}{20pt}\selectfont
 本报告介绍一套面向高校图书馆场景的智能图书管理系统。系统以 Spring、Spring MVC、MyBatis 和 openGauss 为核心技术栈，采用 JSP 网页端与微信小程序双入口，共用统一的业务服务和数据库。基础版本完成图书、读者、借阅、归还及批量导入导出；迭代版本进一步实现预约排队、信用约束、消息通知、收藏评论、热门榜单、荐购审核、角色权限、数据备份和统计看板。在此基础上，项目重点加入两类创新能力：一是通过大语言模型 Tool Calling 将自然语言请求转换为馆藏检索、借还查询、收藏和荐购等受控业务动作，并利用 BGE-M3 Embedding 与余弦相似度实现语义搜索；二是以 Redis 缓存热门图书、首页推荐、图书详情和公告等高频数据，并设计缓存失效与本地降级机制。并发对比实验显示，在 100 个并发用户、总计 2000 次模拟请求的场景下，平均耗时由 447.33 ms 降至 13.67 ms，降低约 96.95\%。系统同时利用 openGauss 触发器、存储过程、唯一约束和索引保证库存、预约与信用数据的一致性，最终形成覆盖“检索—借阅—预约—互动—分析—智能服务”的完整业务闭环。
 
 \noindent\textbf{关键词：}图书管理系统；openGauss；智能语义搜索；大语言模型；Redis；微信小程序
 \end{abstract}
 
-\section{规划}
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{fancy}
+\section{目的、要求和内容}
 
-\subsection{项目背景与开发目的}
+\subsection{课题目的}
 传统的手工记录或纸质图书管理模式在面对现代图书馆（如高校阅览室、社区书屋）的日常运营时，暴露出效率低下、人工登记易错、资产盘点困难以及历史数据难以统计等问题。随着馆藏量的增加和读者需求的多样化，开发一套能够实现数据精确同步与业务自动流转的管理系统显得尤为紧迫。
 
 本项目的目标是设计并实现一套结构清晰、数据一致性强的\textbf{图书管理系统（Library System）}。通过前后端全栈交互，实现图书信息的数字化管理与借阅流程的自动化流转，从而显著提升图书馆的日常运转效率。
 
 为保证系统的健壮性与业务深度，开发工作采用递进式迭代。第一阶段侧重核心业务闭环，实现用户登录、图书 CRUD、读者建档、基础借还以及数据的批量导入导出；第二阶段补充预约、信用、角色权限、消息、日志和备份等真实业务；最终阶段围绕“智能化、并发性能和多端使用”加入 AI 阅读助手、语义搜索、Redis 缓存和微信小程序。这样的推进方式使项目从可用的数据库课程作业，逐步演进为具有业务约束、智能交互和多端访问能力的完整系统。
 
-\subsection{技术选型与架构规划}
+\subsection{课题要求}
+本课题要求小组围绕真实图书馆业务完成需求分析、数据库建模、系统设计、编码实现、联调测试和文档整理，形成可以独立部署和演示的完整成果。具体要求如下：
+\begin{enumerate}
+    \item 建立图书、读者、借阅、预约、信用、消息和权限等核心数据模型，利用主键、外键、唯一约束、检查约束、索引、触发器和存储过程保证数据正确性。
+    \item 完成管理员、馆员和读者三类用户的主要业务流程，覆盖图书维护、账号管理、借阅归还、预约排队、互动评价、荐购审核和统计分析。
+    \item 按照分层架构组织 Controller、Service、DAO、MyBatis 映射和 JSP 页面，使业务逻辑、数据库访问与界面展示保持清晰边界。
+    \item 提供网页端与微信小程序端两个使用入口，并保证多端共享账号、业务规则和 openGauss 数据，避免库存与状态不一致。
+    \item 在不影响基础业务可用性的前提下，引入 AI 语义检索、受控工具调用和 Redis 缓存等扩展能力，并为外部依赖设计降级路径。
+    \item 对关键业务、权限约束和性能优化进行测试，整理部署步骤、操作方法、小组分工和个人体会，满足课程验收与后续维护需要。
+\end{enumerate}
+
+\subsection{课题内容}
 本项目采用 \textbf{Spring + Spring MVC + MyBatis} 的 Java Web 架构，并在原有服务器端渲染基础上扩展统一 JSON API：
 \begin{itemize}
     \item \textbf{表现层（UI 侧）}：网页端使用 JSP、Bootstrap 和 jQuery；移动端使用微信小程序 WXML、WXSS 和 JavaScript。两个前端入口共享同一套账号、馆藏和业务结果。
@@ -53,7 +67,7 @@
     \item \textbf{运行环境}：Java 11、Tomcat 9、openGauss 6.x 和 Redis，部署环境为 Ubuntu 22.04；微信开发者工具运行于 Windows。
 \end{itemize}
 
-\subsection{阶段性迭代规划}
+\subsubsection{阶段性迭代规划}
 项目的阶段性规划并非简单叠加页面，而是围绕数据库课程中“建模、约束、过程控制、性能优化”的核心要求逐步展开。第一阶段侧重基础业务闭环，第二阶段侧重扩展业务、数据库对象和系统管理能力，具体区分如下：
 \begin{table}[H]
 \centering
@@ -74,6 +88,52 @@
 \end{table}
 
 因此，本文既说明基础业务与数据库设计，也将 AI、Redis 和多端复用作为当前系统的重点。
+
+\clearpage
+\section{可行性报告}
+
+\subsection{引言}
+
+\subsubsection{编写目的}
+可行性分析用于判断本项目在课程周期、现有设备和小组技术能力范围内能否完成，并提前识别数据库迁移、外部服务依赖、多端联调和部署环境等风险。分析结果既用于确定系统边界，也为后续需求取舍、技术选型和验收安排提供依据。
+
+\subsubsection{课题背景}
+高校图书馆业务同时包含馆藏维护、读者服务、借阅流转和运营统计。传统人工登记难以保证库存与借阅记录同步，单一网页系统又难以满足移动查询和智能检索需求。因此，本项目在基础图书管理功能之上增加预约、信用、互动、消息、权限和智能服务，但仍将数据库中的真实业务数据与规则校验作为系统核心。
+
+\subsection{可行性分析的前提}
+
+\subsubsection{建设目标}
+系统需要在 Ubuntu 22.04 环境中完成 openGauss、Tomcat 和 Redis 的部署，通过浏览器提供管理员、馆员和读者功能，同时为微信小程序提供统一 JSON API。验收时应能够展示“查询—借阅—归还”的基础闭环，以及预约、互动、AI 检索、缓存统计和多端数据一致性等扩展能力。
+
+\subsubsection{条件、假定与限制}
+\begin{itemize}
+    \item 项目使用现有个人计算机和课程提供的开发条件，不新增专用服务器设备；演示规模以课程验收和小组联调数据为主。
+    \item openGauss、Tomcat、Redis 和 Java 开发工具均可在 Linux 环境中部署；微信小程序真机访问需要后端网络地址可达，并受开发者工具和平台域名配置限制。
+    \item 大语言模型与 Embedding 服务依赖外部网络和接口额度，不能作为基础借阅业务的唯一实现路径，服务异常时必须回退到关键词搜索或普通页面操作。
+    \item 课程项目重点验证业务完整性、数据库设计和工程实现，不替代真实图书馆的统一身份认证、财务结算、生产级容灾和隐私合规体系。
+\end{itemize}
+
+\subsubsection{决定可行性的主要因素}
+本项目能否按期完成主要取决于四个方面：现有代码能否复用并保持分层结构；数据库脚本能否重复执行且兼容 openGauss；网页端、小程序端和 AI 工具能否共用同一业务层；部署与演示步骤能否在验收环境中稳定复现。
+
+\subsection{所建议系统的可行性分析}
+
+\subsubsection{技术可行性}
+Spring MVC、MyBatis 和 JSP 已能够覆盖系统的请求路由、业务编排、数据访问与页面展示；openGauss 支持本项目需要的事务、约束、索引、触发器和存储过程；Redis 通过 Jedis 接入，可针对读多写少数据实施 Cache-Aside。微信小程序通过统一 API 复用后端 Service，大语言模型则仅负责意图理解和任务规划，实际查询与写操作仍由受控工具和原业务规则执行。上述技术均已有对应代码、配置和运行脚本，因此具备实现基础。
+
+\subsubsection{经济可行性}
+项目主要采用开源软件和现有开发设备，核心功能不依赖购买专用硬件或商业数据库授权。外部模型接口可能产生调用额度或网络成本，但系统已经提供普通关键词检索和页面操作作为降级方案，因此这部分成本不会阻断基础功能验收。对于课程项目规模，开发和部署成本处于可接受范围。
+
+\subsubsection{操作可行性}
+网页端按照管理员、馆员和读者角色提供不同导航，用户可以通过表单和按钮完成日常操作；小程序端针对移动屏幕重新组织了登录、检索、借阅、预约和个人中心等入口。部署侧提供 Makefile 和初始化脚本，将依赖检查、数据库初始化、构建和 Tomcat 部署串联起来。经过必要的账号、端口和数据库配置后，系统具备可重复演示条件。
+
+\subsubsection{维护与扩展可行性}
+控制层、业务层、DAO、MyBatis 映射和数据库脚本相互分离，新业务通常可以沿既有调用链扩展。角色权限、借阅规则和推荐权重等内容也尽量通过配置或数据表维护。当前仍需继续补充自动化测试、生产级监控和向量索引，但这些改进不会影响课程范围内的系统运行。
+
+\subsection{结论}
+综合技术、经济、操作和维护条件分析，本图书管理系统在当前课程周期和验收环境下具有可行性。项目应优先保证登录、馆藏、借还、预约和权限等核心流程稳定，再展示 AI、Redis 和微信小程序等扩展功能；对于外部接口、网络和生产环境能力，应在报告与演示中明确适用范围，避免将课程测试结果直接等同于生产部署能力。
+
+\clearpage
 \section{需求分析}
 
 为保证系统覆盖完整的图书借阅生命周期，我们将系统主要用户抽象为三类：\textbf{系统管理员（Admin）}、\textbf{馆员（Librarian）}和\textbf{读者（Reader）}。第一阶段系统主要围绕管理员与读者展开，完成基础借阅闭环；第二阶段迭代后，馆员角色被正式纳入系统，用于承接预约确认、逾期处理、荐购审核、库存盘点等具体业务。以下从功能性需求与非功能性需求两方面展开分析。
@@ -159,10 +219,10 @@
 
 \input{system_diagrams}
 
- \section{概念设计}
+\subsection{系统数据描述与概念模型}
 本系统是对现实图书馆运作流程的一个抽象建模。第一阶段已经搭起以"管理员—图书—读者—借阅"为主体的核心结构；随后又经过一轮迭代，补充了预约、信用、消息、权限、馆员以及系统运维相关的内容，整个模型比之前更加完善。
 
-  \subsection{核心实体设计}
+  \subsubsection{核心实体设计}
   \begin{enumerate}
 \item \textbf{管理员（Admin）}：属性包括管理员 ID、用户名、密码和角色标识，用来登录系统的管理后台。
 \item \textbf{馆员（Librarian）}：负责馆内日常业务处理，属性有馆员编号、工号、密码、联系方式、状态和角色信息。
@@ -184,7 +244,7 @@
 \item \textbf{图书向量（BookEmbedding）}：以图书编号为主键保存图书文本的 Embedding 向量，用于计算自然语言查询与馆藏图书之间的语义相似度。
 \end{enumerate}
 
-\subsection{实体关系分析}
+\subsubsection{实体关系分析}
 \begin{itemize}
 \item \textbf{管理员与角色权限关系}：每个管理员都属于某个系统角色，角色再关联多个权限点，由此构成"用户—角色—权限"的访问控制链。
 \item \textbf{馆员与业务流程关系}：馆员并不是直接顶替管理员，而是负责预约确认、逾期催还、荐购审核、库存盘点等日常业务性操作。
@@ -200,11 +260,12 @@
 
 最终模型在原“管理员—图书—读者—借阅”主线上，增加预约、信用、消息、互动、画像、向量、角色权限、馆员、日志和年度报告等扩展实体。AI 模型本身不作为业务数据源，模型输出只有经业务层查询或校验后才能影响这些实体。
 
-\section{逻辑设计}
+\clearpage
+\section{概要设计}
 
 系统遵循典型的三层架构（MVC 设计模式）进行详细逻辑分解，并通过拦截器、存储过程和触发器形成应用层与数据库层的协同控制。
 
-\subsection{架构分层设计}
+\subsection{系统总体架构}
 \begin{itemize}
     \item \textbf{表现层（View - JSP \& Static）}：
     \begin{itemize}
@@ -234,6 +295,22 @@
         \item \texttt{CreditInterceptor} 负责对借书和预约请求进行信用分拦截，限制信用冻结用户继续借阅。
     \end{itemize}
 \end{itemize}
+
+\subsection{模块划分与接口设计}
+根据业务职责，系统在总体设计阶段划分为基础数据管理、借阅流转、读者服务、互动推荐、智能服务和系统运维六类模块：
+\begin{itemize}
+    \item \textbf{基础数据管理模块}负责图书、分类、读者档案和账号信息，是借阅与统计功能的数据基础。
+    \item \textbf{借阅流转模块}负责借书、还书、预约排队、到馆取书、逾期处理和信用约束，并通过事务与数据库对象保证库存同步。
+    \item \textbf{读者服务模块}负责公告、消息、年度报告、借阅规则、收藏、评论、评分和荐购，使读者能够完成查询以外的持续交互。
+    \item \textbf{互动推荐模块}汇总借阅、收藏、评分和搜索行为，生成热门榜单、兴趣画像与个性化推荐结果。
+    \item \textbf{智能服务模块}封装大语言模型工具调用和 Embedding 检索，仅通过受控 Service 读取或修改真实业务数据。
+    \item \textbf{系统运维模块}负责角色权限、馆员管理、操作日志、数据备份、资产统计和 Redis 状态观察。
+\end{itemize}
+
+网页端控制器返回 JSP 视图，小程序接口统一使用 \texttt{/api/v1} 路径并返回 \texttt{code}、\texttt{message}、\texttt{data} 三个字段。两类接口最终调用同一 Service 和 DAO，通过服务端 Session 识别当前用户，使不同终端遵循相同的权限、库存和信用规则。
+
+\clearpage
+\section{详细设计}
 
 \subsection{数据库表设计}
 底层系统运行在 openGauss，将实体映射为结构化数据表，并将实体映射为结构化数据表，并分为“基础业务表”和“后续扩展表”两部分。
@@ -485,24 +562,25 @@ status & INTEGER & DEFAULT 0 & 状态 \\
     \item \textbf{小程序链路}：WXML 页面发起请求 $\rightarrow$ \texttt{request.js} 自动携带 \texttt{JSESSIONID} $\rightarrow$ \texttt{ApiController} 组合统一 JSON $\rightarrow$ 复用网页端 Service、DAO 和 openGauss。由此保证两端库存、预约和信用状态一致。
 \end{itemize}
 
-\section{系统功能介绍}
+\clearpage
+\section{程序模块}
 \subsection{身份认证与统一拦截模块}
 系统的登录流程主要由 \texttt{LoginController.java} 和 \texttt{LoginService.java} 串联完成。管理员和读者统一通过 \texttt{/login.html} 进入系统，系统会根据身份单选框分别校验 \texttt{admin} 表和 \texttt{reader\_card} 表中的账号密码信息。登录成功后，系统会将用户信息写入 \texttt{Session}，同时补充写入角色编号、角色名称以及读者信用分等辅助数据，为后续的权限拦截和信用分拦截提供上下文。
 
 和初版相比，当前登录模块已经不只是判断“能否登录成功”，还承担了后续流程初始化的任务。比如读者登录后会把信用分缓存到会话中，管理员和馆员登录后则会把角色信息写入会话，方便 \texttt{PermissionInterceptor} 统一完成访问控制。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/login_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/login_current.png}
     \caption{登录界面}
     \label{fig:index}
 \end{figure}
 
 如图所示，系统登录页面提供了统一的身份入口，用户输入账号和密码后即可进入对应的功能页面。该界面同时保留了读者注册入口，方便新用户提交基础信息。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_home_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/admin_home_current.png}
     \caption{管理员主界面}
     \label{fig:adminmain}
 \end{figure}
@@ -518,9 +596,9 @@ status & INTEGER & DEFAULT 0 & 状态 \\
     \item \textbf{扩展属性维护}：扩展版本在图书表中补充了状态、馆藏位置、书架编号和总库存等字段，使图书管理不再只停留在“能不能借出”，还可以反映“放在哪里、是否损坏、是否遗失”等更贴近实际管理的问题。
 \end{itemize}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_books_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/admin_books_current.png}
     \caption{管理员图书管理页面}
     \label{fig:adminbooks}
 \end{figure}
@@ -529,9 +607,9 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 该页面同时提供新增、编辑、删除和批量导入入口。管理员既可以逐本填写图书信息完成手工上架，也可以通过模板文件批量导入，从而提高新书集中入库的效率。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_books_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/reader_books_current.png}
     \caption{读者图书查询页面}
     \label{fig:readersearch}
 \end{figure}
@@ -543,18 +621,18 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 从实现上看，这一模块已经不只是几个独立页面的简单组合，而是通过统一的 \texttt{reader\_header.}\newline\texttt{jsp} 头部导航和异步未读消息提示，把读者侧的多个功能串联成一条连续可用的交互路径。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_home_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/reader_home_current.png}
     \caption{读者首页与功能入口}
     \label{fig:readermainnav}
 \end{figure}
 
 读者端首页采用卡片式布局集中展示各功能入口，顶部导航栏包含图书查询、我的借还、我的预约、我的信用、年度报告、个人信息和消息中心。新增入口与原有功能自然融合，整体操作路径也比较清晰。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_profile_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/reader_profile_current.png}
     \caption{读者个人中心}
     \label{fig:readerinfo}
 \end{figure}
@@ -571,18 +649,18 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 这一部分是基础系统和优化衔接最明显的模块。基础版本已经具备借还闭环，扩展版本则在此基础上进一步引入了信用约束、库存触发器和预约联动，从而把“借得出去”和“借得合理”结合了起来。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_lends_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/admin_lends_current.png}
     \caption{管理员端借还记录页面}
     \label{fig:lendlist}
 \end{figure}
 
 管理员可以在借还记录页面查看当前馆藏流转状态和历史借阅情况，并支持将业务数据导出为 CSV 文件，方便后续线下统计和留档。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_lends_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/reader_lends_current.png}
     \caption{读者“我的借还”页面}
     \label{fig:lendsuccess}
 \end{figure}
@@ -601,9 +679,9 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 从数据库课程角度看，该模块体现了”唯一约束 + 队列状态 + 触发器 + 存储过程”的综合运用：唯一约束防止重复预约，触发器负责还书后的状态流转，存储过程负责过期清理和取书确认。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_reservations_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/reader_reservations_current.png}
     \caption{读者预约排队页面}
     \label{fig:readerreservation}
 \end{figure}
@@ -623,9 +701,9 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 通过该模块，系统从”只要有库存就能借”升级为”结合信用状态判断是否允许借”，增强了借阅管理的约束性。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_credit_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/reader_credit_current.png}
     \caption{读者信用分与信用等级页面}
     \label{fig:readercredit}
 \end{figure}
@@ -641,18 +719,18 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 这两个模块使读者侧功能不再只停留在借还记录查询，而是进一步提供阅读反馈和持续通知，增强了系统的服务闭环。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_annual_report_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/reader_annual_report_current.png}
     \caption{读者年度阅读报告页面}
     \label{fig:readerannualreport}
 \end{figure}
 
 年度阅读报告通过统计读者全年的借阅数据，生成月度借阅趋势、分类偏好分布和推荐书单，为读者提供个性化的年度阅读总结。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/reader_messages_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/reader_messages_current.png}
     \caption{读者消息中心页面}
     \label{fig:readermessages}
 \end{figure}
@@ -669,61 +747,61 @@ status & INTEGER & DEFAULT 0 & 状态 \\
     \item \textbf{全馆资产看板}：\texttt{director\_dashboard.jsp} 展示馆藏总量、读者总数、月借阅量、月逾期率、月新增图书量、采购分类占比、借阅趋势和热门分类，为管理员提供整体运营视图。
 \end{itemize}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/librarian_home_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/librarian_home_current.png}
     \caption{馆员工作台}
     \label{fig:librarianhomecurrent}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_roles_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/admin_roles_current.png}
     \caption{角色权限管理页面}
     \label{fig:adminrolemgmt}
 \end{figure}
 
 角色管理页面支持系统管理员对系统角色进行维护，包括新增角色、编辑角色信息和分配权限点，实现"用户—角色—权限"的访问控制链路。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_librarians_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/admin_librarians_current.png}
     \caption{馆员账户管理页面}
     \label{fig:adminlibrarianmgmt}
 \end{figure}
 
 馆员管理页面用于管理馆员账户，支持新增、编辑、启停和删除馆员账号。馆员角色与系统管理员职责分离，馆员主要负责预约确认、逾期催还、荐购审核等日常业务。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_credit_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/admin_credit_current.png}
     \caption{管理员信用分管理页面}
     \label{fig:admincreditlist}
 \end{figure}
 
 管理员可在信用分管理页面查看所有读者的信用分、信用等级和累计借阅次数，便于发现长期逾期或异常借阅的用户。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_logs_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/admin_logs_current.png}
     \caption{系统日志查询页面}
     \label{fig:systemlog}
 \end{figure}
 
 系统日志页面记录管理员和馆员的关键操作，包括登录、借书、还书、预约管理、角色分配和备份恢复等，为系统提供完整的审计轨迹。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_backup_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/admin_backup_current.png}
     \caption{数据备份与恢复页面}
     \label{fig:databackup}
 \end{figure}
 
 数据备份与恢复功能支持管理员在线创建数据库备份、下载备份文件、删除旧备份以及从备份文件恢复数据，增强了系统的运维保障能力。
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/admin_dashboard_current.png}
+\begin{figure}[!htbp]
+\centering
+    \includegraphics[width=0.72\textwidth,height=0.29\textheight,keepaspectratio]{figures/admin_dashboard_current.png}
     \caption{全馆资产统计看板}
     \label{fig:dashboard}
 \end{figure}
@@ -735,7 +813,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 公告模块由管理员维护，支持草稿、发布、停用和按角色展示。荐购模块允许读者填写书名、作者、出版社、ISBN 与理由，馆员或管理员在后台给出通过、驳回及处理意见。AI 阅读助手也可以协助荐购，但必须先通过网络检索核实书目信息，不能仅凭模型记忆生成采购数据。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \begin{minipage}{0.48\textwidth}
     \centering
@@ -777,7 +855,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \end{tabularx}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \begin{minipage}{0.235\textwidth}
     \centering
@@ -806,7 +884,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \label{fig:weappoverview}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \begin{minipage}{0.235\textwidth}
     \centering
@@ -835,7 +913,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \label{fig:weappbusiness}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \begin{minipage}{0.235\textwidth}
     \centering
@@ -864,7 +942,7 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \label{fig:weappservices}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
   node distance=0.55cm,
@@ -885,13 +963,13 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 \label{fig:multiclient}
 \end{figure}
 
-\section{关键技术与创新设计}
+\subsection{关键技术与创新模块}
 
-\subsection{AI 阅读助手：基于 ReAct 范式的受控业务代理}
+\subsubsection{AI 阅读助手：基于 ReAct 范式的受控业务代理}
 
 传统聊天机器人只能生成文本，无法保证回答中的图书真实存在，也不能安全地执行借还业务。本项目采用 \textbf{ReAct（Reasoning + Acting）范式}构建 AI 阅读助手——让大语言模型在循环中交替进行推理（Thought）和行动（Action），观察行动结果（Observation）后继续推理，直至得出最终答案（Final Answer）。\cite{yao2023react}这一模式使模型不仅能理解自然语言意图，还能将意图分解为多步计划，逐步调用后端工具完成复杂任务。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \begin{tikzpicture}[
       node distance=0.45cm,
@@ -967,21 +1045,21 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 
 语音交互是助手体验的重要补充。网页端和微信小程序中的 AI 页面都提供了麦克风入口，用户点击后可通过浏览器的 Web Speech API 进行中文语音识别，将识别结果自动填入输入框并提交。该设计在 HTTPS 环境下、浏览器允许麦克风权限时可获得最佳体验；若当前页面不是 HTTPS、浏览器不支持语音识别或麦克风权限被拒绝，系统则自动提示并切换为文字输入，保证功能的可用性和兼容性。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.86\textwidth]{figures/reader_ai_current.png}
+    \includegraphics[width=0.72\textwidth,height=0.27\textheight,keepaspectratio]{figures/reader_ai_current.png}
     \caption{AI 阅读助手页面}
     \label{fig:aichatcurrent}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.86\textwidth]{figures/cot.png}
+    \includegraphics[width=0.58\textwidth,height=0.50\textheight,keepaspectratio]{figures/cot.png}
     \caption{AI 阅读助手多步推理以及思维链展示}
     \label{fig:aichatthought}
 \end{figure}
 
-\subsection{Embedding 智能语义搜索}
+\subsubsection{Embedding 智能语义搜索}
 普通 SQL 模糊搜索依赖字面相同。例如用户输入“我想了解计算机怎样管理内存和进程”，文本中未必出现准确书名“操作系统”，关键词匹配容易漏检。系统使用 BGE-M3 将查询和图书描述编码为 768 维向量。每本图书的向量文本由“书名、简介、作者、分类”拼接而成，结果以 JSON 存入 \texttt{book\_embedding} 表。
 
 对于查询向量 $\boldsymbol{q}$ 和第 $i$ 本图书向量 $\boldsymbol{b_i}$，相关度采用余弦相似度：
@@ -991,23 +1069,23 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 {\|\boldsymbol{q}\|_2\,\|\boldsymbol{b_i}\|_2}.
 \]
 \texttt{EmbeddingService} 在 Java 内存中遍历馆藏向量，计算相似度并按分数降序返回 Top $N$。当前馆藏规模较小，线性遍历实现简单且响应时间可接受；若未来扩展到大规模馆藏，可进一步替换为专用向量索引。Embedding API 未配置、向量表为空或请求失败时，系统自动降级为多字段关键词搜索。
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.86\textwidth]{figures/vector_search.png}
+    \includegraphics[width=0.72\textwidth,height=0.25\textheight,keepaspectratio]{figures/vector_search.png}
     \caption{智能语义检索结果展示(检索宋江得到《水浒传》)}
     \label{fig:vector_search}
 \end{figure}
-\subsection{个性化推荐引擎：基于行为与内容的混合推荐}
+\subsubsection{个性化推荐引擎：基于行为与内容的混合推荐}
 除了首页推荐和热门榜单外，系统还实现了面向单个读者的个性化推荐。推荐引擎在 \texttt{RecommendationService} 中将读者历史行为拆分为三个信号：一是根据借阅、收藏与最近浏览行为统计分类偏好，优先推荐其常访问类别的图书；二是利用已存在的图书 Embedding 和用户喜好向量，进行内容相似度检索；三是基于同作者、同分类等协同过滤规则，扩大推荐覆盖面。三个策略分别按 35\%、40\% 和 25\% 的权重进行融合，并在推荐前排除已借阅或已收藏的图书，避免重复推荐。
 
 对于每一本候选书，系统会附带简短推荐理由，例如“你借阅过计算机类图书”“内容相似推荐”或“同作者推荐”，从而让推荐结果更具有解释性。若读者当前缺少足够行为数据，系统会自动降级为热门推荐，确保功能在冷启动场景下仍可使用。该推荐能力已接入首页、年度报告和微信小程序的 AI 助手入口，读者可通过统一接口获取个性化书单。
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.86\textwidth]{figures/recommendation.png}
+    \includegraphics[width=0.58\textwidth,height=0.42\textheight,keepaspectratio]{figures/recommendation.png}
     \caption{个性化推荐结果展示}
     \label{fig:recommendation}
 \end{figure}
-\subsection{Redis Cache-Aside 与一致性处理}
+\subsubsection{Redis Cache-Aside 与一致性处理}
 首页推荐、图书详情和公告具有“读取频繁、修改较少”的特点。若每次请求都访问 openGauss，在并发情况下会产生大量重复 SQL。本项目通过 Jedis 实现统一的 \texttt{RedisCacheService}，在 \texttt{BookService} 和 \texttt{AnnouncementService} 中使用 Cache-Aside 模式：
 \begin{enumerate}
     \item 读取时先按业务键访问 Redis；命中则直接反序列化返回。
@@ -1019,17 +1097,18 @@ status & INTEGER & DEFAULT 0 & 状态 \\
 典型缓存键包括 \texttt{book:all}、\texttt{book:detail:1}、\newline
 \texttt{home:recommended:6}、\texttt{announcement:latest:4} 和按角色区分的公告键。管理员页面还提供缓存开关、状态、命中/未命中次数和并发对比实验入口，便于现场观察 Redis 是否真正生效。
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.86\textwidth]{figures/admin_statistics_redis_current.png}
+    \includegraphics[width=0.70\textwidth,height=0.29\textheight,keepaspectratio]{figures/admin_statistics_redis_current.png}
     \caption{统计大屏与 Redis 并发实验入口}
     \label{fig:rediscachecurrent}
 \end{figure}
 
-\subsection{openGauss 与应用层协同保证一致性}
+\subsubsection{openGauss 与应用层协同保证一致性}
 项目没有把所有规则都堆放在 Controller 中，而是按职责分配到不同层。应用层负责会话身份、权限、信用分、借阅上限和友好错误提示；数据库层通过唯一约束防止重复收藏和重复预约，通过触发器同步借阅记录与库存，通过存储过程完成预约取书和过期顺延。AI 和小程序都复用这一业务链，因此新增入口不会形成绕过规则的“第二套系统”。
 
-\section{系统测试与结果分析}
+\clearpage
+\section{测试用例}
 
 \subsection{测试方法}
 测试分为静态检查、接口测试、业务流程测试、异常测试和并发性能测试。基础功能采用管理员、馆员、学生和教师等预置账号，分别验证允许路径和拒绝路径；小程序接口使用真实 \texttt{JSESSIONID} 串联登录后的连续请求；AI 模块同时测试正常模型调用和关闭外部服务后的降级结果。
@@ -1086,7 +1165,8 @@ Redis & 冷缓存可回源并写入，修改数据后相关键失效，断开 Re
 \subsection{测试局限与改进方向}
 目前语义向量采用数据库文本存储并在 Java 内存中线性计算，适合当前小规模馆藏；数据量显著增加后，需要使用向量索引或独立检索服务。缓存序列化使用 Java 对象序列化，跨版本兼容性有限，后续可改用 JSON。小程序目前完成开发工具和测试环境联调，正式发布仍需备案 HTTPS 域名、合法域名配置、正式 AppID 和微信平台审核。后续还可以补充 JUnit/MockMvc 自动回归测试与独立压测工具，对接口正确性、并发写入和长时间稳定性进行持续验证。
 
-\section{使用说明}
+\clearpage
+\section{用户手册}
 
 为了保证本项目程序在评测环境与现场演示时的顺利运行，下面给出环境配置、部署流程与主要操作指引。与初版相比，当前版本在数据库初始化时需要同时导入基础脚本与后续迁移脚本，因此在部署步骤上也有所调整。
 
@@ -1126,7 +1206,10 @@ Redis & 冷缓存可回源并写入，修改数据后相关键失效，断开 Re
     \item \textbf{推荐演示路径}：基础功能只演示一条“查询—借阅—归还”联动链；随后重点演示自然语言语义搜索、AI 查询真实馆藏并执行受控业务，以及管理员统计页中 Redis 开关和并发对比结果；最后用小程序展示同一账号和数据。
 \end{enumerate}
 
-\section{总结与展望}
+\clearpage
+\section{个人体会}
+
+\subsection{项目总结与展望}
 
 本项目完成了一套面向高校图书馆场景的多角色、多端智能图书管理系统。系统以 openGauss 为业务数据底座，使用 Spring、Spring MVC 与 MyBatis 组织应用逻辑，在图书、读者和借还等基础功能之上，进一步实现预约排队、信用约束、消息通知、互动评价、荐购审核、年度报告、角色权限、馆员工作台、日志备份和统计看板，形成了较完整的图书馆业务闭环。网页端与微信小程序端共用 Service 和数据库，避免了多端重复实现导致的库存和状态不一致。
 
@@ -1134,9 +1217,18 @@ Redis & 冷缓存可回源并写入，修改数据后相关键失效，断开 Re
 
 系统仍有继续完善的空间。后续可把内存线性向量计算迁移至专业向量索引，引入更完整的 JUnit、MockMvc 和持续集成测试，并通过 HTTPS 域名、正式 AppID 和微信审核完成小程序发布。在更大规模部署中，还应继续验证缓存击穿、并发写入、数据库主备与长时间运行稳定性。通过本次实践，小组不仅完成了功能开发，也对数据库一致性、分层架构、多端接口、智能服务边界和性能实验形成了更系统的认识。
 
-\section{感想}
+\subsection{吴宇辉（组长） 23121855}
+本次项目中，我主要负责公告管理、首页推荐、借阅规则、用户画像和图书荐购等图书馆业务模块，同时参与项目实践报告的编写、内容整理与最终校对。这些功能虽然不像借还操作那样直接改变库存，但承担了信息发布、规则配置、兴趣分析和馆藏需求反馈等任务，是连接读者服务与后台管理的重要部分。通过本次开发，我更加清楚地认识到，一个完整的信息系统不仅要实现核心业务，还需要考虑配置管理、状态流转、数据反馈和后续维护。
 
-\subsection{陈峥天 23121751}
+在借阅规则模块的实现过程中，我对“可配置规则”有了更深入的理解。借阅数量、借阅期限、逾期费用和最低信用分等参数如果直接写在代码中，不仅修改困难，也容易造成不同模块之间的判断标准不一致。因此，我们将这些规则保存到数据库，由业务层统一读取和校验。这个过程让我体会到，良好的系统设计应尽量减少散落的硬编码，使业务规则能够集中维护，并保证网页端、小程序端和 AI 助手执行相同的约束。
+
+公告、推荐、用户画像和荐购功能也让我更加熟悉从 Controller、Service、DAO、MyBatis 到 openGauss 的完整调用链。公告需要考虑发布状态和目标角色，首页推荐必须建立在真实馆藏和用户行为数据之上，用户画像需要从借阅、收藏和分类偏好中提取信息，而荐购则要经历读者提交、馆员审核和结果反馈等状态变化。开发这些模块时，我逐渐认识到，页面能够显示只是第一步，更重要的是确保请求参数、权限、数据库记录和业务状态始终保持一致。
+
+除功能开发外，实践报告的编写也是我在本项目中的一项重要工作。整理报告时，我重新检查了需求分析、系统流程、数据库表结构、E-R 关系、功能截图和测试结果，并对照实际代码核实文字描述是否准确。这个过程帮助我从整体角度重新理解了项目，也发现了部分旧截图、旧功能说明和当前程序之间的差异。由此我认识到，项目文档并不是开发结束后的简单总结，而是检验系统设计是否清晰、实现是否完整的重要手段。
+
+通过本次小组实践，我进一步体会到团队协作中接口约定和信息同步的重要性。一个模块的输出往往会成为其他模块的输入，例如用户画像会影响首页推荐，借阅规则会影响网页端、小程序端和 AI 工具的业务执行，荐购结果还需要通过消息或页面反馈给读者。今后如果继续完善系统，我希望补充更加系统的自动化测试和数据校验，并在开发过程中同步维护设计文档，减少功能实现、界面展示和报告说明之间的偏差。
+
+\subsection{陈峥天（组员） 23121751}
 本次智能图书管理系统实验中，我主要负责到期与逾期提醒、统计看板以及 Redis 高并发优化相关功能的开发。通过参与这些模块的设计和实现，我对一个完整业务系统从功能开发到性能优化的过程有了更加直观的认识。
 
 在 Redis 缓存优化部分，最开始我的理解比较简单，认为加入 Redis 后主要就是减少数据库访问、提高查询速度。但在实际实现过程中，我发现缓存并不是简单地把数据存进去，而需要考虑很多实际问题，例如哪些数据适合缓存、缓存多久更新一次、数据发生变化后如何保证一致性，以及 Redis 不可用时系统如何继续运行。通过这一过程，我对缓存机制有了更深入的理解，也认识到性能优化需要结合具体业务场景，而不是盲目添加技术组件。
@@ -1146,7 +1238,7 @@ Redis & 冷缓存可回源并写入，修改数据后相关键失效，断开 Re
 在开发到期与逾期提醒、统计看板功能时，我进一步理解了业务需求和技术实现之间的关系。例如，提醒功能需要结合借阅时间和归还状态进行判断，而统计看板需要对业务数据进行整理和分析。相比单独完成一个功能模块，完整系统开发需要考虑不同模块之间的数据交互和整体运行效果。
 
 通过本次实验，我不仅熟悉了 Spring、MyBatis、Redis 和 openGauss 等技术在实际项目中的使用方式，也提升了分析问题和解决问题的能力。实验过程中也发现了一些不足，例如对于系统整体架构的理解还不够深入，对性能测试的方法掌握还比较有限。后续学习中，我希望进一步加强对数据库优化、系统设计以及实际工程开发流程的理解。
-\subsection{聂冬亮 23121776}
+\subsection{聂冬亮（组员） 23121776}
 本次项目中，我主要负责 AI 阅读助手“小图”、智能语义检索以及个性化推荐系统等模块的设计与实现。在开发过程中，我最大的收获是认识到，AI 技术真正落地并产生实际价值，并不只是依赖模型本身的能力，而是需要将大语言模型、算法模型与具体业务场景结合，构建完整、可靠的智能应用系统。
 
 在 AI 阅读助手“小图”的设计与实现过程中，我深入理解了大语言模型在实际业务系统中的应用方式。大语言模型擅长自然语言理解、用户意图识别和任务规划，但仅依靠模型生成回答难以保证业务结果的准确性。因此，我们采用 ReAct 智能体架构，将大模型的推理能力与系统工具调用能力结合，使模型能够根据用户需求自主规划任务，并调用后端接口完成具体操作。在这一过程中，我认识到，大模型更适合作为系统中的智能决策层，而图书信息、库存状态、用户借阅记录等关键数据仍需要由可信数据库管理；对于借书、还书、荐购等操作，也必须结合业务规则进行校验，保证系统执行的可靠性。
@@ -1158,7 +1250,7 @@ Redis & 冷缓存可回源并写入，修改数据后相关键失效，断开 Re
 此外，在实现语音输入、自动荐购、自动收藏、自动借阅和自动归还等功能的过程中，我进一步认识到，一个完整的 AI 助手并不是简单接入大语言模型接口，而是一套由多个模块协同组成的智能交互系统。从用户输入到最终结果，需要经历 意图理解、信息检索、业务校验、工具调用和结果反馈等多个环节。大模型负责理解和规划，业务系统负责执行和约束，只有各部分协同工作，AI 才能真正服务于实际需求。
 
 在项目开发过程中，我也深刻认识到了工程系统中稳定性和容错能力的重要性。实际运行环境中，外部模型 API、Embedding 服务以及语音识别功能都可能受到网络、权限或运行环境影响。因此，智能系统不能完全依赖单一模型服务，而需要设计合理的降级方案。例如，当语义检索服务不可用时，系统可以切换到基于关键词和字段权重的传统搜索方式；当大模型接口异常时，也可以通过规则匹配完成部分基础功能。这些实践让我进一步理解了 AI 应用不仅需要先进的模型能力，也需要关注系统可靠性、可维护性以及工程落地能力。
-\subsection{邹佳乐 23121779}
+\subsection{邹佳乐（组员） 23121779}
 本次项目中，我主要负责微信小程序端开发以及统一 JSON API 的适配工作。在网页版各项读者功能基本完成后，我将登录注册、图书查询、图书详情、借阅归还、预约、收藏评论、消息、个人信息、年度报告等功能同步到小程序，并根据手机屏幕重新组织页面和导航。后端接口继续使用项目原有的业务层和数据库，因此读者在网页端和小程序端可以使用同一个账号，看到相同的馆藏、借阅记录和个人数据。在开发过程中，我也整理了小程序接口和运行说明，方便其他成员了解小程序与后端之间的关系。
 
 微信小程序为系统增加了一个更加便捷的移动端入口。用户不需要另外下载安装应用，也不必每次通过浏览器查找并进入网页，在微信中就可以完成图书查询、借阅预约和查看个人记录等操作。图书馆系统的使用场景比较零散，读者可能在教室、宿舍或图书馆中临时查询一本书，小程序更符合这种随时使用的需求。它也让项目从主要面向电脑浏览器的管理系统，扩展为同时支持电脑和手机的多端系统，使已经完成的业务功能能够以更方便的方式提供给读者。
@@ -1167,55 +1259,62 @@ Redis & 冷缓存可回源并写入，修改数据后相关键失效，断开 Re
 
 完成这部分工作后，我对一个完整项目从需求分析、分工开发到联调验收的过程有了更清楚的认识。个人完成的模块需要建立在其他成员成果之上，接口约定、数据结构和修改范围都会影响整个系统。遇到问题时，先了解原有设计并与负责相关模块的成员沟通，往往比直接改动代码更稳妥。这次实践让我认识到，团队项目除了要求每个人完成自己的任务，还需要在开发过程中及时同步进度、保持接口一致，并在最后阶段共同测试和整理文档。只有各个模块能够稳定配合，个人完成的功能才能真正成为完整系统的一部分。
 
-\subsection{吴宇辉 23121855}
-本次项目中，我主要负责公告管理、首页推荐、借阅规则、用户画像和图书荐购等图书馆业务模块，同时参与项目实践报告的编写、内容整理与最终校对。这些功能虽然不像借还操作那样直接改变库存，但承担了信息发布、规则配置、兴趣分析和馆藏需求反馈等任务，是连接读者服务与后台管理的重要部分。通过本次开发，我更加清楚地认识到，一个完整的信息系统不仅要实现核心业务，还需要考虑配置管理、状态流转、数据反馈和后续维护。
+\subsection{苏志昊（组员） 23121876}
+本次项目中，我主要负责图书互动模块，包括收藏、评论、评分、热门榜单和读者行为记录，并完成相应的数据表、DAO、MyBatis 映射、Service、Controller 与页面联调。开始开发前，我以为互动功能主要是增加几个按钮和展示列表，真正实现后才认识到，这类功能虽然不直接处理借还库存，却会持续积累用户数据，既要保证每一次操作正确，也要为画像、推荐和运营分析提供可信输入。
 
-在借阅规则模块的实现过程中，我对“可配置规则”有了更深入的理解。借阅数量、借阅期限、逾期费用和最低信用分等参数如果直接写在代码中，不仅修改困难，也容易造成不同模块之间的判断标准不一致。因此，我们将这些规则保存到数据库，由业务层统一读取和校验。这个过程让我体会到，良好的系统设计应尽量减少散落的硬编码，使业务规则能够集中维护，并保证网页端、小程序端和 AI 助手执行相同的约束。
+收藏功能首先让我理解了幂等性和数据库约束的重要性。同一读者不应重复收藏同一本书，因此系统既在 \texttt{favorite} 表上设置读者与图书的联合唯一约束，也在业务层先判断当前状态；当请求状态与数据库一致时直接返回，避免重复插入。评论和评分则需要同步保存：评分必须在 1 至 5 分之间，评论不能为空且不能超过 1000 字，同一读者对同一本书再次提交时更新原记录。为防止只保存评分或只保存评论，两个写操作被放在同一事务中。这个过程让我体会到，前端校验只能改善使用体验，真正的数据边界仍应由 Service 与数据库共同保证。
 
-公告、推荐、用户画像和荐购功能也让我更加熟悉从 Controller、Service、DAO、MyBatis 到 openGauss 的完整调用链。公告需要考虑发布状态和目标角色，首页推荐必须建立在真实馆藏和用户行为数据之上，用户画像需要从借阅、收藏和分类偏好中提取信息，而荐购则要经历读者提交、馆员审核和结果反馈等状态变化。开发这些模块时，我逐渐认识到，页面能够显示只是第一步，更重要的是确保请求参数、权限、数据库记录和业务状态始终保持一致。
+热门榜单的实现使我进一步理解了统计口径对结果的影响。系统分别提供借阅榜、收藏榜、评分榜和综合热度榜，综合热度由借阅次数、收藏次数和评分总量共同计算，并设置稳定的次级排序，避免相同分数时结果无规律变化。读者的搜索、浏览、借阅、收藏、取消收藏、评分和评论也会记录为统一行为事件。考虑到行为采集属于辅助分析，采集异常时不应阻断原有借阅或收藏流程，因此服务层对记录失败进行了隔离，并限制后台查询数量。这让我认识到，数据分析模块不仅要“记录得多”，还要明确口径、失败边界和对核心业务的影响。
 
-除功能开发外，实践报告的编写也是我在本项目中的一项重要工作。整理报告时，我重新检查了需求分析、系统流程、数据库表结构、E-R 关系、功能截图和测试结果，并对照实际代码核实文字描述是否准确。这个过程帮助我从整体角度重新理解了项目，也发现了部分旧截图、旧功能说明和当前程序之间的差异。由此我认识到，项目文档并不是开发结束后的简单总结，而是检验系统设计是否清晰、实现是否完整的重要手段。
+联调过程中，我也遇到过 openGauss 字段别名与 MyBatis 映射不一致导致行为分析页面报错的问题。通过阅读异常中的实际 SQL、核对返回列名和 Java 属性名，最终使用明确的双引号别名统一 \texttt{behaviorCount}、\texttt{readerCount} 等字段。相比只看页面现象，这次排查让我学会沿着“浏览器请求—Controller—Service—Mapper—数据库”逐层定位问题，也更加重视 SQL 在不同数据库中的兼容细节。
 
-通过本次小组实践，我进一步体会到团队协作中接口约定和信息同步的重要性。一个模块的输出往往会成为其他模块的输入，例如用户画像会影响首页推荐，借阅规则会影响网页端、小程序端和 AI 工具的业务执行，荐购结果还需要通过消息或页面反馈给读者。今后如果继续完善系统，我希望补充更加系统的自动化测试和数据校验，并在开发过程中同步维护设计文档，减少功能实现、界面展示和报告说明之间的偏差。
+互动数据最终还会被用户画像、首页推荐和 AI 收藏工具使用，这使我体会到小组协作中的接口约定十分重要。自己的表结构、返回字段或统计规则发生变化，都可能影响其他成员负责的模块。通过这次实践，我不仅熟悉了 Spring、MyBatis 和 openGauss 的完整调用链，也形成了先定义数据规则、再实现业务、最后联调验证的开发习惯。后续如果继续完善，我希望增加评论审核与反刷机制，为榜单加入时间衰减和可配置权重，并补充重复请求、事务回滚和并发收藏等自动化测试，使互动模块在更复杂场景下仍保持稳定。
 
-\subsection{苏志昊 23121876}
-我主要负责收藏、评论、评分、热门榜单和读者行为数据。实现这些功能时，我体会到互动功能并不是简单增加几个按钮，而是要处理重复收藏、评分范围、评论状态和数据统计口径等细节。通过数据库唯一约束与业务层校验配合，系统能够保持互动数据的正确性。
-
-行为数据还成为画像和推荐的输入，这让我理解了不同模块之间的数据依赖。只有先把搜索、浏览、借阅、收藏和评分记录准确，后续的热门榜单和推荐理由才有可信基础。
-
-\section{小组分工}
+\clearpage
+\section*{小组分工}
+\addcontentsline{toc}{section}{小组分工}
 \renewcommand{\arraystretch}{1.3}
 
 \begin{table}[H]
 \centering
-\caption{成员分工}
 \footnotesize
-\begin{tabularx}{\textwidth}{p{1.6cm} p{1.8cm} X}
+\begin{tabularx}{\textwidth}{p{1.4cm} p{1.5cm} p{1.8cm} X}
 \toprule
-\textbf{成员姓名} & \textbf{学号} & \textbf{分工} \\
+\textbf{身份} & \textbf{姓名} & \textbf{学号} & \textbf{主要工作} \\
 \midrule
-陈峥天 & 23121751 &
+组长 & 吴宇辉 & 23121855 &
+负责小组协调、图书馆业务管理与实践报告编写；实现公告管理、首页推荐、借阅规则配置、用户兴趣画像和图书荐购及审核流程，并承担报告内容整理与最终校对。 \\
+组员 & 陈峥天 & 23121751 &
 负责借阅提醒、统计与性能优化；实现到期/逾期通知、统计大屏、Redis Cache-Aside、缓存失效与并发对比实验。 \\
-聂冬亮 & 23121776 &
+组员 & 聂冬亮 & 23121776 &
 负责 AI 阅读助手、智能语义搜索与推荐算法；实现 LLM Tool Calling、BGE-M3 Embedding、向量检索、推荐降级和 AI 权限接入，同时参与报告撰写与润色。 \\
-邹佳乐 & 23121779 &
+组员 & 邹佳乐 & 23121779 &
 负责微信小程序；实现 19 个读者端页面、35 个统一 JSON 业务端点、Session/Cookie 会话保持和多端业务联调。 \\
-吴宇辉 & 23121855 &
-负责图书馆业务管理与实践报告编写；实现公告管理、首页推荐、借阅规则配置、用户兴趣画像和图书荐购及审核流程，并承担报告内容整理与最终校对。 \\
-苏志昊 & 23121876 &
+组员 & 苏志昊 & 23121876 &
 负责图书互动模块；实现收藏、评论、评分、热门榜单和读者行为记录，为用户画像与推荐提供真实行为数据。 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{参考资料}
-\begin{thebibliography}{9}
-\bibitem{opengauss} openGauss Community. \textit{openGauss Documentation}.
-\bibitem{springmvc} VMware. \textit{Spring Framework Reference Documentation}.
-\bibitem{mybatis} MyBatis Team. \textit{MyBatis 3 User Guide}.
-\bibitem{redis} Redis Ltd. \textit{Redis Documentation}.
-\bibitem{wechat} 腾讯. \textit{微信开放文档：小程序开发指南}.
-\bibitem{bgem3} Chen J, Xiao S, Zhang P, et al. BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings, 2024.
-\bibitem{yao2023react} Yao S, Zhao J, Yu D, et al. ReAct: Synergizing Reasoning and Acting in Language Models, ICLR, 2023.
+\clearpage
+\renewcommand{\refname}{参考文献}
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{参考文献}
+\small
+\setlength{\itemsep}{0.6em}
+\bibitem{opengauss}
+openGauss Community. openGauss Documentation[EB/OL]. [2026-07-31]. \url{https://docs.opengauss.org/en/}.
+\bibitem{springmvc}
+VMware, Inc. Spring Framework Documentation[EB/OL]. [2026-07-31]. \url{https://docs.spring.io/spring-framework/reference/index.html}.
+\bibitem{mybatis}
+MyBatis.org. MyBatis 3 Reference Documentation[EB/OL]. [2026-07-31]. \url{https://mybatis.org/mybatis-3/}.
+\bibitem{redis}
+Redis Ltd. Redis Documentation[EB/OL]. [2026-07-31]. \url{https://redis.io/docs/latest/}.
+\bibitem{wechat}
+腾讯. 微信开放文档：小程序开发指南[EB/OL]. [2026-07-31]. \url{https://developers.weixin.qq.com/miniprogram/dev/framework/}.
+\bibitem{bgem3}
+CHEN J, XIAO S, ZHANG P, et al. BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation[EB/OL]. 2024[2026-07-31]. \url{https://arxiv.org/abs/2402.03216}.
+\bibitem{yao2023react}
+YAO S, ZHAO J, YU D, et al. ReAct: Synergizing Reasoning and Acting in Language Models[C/OL]//International Conference on Learning Representations. 2023[2026-07-31]. \url{https://openreview.net/forum?id=WE_vluYUL-X}.
 \end{thebibliography}
 \end{document}

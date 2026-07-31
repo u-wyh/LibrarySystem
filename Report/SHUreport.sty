@@ -12,8 +12,14 @@
 
 \ProvidesPackage{SHUreport}
 
-%%页边距
-\RequirePackage[left=2.50cm, right=2.50cm, top=2.50cm, bottom=2.50cm]{geometry}
+%%页边距：与课程报告 Word 模板的正文页面一致
+\RequirePackage[
+    left=3.175cm,
+    right=3.175cm,
+    top=2.54cm,
+    bottom=2.54cm,
+    footskip=1.84cm
+]{geometry}
 
 %%一些必要的宏包
 \RequirePackage[unicode=true,colorlinks,urlcolor=black,linkcolor=black,bookmarksnumbered=true]{hyperref}
@@ -28,13 +34,124 @@
 \RequirePackage{makeidx}
 \RequirePackage{xcolor}
 \RequirePackage{fontspec}
-\RequirePackage{subfigure}
+\RequirePackage{setspace}
+\RequirePackage{caption}
+\RequirePackage{tocloft}
+\RequirePackage{chngcntr}
+\RequirePackage{etoolbox}
+\RequirePackage{tikz}
 \PassOptionsToPackage{hyphens}{url}
 \RequirePackage{hyperref}
 \RequirePackage{tcolorbox}
 
+%% Word 模板使用宋体、黑体、隶书和 Times New Roman。
+%% 在 WSL 中直接读取 Windows 字体，若文件不存在则退回 TeX Live 字体。
+\IfFileExists{/mnt/c/Windows/Fonts/simsun.ttc}{
+    \setmainfont[
+        Path=/mnt/c/Windows/Fonts/,
+        BoldFont=timesbd.ttf,
+        ItalicFont=timesi.ttf,
+        BoldItalicFont=timesbi.ttf
+    ]{times.ttf}
+    \setCJKmainfont[
+        Path=/mnt/c/Windows/Fonts/,
+        AutoFakeBold=2
+    ]{simsun.ttc}
+    \setCJKsansfont[
+        Path=/mnt/c/Windows/Fonts/,
+        AutoFakeBold=2
+    ]{simhei.ttf}
+    \setCJKfamilyfont{zhsong}[
+        Path=/mnt/c/Windows/Fonts/,
+        AutoFakeBold=2
+    ]{simsun.ttc}
+    \setCJKfamilyfont{zhhei}[
+        Path=/mnt/c/Windows/Fonts/,
+        AutoFakeBold=2
+    ]{simhei.ttf}
+    \setCJKfamilyfont{zhkai}[
+        Path=/mnt/c/Windows/Fonts/
+    ]{simkai.ttf}
+    \setCJKfamilyfont{zhfs}[
+        Path=/mnt/c/Windows/Fonts/
+    ]{simfang.ttf}
+    \newCJKfontfamily\coverlishu[
+        Path=/mnt/c/Windows/Fonts/,
+        AutoFakeBold=2
+    ]{simli.ttf}
+}{
+    \setmainfont{TeX Gyre Termes}
+    \newCJKfontfamily\coverlishu{FandolKai}
+}
+
+%% 正文：宋体/Times New Roman 小四，固定 20 磅行距，首行缩进两字符
+\AtBeginDocument{
+    \songti
+    \fontsize{12pt}{20pt}\selectfont
+    \setlength{\parindent}{2em}
+    \setlength{\parskip}{0pt}
+    \setlength{\emergencystretch}{2em}
+}
+
 %% 更改摘要二字的样式
-\renewcommand{\abstractname}{\textbf{\large {摘\quad 要}}} 
+\renewcommand{\abstractname}{\heiti\bfseries\fontsize{18pt}{18pt}\selectfont 摘\quad 要}
+\AtBeginEnvironment{abstract}{\fontsize{12pt}{20pt}\selectfont}
+
+%% 章节标题：严格对应 Word 模板中的黑体小二、四号和小四
+\ctexset{
+    section = {
+        name = {第,章},
+        number = \chinese{section},
+        aftername = \quad,
+        format = \centering\heiti\bfseries\fontsize{18pt}{18pt}\selectfont,
+        beforeskip = 13pt,
+        afterskip = 8.15pt
+    },
+    subsection = {
+        format = \raggedright\heiti\fontsize{14pt}{20pt}\selectfont,
+        beforeskip = 8.15pt,
+        afterskip = 8.15pt
+    },
+    subsubsection = {
+        format = \raggedright\heiti\fontsize{12pt}{20pt}\selectfont,
+        beforeskip = 8.15pt,
+        afterskip = 8.15pt
+    }
+}
+
+%% 目录标题与条目字号
+\renewcommand{\contentsname}{\makebox[\textwidth][c]{目\hspace{2em}录}}
+\renewcommand{\cfttoctitlefont}{\heiti\bfseries\fontsize{18pt}{18pt}\selectfont}
+\renewcommand{\cftaftertoctitle}{}
+\setlength{\cftbeforetoctitleskip}{13pt}
+\setlength{\cftaftertoctitleskip}{8.15pt}
+\renewcommand{\cftsecfont}{\heiti\fontsize{14pt}{21pt}\selectfont}
+\renewcommand{\cftsecpagefont}{\heiti\fontsize{14pt}{21pt}\selectfont}
+\renewcommand{\cftsubsecfont}{\songti\fontsize{12pt}{20pt}\selectfont}
+\renewcommand{\cftsubsecpagefont}{\rmfamily\fontsize{12pt}{20pt}\selectfont}
+\renewcommand{\cftsubsubsecfont}{\songti\fontsize{11pt}{18pt}\selectfont}
+\renewcommand{\cftsubsubsecpagefont}{\rmfamily\fontsize{11pt}{18pt}\selectfont}
+\setlength{\cftbeforesecskip}{5pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftbeforesubsubsecskip}{0pt}
+\setlength{\cftsecindent}{0pt}
+\setlength{\cftsubsecindent}{1.5em}
+\setlength{\cftsubsubsecindent}{3em}
+
+%% 图题、表题及编号按章编排；题注比正文小一号
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\DeclareCaptionFont{reportcaption}{\songti\fontsize{10.5pt}{15pt}\selectfont}
+\captionsetup{
+    font=reportcaption,
+    labelsep=space,
+    justification=centering,
+    singlelinecheck=true,
+    skip=4pt
+}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
 
 %可固定下划线长度
 \makeatletter
@@ -44,9 +161,9 @@
 
  \hypersetup{
      colorlinks=true,
-     linkcolor=blue,
-     filecolor=blue,      
-     urlcolor=Magenta,
+     linkcolor=black,
+     filecolor=black,
+     urlcolor=black,
      citecolor=black,
  }
 
@@ -97,50 +214,76 @@
 \end{center}
 }
 
-%%页眉设置
+%% 页眉页脚：模板正文无页眉，仅在页脚居中显示页码
 \pagestyle{fancy}
-\fancyhead[L]{}%%留空则不显示
-\fancyhead[C]{\fangsong 计算机应用大型作业实践报告}%%留空则不显示
-\fancyhead[R]{}%%留空则不显示
-
-
-%封面页设置
-{   
-    \title{
-    \begin{center}
-    \includegraphics[width=0.35\textwidth]{figures/SHU_logo.pdf}
-    \end{center}
-    \vspace{1.6cm}
-    \heiti \Huge \textbf{{计算机应用大型作业实践报告}} \par
-    \vspace{0.5cm}
-    \heiti \Large {\underline{图书管理系统}}
-    \vspace{1.8cm} }%标题
-
-    \author{
-    \vspace{0.2cm}
-    {\kaishu\Large 学院\ \dlmu[9cm]{上海大学计算机工程与科学学院}}
-    \vspace{0.35cm}\\
-    \vspace{0.2cm}
-    {\kaishu\Large 小组成员}
-    \vspace{0.2cm}\\
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{>{\kaishu\Large}c>{\kaishu\Large}c}
-    \toprule
-    姓名 & 学号 \\
-    \midrule
-    陈峥天 & 23121751 \\
-    聂冬亮 & 23121776 \\
-    邹佳乐 & 23121779 \\
-    吴宇辉 & 23121855 \\
-    苏志昊 & 23121876 \\
-    \bottomrule
-    \end{tabular}
-        }
-    \date{\today} % 默认为今天的日期，可以注释掉不显示日期
+\fancyhf{}
+\fancyfoot[C]{\rmfamily\fontsize{12pt}{12pt}\selectfont\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\rmfamily\fontsize{12pt}{12pt}\selectfont\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
 }
 
-%%在这里可更改封面logo
+
+%% 封面页设置：按 Word 模板中各元素的实际坐标、字号和字体排版
 \newcommand{\cover}{
-%%封面校名logo，图片都在figures文件夹里
-\maketitle
+\begin{titlepage}
+    \thispagestyle{empty}
+    \null
+    \begin{tikzpicture}[remember picture,overlay]
+        \node[anchor=north] at ([yshift=-85.7pt]current page.north)
+            {\coverlishu\bfseries\fontsize{42pt}{42pt}\selectfont 上海大学};
+        \node[anchor=north] at ([yshift=-142.55pt]current page.north)
+            {\coverlishu\fontsize{36pt}{36pt}\selectfont 计算机工程与科学学院};
+        \node[anchor=north] at ([yshift=-190.25pt]current page.north)
+            {\coverlishu\fontsize{36pt}{36pt}\selectfont 计算机应用大型作业};
+        \node[anchor=north] at ([yshift=-235.95pt]current page.north)
+            {\coverlishu\fontsize{36pt}{36pt}\selectfont 实践报告};
+
+        % 直接使用 Word 模板内嵌校徽，并保持模板中的非等比尺寸。
+        \node[anchor=north] at ([yshift=-277.2pt]current page.north)
+            {\includegraphics[width=2.04cm,height=3.36cm]{figures/SHU_logo_reference.jpeg}};
+
+        \node[anchor=north west] at
+            ([xshift=3.628cm,yshift=-388.8pt]current page.north west)
+            {\coverlishu\fontsize{22pt}{22pt}\selectfont
+             课题名称：\underline{\makebox[8.55cm][c]{\fontsize{18pt}{22pt}\selectfont 图书管理系统}}};
+
+        \node[anchor=north west] at
+            ([xshift=5.425cm,yshift=-419.5pt]current page.north west)
+            {\songti\bfseries\fontsize{16pt}{16pt}\selectfont
+             组长：\hspace{0.12cm}学号\underline{\makebox[2.2cm][c]{23121855}}\hspace{0.12cm}
+             姓名\underline{\makebox[2.2cm][c]{吴宇辉}}\hspace{0.12cm}成绩：};
+        \node[anchor=north west] at
+            ([xshift=5.425cm,yshift=-450.65pt]current page.north west)
+            {\songti\bfseries\fontsize{16pt}{16pt}\selectfont
+             组员：\hspace{0.12cm}学号\underline{\makebox[2.2cm][c]{23121751}}\hspace{0.12cm}
+             姓名\underline{\makebox[2.2cm][c]{陈峥天}}\hspace{0.12cm}成绩：};
+        \node[anchor=north west] at
+            ([xshift=7.126cm,yshift=-481.75pt]current page.north west)
+            {\songti\bfseries\fontsize{16pt}{16pt}\selectfont
+             学号\underline{\makebox[2.2cm][c]{23121776}}\hspace{0.12cm}
+             姓名\underline{\makebox[2.2cm][c]{聂冬亮}}\hspace{0.12cm}成绩：};
+        \node[anchor=north west] at
+            ([xshift=7.126cm,yshift=-512.9pt]current page.north west)
+            {\songti\bfseries\fontsize{16pt}{16pt}\selectfont
+             学号\underline{\makebox[2.2cm][c]{23121779}}\hspace{0.12cm}
+             姓名\underline{\makebox[2.2cm][c]{邹佳乐}}\hspace{0.12cm}成绩：};
+        \node[anchor=north west] at
+            ([xshift=7.126cm,yshift=-544.3pt]current page.north west)
+            {\songti\bfseries\fontsize{16pt}{16pt}\selectfont
+             学号\underline{\makebox[2.2cm][c]{23121876}}\hspace{0.12cm}
+             姓名\underline{\makebox[2.2cm][c]{苏志昊}}\hspace{0.12cm}成绩：};
+
+        \node[anchor=north west] at
+            ([xshift=4.7cm,yshift=-606.6pt]current page.north west)
+            {\songti\bfseries\fontsize{16pt}{16pt}\selectfont
+             指导教师签名：\underline{\makebox[6.8cm][c]{}}};
+        \node[anchor=north] at ([yshift=-636.3pt]current page.north)
+            {\songti\bfseries\fontsize{18pt}{18pt}\selectfont 2026年7月};
+    \end{tikzpicture}
+\end{titlepage}
 }

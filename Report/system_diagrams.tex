@@ -1,12 +1,12 @@
-\section{系统建模与流程设计}
+\subsection{系统建模与流程设计}
 
 在需求分析基础上，本节从功能结构、业务执行顺序和数据流三个角度对系统进行建模。功能结构图说明不同角色能够使用的模块；系统流程图描述一次请求从登录鉴权到业务处理和数据持久化的完整过程；数据流图进一步明确外部参与者、处理过程与数据存储之间的信息交换。
 
-\subsection{系统功能结构图}
+\subsubsection{系统功能结构图}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\resizebox{\textwidth}{!}{
+\resizebox{0.92\textwidth}{!}{
 \begin{tikzpicture}[
   root/.style={draw, rounded corners=3pt, fill=blue!16, minimum width=4.2cm, minimum height=0.9cm, font=\bfseries},
   group/.style={draw, rounded corners=2pt, fill=cyan!10, text width=3.85cm, minimum height=0.82cm, align=center, font=\bfseries},
@@ -44,11 +44,11 @@
 
 如图 \ref{fig:functionstructure} 所示，系统按读者、馆员和管理员划分职责。网页端与小程序端共享读者业务，馆员处理馆内流转，管理员负责全局配置与运维；AI、Redis 与 openGauss 则作为各业务模块共用的技术支撑。
 
-\subsection{系统总体业务流程图}
+\subsubsection{系统总体业务流程图}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\resizebox{0.91\textwidth}{!}{
+\resizebox{!}{0.56\textheight}{
 \begin{tikzpicture}[
   startstop/.style={ellipse, draw, fill=gray!10, minimum width=2.5cm, minimum height=0.72cm, align=center},
   process/.style={rectangle, draw, rounded corners=2pt, fill=blue!7, text width=4.1cm, minimum height=0.8cm, align=center, font=\small},
@@ -105,11 +105,11 @@
 
 系统首先完成身份认证和角色识别，随后由拦截器执行权限、信用和业务前置条件校验。读请求采用 Cache-Aside 策略，缓存未命中时访问 openGauss；写请求由 Service 发起事务，并继续受到唯一约束、触发器和存储过程保护。AI 请求也必须进入相同校验链，模型不能直接操作数据库。
 
-\subsection{上下文数据流图}
+\subsubsection{上下文数据流图}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\resizebox{0.88\textwidth}{!}{
+\resizebox{0.82\textwidth}{!}{
 \begin{tikzpicture}[
   entity/.style={rectangle, draw, fill=gray!8, text width=3.6cm, minimum height=1.0cm, align=center, font=\bfseries},
   system/.style={ellipse, draw, very thick, fill=blue!12, minimum width=5.0cm, minimum height=2.0cm, align=center, font=\bfseries},
@@ -138,37 +138,35 @@
 
 上下文图把整套系统视为一个处理过程。读者、馆员和管理员是三类主要外部实体；LLM 与 Embedding 服务只提供意图理解和向量计算，不持有系统业务事实。所有馆藏、库存和借阅结果仍由系统内部业务层与数据库产生。
 
-\clearpage
-\begin{landscape}
-\subsection{一级数据流图}
-\begin{figure}[H]
+\subsubsection{一级数据流图}
+\begin{figure}[!htbp]
 \centering
-\resizebox{0.94\linewidth}{!}{
+\resizebox{\textwidth}{!}{
 \begin{tikzpicture}[
-  entity/.style={rectangle, draw, fill=gray!8, text width=3.2cm, minimum height=0.85cm, align=center, font=\bfseries},
-  proc/.style={ellipse, draw, fill=blue!10, text width=3.8cm, minimum height=1.05cm, align=center},
-  store/.style={rectangle, draw, double, double distance=1.5pt, fill=green!8, text width=4.1cm, minimum height=0.9cm, align=center},
+  entity/.style={rectangle, draw, fill=gray!8, text width=2.65cm, minimum height=0.78cm, align=center, font=\small\bfseries},
+  proc/.style={ellipse, draw, fill=blue!10, text width=3.0cm, minimum height=0.95cm, align=center, font=\small},
+  store/.style={rectangle, draw, double, double distance=1.5pt, fill=green!8, text width=3.15cm, minimum height=0.82cm, align=center, font=\small},
   data/.style={-{Stealth[length=1.8mm]}, thick},
   session/.style={-{Stealth[length=1.5mm]}, dashed, thick, gray},
   lab/.style={font=\scriptsize, fill=white, inner sep=1pt}
 ]
-\node[entity] (e1) at (-9.3,5.0) {E1 读者/馆员/管理员};
-\node[entity] (e2) at (-9.3,2.5) {E2 读者};
-\node[entity] (e3) at (-9.3,0) {E3 读者/馆员};
-\node[entity] (e4) at (-9.3,-2.5) {E4 读者};
-\node[entity] (e5) at (-9.3,-5.0) {E5 系统管理员};
+\node[entity] (e1) at (-5.35,4.6) {E1 读者/馆员/管理员};
+\node[entity] (e2) at (-5.35,2.3) {E2 读者};
+\node[entity] (e3) at (-5.35,0) {E3 读者/馆员};
+\node[entity] (e4) at (-5.35,-2.3) {E4 读者};
+\node[entity] (e5) at (-5.35,-4.6) {E5 系统管理员};
 
-\node[proc] (p1) at (0,5.0) {P1 身份认证与权限控制};
-\node[proc] (p2) at (0,2.5) {P2 馆藏查询、语义检索与 AI};
+\node[proc] (p1) at (0,4.6) {P1 身份认证与权限控制};
+\node[proc] (p2) at (0,2.3) {P2 馆藏查询、语义检索与 AI};
 \node[proc] (p3) at (0,0) {P3 借还、预约与信用控制};
-\node[proc] (p4) at (0,-2.5) {P4 互动、消息与年度报告};
-\node[proc] (p5) at (0,-5.0) {P5 后台管理与系统运维};
+\node[proc] (p4) at (0,-2.3) {P4 互动、消息与年度报告};
+\node[proc] (p5) at (0,-4.6) {P5 后台管理与系统运维};
 
-\node[store] (d1) at (9.3,5.0) {D1 用户、角色与权限};
-\node[store] (d2) at (9.3,2.5) {D2 图书、分类、向量与 Redis};
-\node[store] (d3) at (9.3,0) {D3 借阅、预约与信用};
-\node[store] (d4) at (9.3,-2.5) {D4 收藏、评论、消息与报告};
-\node[store] (d5) at (9.3,-5.0) {D5 公告、规则、日志与备份};
+\node[store] (d1) at (5.35,4.6) {D1 用户、角色与权限};
+\node[store] (d2) at (5.35,2.3) {D2 图书、分类、向量与 Redis};
+\node[store] (d3) at (5.35,0) {D3 借阅、预约与信用};
+\node[store] (d4) at (5.35,-2.3) {D4 收藏、评论、消息与报告};
+\node[store] (d5) at (5.35,-4.6) {D5 公告、规则、日志与备份};
 
 \draw[data] (e1) to[bend left=8] node[lab, above]{登录凭证与访问请求} (p1);
 \draw[data] (p1) to[bend left=8] node[lab, below]{会话与权限结果} (e1);
@@ -204,6 +202,5 @@
 \caption{系统一级数据流图（DFD-1）}
 \label{fig:dfdlevel1}
 \end{figure}
-\end{landscape}
 
 一级数据流图将系统拆分为五个主要处理过程，并把数据分别归入用户权限、馆藏向量、借阅信用、互动消息和系统运维等存储域。各处理过程最终都通过统一数据层共享真实状态，避免网页端、小程序端和 AI 助手形成相互独立的数据孤岛。
