@@ -2,6 +2,21 @@
 
 基于 `Spring MVC + MyBatis + JSP + openGauss + Redis + LLM` 的智慧图书管理系统，深度融合 AI Agent 与图书馆业务场景。
 
+## 演示路线
+
+用本地初始化数据库启动系统，依次展示读者检索馆藏、查看图书、发起预约，以及管理员查看业务记录。需要单独配置的 AI 助手可以在完成基本借阅流程后演示。数据库使用 openGauss，完整环境要求与启动步骤见下方说明。
+
+| 位置 | 内容 |
+| --- | --- |
+| [src/main/java/](src/main/java/) | Java 后端与业务逻辑 |
+| [src/main/webapp/](src/main/webapp/) | Web 页面与静态资源 |
+| [scripts/](scripts/) · [pom.xml](pom.xml) | 本地构建、部署与维护入口 |
+| [初始化 SQL](library_opengauss.sql) | 本地初始化数据库脚本 |
+| [weapp/](weapp/README.md) | 微信小程序配套前端与运行说明 |
+| [docs/](docs/) · [Report/](Report/) | 系统技术记录与课程报告 |
+
+![读者端功能图](preview/1.png)
+
 ## 核心特色
 
 ### 🤖 AI 智能助手（ReAct Agent）
